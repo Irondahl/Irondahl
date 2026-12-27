@@ -2,7 +2,12 @@
 
 These are first-pass original pixel-art assets packaged as protected base-game defaults. They are loaded at runtime through the same mod-aware asset resolver used for UI icons and other mod art.
 
-- `terrain_floor.png`: worn wooden floor.
+- `environment_vegetation.png`: 640×768 transparent atlas (5×6 cells, 128×128 each) containing authored trees, shrubs, stumps, fallen logs, and ground vegetation. The outdoor renderer selects deterministic variants by biome; lamps and signs are not included.
+- `environment_rocks_props.png`: 640×512 transparent atlas (5×4 cells, 128×128 each) containing rock formations, masonry, crates, barrels, a cart, and fence pieces. Rock details use sparse deterministic placement. Discovered POIs with matching titles can use crate, barrel, cart, or fence sprites; lamps and signs are excluded.
+- `environment_crossings.png`: 512×512 transparent atlas (4×4 cells, 128×128 each) containing boats, docks, stone/wood bridges, and ford/shoreline pieces. The renderer uses these for suitable surface water and crossing tiles.
+- `environment_terrain.png`: 640×288 transparent atlas (5×3 cells, 128×96 each) containing generic ground materials for grass, forest, taiga, dirt, sand, stone, snow, and water. Outdoor floor, sand, water, ash, rubble, and ford presentation selects a deterministic matching cell; dedicated underground geology remains separate.
+- `environment_structures.png`: 512×384 transparent atlas (4×3 cells, 128×128 each) containing houses, towers, ruins, arches, a tent, and a watchtower. Discovered POIs whose authored title identifies a matching structure may display the corresponding sprite.
+- `terrain_floor.png`: worn wooden floor and fallback for interiors or missing authored surface atlas art.
 - `terrain_ash.png`: ash-covered ground.
 - `terrain_rubble.png`: broken stone ground; retained as the generic underground fallback when the geology atlas is unavailable.
 - `terrain_wall_top.png`: weathered masonry tops used outside caves and as the fallback for missing geology art.
@@ -13,15 +18,15 @@ These are first-pass original pixel-art assets packaged as protected base-game d
 - `player_oathbound_animated.json`: mod-aware animation manifest defining frame/atlas dimensions and the row, frame range, duration, and looping behavior for each directional idle/walk clip.
 - `passage.png`: physical edge-passage marker and fallback for cave transitions when the optional cave atlas is unavailable.
 - `cave_entrances.png`: transparent 96×96 atlas arranged as six 32×48 cells (3 columns × 2 rows). The renderer uses cell 2 for natural cave entrances, cell 3 for vertical shafts, and cell 5 for natural cave passages; cells 0, 1, and 4 remain reserved for future variants. Cave sprites use the player's current sprite dimensions, while ordinary route exits continue to use `passage.png`.
-- `prop_pillar.png`: small stone pillar; 32×40 pixels, one-cell collision footprint.
+- `prop_pillar.png`: small stone pillar retained for legacy unlit lantern stands; 32×40 pixels, one-cell collision footprint.
 - `prop_table.png`: weathered wooden table; 72×48 pixels, two-cell collision footprint.
 - `actors/npc.png`: neutral hooded traveller; transparent 32×48 upright sprite, displayed at 17×22 logical pixels.
 - `actors/hostile.png`: armed old-road marauder; transparent 32×48 upright sprite, displayed at 17×22 logical pixels.
 - `actors/corpse.png`: prone, searchable remains; transparent 48×32 landscape sprite, displayed at 21×13 logical pixels.
 
-Ashen Gate currently uses the terrain and masonry set to represent its broken tower bases and gate wall. Hollow Market reuses the table sprite for abandoned stall counters and the pillar sprite for unlit lantern posts. These are functional first-pass placements, not dedicated final market/gate artwork; the layout definitions remain renderer-neutral so their assets can be replaced without changing collision or room topology.
+Ashen Gate currently uses the terrain and masonry set to represent its broken tower bases and gate wall. Hollow Market reuses the table sprite for abandoned stall counters and the dedicated pillar sprite for unlit lantern stands. These are functional first-pass placements, not dedicated final market/gate artwork; the layout definitions remain renderer-neutral so their assets can be replaced without changing collision or room topology.
 
-Underground cave presentation uses the dedicated geology tile atlas for walkable rock floors and raised ledge tops. Existing isometric wall-face sprites remain in use and receive material-specific tinting; sparse fracture accents remain renderer-generated. Larger geological formation silhouettes and varied cave-wall structures have not yet been added.
+Underground cave presentation uses the dedicated geology tile atlas for walkable rock floors and raised ledge tops. Existing isometric wall-face sprites remain in use and receive material-specific tinting. Outdoor presentation uses the five environment atlases described above. Their sprites are decorative and do not alter collision, walkability, topology, or world ownership. Underground cave presentation continues to use the dedicated geology tile atlas and is not affected by the environmental terrain sheet.
 
 The current art uses nearest-neighbor sampling. The static player fallback remains 16×24; the animated player contract uses 32×48 frames to provide room for a readable hooded adventurer, clothing, boots, and a sheathed sword. Terrain, wall, and prop dimensions continue to follow the existing 48×24 floor diamonds, 24×36 wall faces, and footprint/depth conventions.
 
@@ -46,6 +51,7 @@ The initial spatial animation profile uses the existing player contract: 32×48 
 Layer ordering uses the part's stable `layer`, then slot, then stable ID. Alpha is composited source-over into one cached atlas; the renderer does not create a sprite entity per clothing/body layer. Mod assets use the same mod-aware relative-path resolution and stable-ID override precedence as portrait parts. Invalid or missing spatial atlases fall back to generated geometric layers, and the whole-character player/NPC/hostile sprites remain a fallback if the modular catalogue cannot produce a composition.
 
 Until authored spatial layers are supplied, the runtime generates flat-colour geometric placeholder shapes by slot. These placeholders are deliberately temporary and must not be treated as final character art. `spatial_placeholder_color` may override the slot's default placeholder colour. The `selection` mode is `appearance` by default, `condition` for overlays driven by exact authoritative condition names, or `explicit` for layers supplied by a gameplay-owned selection source. Explicit layers are never randomized; this is the future integration point for equipped items. `requires_conditions` and `excludes_conditions` are valid only for condition-selected overlays. The visual pipeline never determines injuries or death outcomes.
+
 
 All authored artwork must be original, carry recorded provenance, and comply with `LICENSE-CONTENT`. See the [non-blocking visual asset backlog](https://github.com/Irondahl/Irondahl/issues/561) for the eventual character, equipment, condition, corpse, and aftermath production work.
 

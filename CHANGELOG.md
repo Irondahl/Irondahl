@@ -4,6 +4,13 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.114: Integrate authored environmental artwork
+
+- Replace procedural outdoor ground textures with the extracted terrain atlas, selected deterministically by sampled biome and terrain. Keep the established underground geology tiles and indoor fallbacks.
+- Replace primitive procedural tree and rock accents with biome-selected vegetation and rock sprites. Add authored boats, docks, bridges, and ford pieces to suitable surface crossings, and use authored structure sprites for discovered points of interest whose titles identify buildings, towers, ruins, arches, or camps.
+- Package the five extracted atlases under `data/assets/spatial/`. Lamps and signs are intentionally excluded. The extraction preserves the supplied dark, weathered medieval palette; no GLB or other 3D asset is changed.
+- Remove the abandoned geological-formation atlas and its loader. Update the spatial asset inventory and implementation reference. Bump Rust and Android metadata to 0.53.114 / 5300114. Physical-device visual review remains with the owner.
+
 ### v0.53.113: Rework World Map navigation and procedural ground presentation
 
 - Center the World Map on the character's exact continuous global surface position and add a distinct YOU marker. Keep a compact current-location line above the cartography.
