@@ -2460,7 +2460,7 @@ fn setup_spatial_render_assets(
         remains_fallback_image,
     );
     let prop_images = [
-        None,
+        load_spatial_image(&mut images, "spatial/prop_pillar.png"),
         load_spatial_image(&mut images, "spatial/prop_table.png"),
     ];
     // These shared materials give streamed terrain a complete ground layer.
@@ -6323,23 +6323,8 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                 Vec2::new(72.0, 48.0),
             ),
         };
-        let sprite = if prop.kind == SpatialPropKind::Pillar {
-            let (Some(image), Some(layout)) = (
-                assets.rocks_props_atlas.clone(),
-                assets.rocks_props_layout.clone(),
-            ) else {
-                continue;
-            };
-            let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index: 6 });
-            sprite.custom_size = Some(sprite_size);
-            sprite
-        } else {
-            let Some(image) = assets.prop_images[image_index].clone() else {
-                continue;
-            };
-            let mut sprite = Sprite::from_image(image);
-            sprite.custom_size = Some(sprite_size);
-            sprite
+        let Some(image) = assets.prop_images[image_index].clone() else {
+            continue;
         };
         let projected = map_to_world_in_area_frame(
             ground_position,
@@ -6349,18 +6334,9 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             state.local_spatial_origin,
             state.connector_presentation_offset,
         );
-        let mut sprite = sprite;
-        sprite.color = spatial_prop_tint(prop.kind, map.is_tile_discovered(prop.position));
-        commands.spawn((
-            SpatialWorldEntity,
-            sprite,
-            Transform::from_xyz(
-                projected.x,
-                projected.y + sprite_size.y * 0.5,
-                prop_depth(ground_position),
-            ),
-        ));
-    }
+        let mut sprite = Sprite::from_image(image);
+        sprite.custom_size = Some(sprite_size);
+        sprite.color = spatial_prop_tint(prop.kind, map.is_tile_discovered(prop.position));    }
 
     for exit in &map.exits {
         if !surface_tile_is_active(&state, exit.position, surface_streaming_enabled) {
