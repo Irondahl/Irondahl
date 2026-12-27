@@ -10093,11 +10093,7 @@ fn spawn_geological_details(
         commands.spawn((
             SpatialWorldEntity,
             sprite,
-            Transform::from_xyz(
-                world_position.x,
-                world_position.y + sprite_center_y,
-                depth,
-            ),
+            Transform::from_xyz(world_position.x, world_position.y + sprite_center_y, depth),
         ));
     } else {
         // Keep the previous procedural detail when the optional authored sheet
@@ -10117,9 +10113,12 @@ fn spawn_geological_details(
         commands.spawn((
             SpatialWorldEntity,
             shard,
-            Transform::from_xyz(world_position.x, world_position.y + y_offset, depth).with_rotation(
-                Quat::from_rotation_z(if hash & 1 == 0 { -0.38 } else { 0.32 }),
-            ),
+            Transform::from_xyz(world_position.x, world_position.y + y_offset, depth)
+                .with_rotation(Quat::from_rotation_z(if hash & 1 == 0 {
+                    -0.38
+                } else {
+                    0.32
+                })),
         ));
         let facet = Sprite::from_color(facet_color, Vec2::new(4.0, 2.0));
         commands.spawn((
