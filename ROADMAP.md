@@ -14,7 +14,7 @@ Authored visual asset production is deliberately separate from functional develo
 
 ## Current development line — v0.53.x: world topology and spatial-world expansion
 
-**Added in v0.53.114:** introduced an authored 16-frame underground geological-formation atlas. Discovered cave wall/rubble details now use deterministic sprite variants with subtle material-family tinting; the previous procedural accents remain the fallback. This is incremental non-blocking artwork, not a change to terrain or collision.
+**Added in v0.53.114:** integrated five extracted 2D environmental atlases for vegetation, rocks/props, travel crossings, terrain, and structures. Outdoor ground now uses authored biome-selected terrain tiles; sparse tree/rock details use authored sprites; boats, docks, bridges, and fords decorate matching surface features; discovered building/ruin POIs can use matching structure artwork. The geological-formation experiment was removed. Lamps and signs were excluded. No collision, walkability, route topology, save schema, or 3D assets changed.
 
 **Added in v0.53.111:** Pause and World Map presentation now live in an independent top-level overlay root, outside the spatial scene's disposable dirty-refresh tree. Spatial-world rebuilds no longer recreate the map viewport/canvas or interrupt its controls; dedicated-screen navigation hides and restores the overlay without discarding it. Replaced malformed scrollbar track/thumb PNGs with valid RGBA assets so the Gothic artwork can load through the normal mod-aware resolver.
 
