@@ -6324,14 +6324,19 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             ),
         };
         let sprite = if prop.kind == SpatialPropKind::Pillar {
-            let (Some(image), Some(layout)) = (assets.rocks_props_atlas.clone(), assets.rocks_props_layout.clone()) else {
+            let (Some(image), Some(layout)) = (
+                assets.rocks_props_atlas.clone(),
+                assets.rocks_props_layout.clone(),
+            ) else {
                 continue;
             };
             let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index: 6 });
             sprite.custom_size = Some(sprite_size);
             sprite
         } else {
-            let Some(image) = assets.prop_images[image_index].clone() else { continue; };
+            let Some(image) = assets.prop_images[image_index].clone() else {
+                continue;
+            };
             let mut sprite = Sprite::from_image(image);
             sprite.custom_size = Some(sprite_size);
             sprite
