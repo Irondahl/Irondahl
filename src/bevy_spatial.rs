@@ -87,12 +87,8 @@ const GEOLOGY_TILE_WIDTH_PX: u32 = 48;
 const GEOLOGY_TILE_HEIGHT_PX: u32 = 24;
 const GEOLOGY_TILE_COLUMNS: u32 = 3;
 const GEOLOGY_TILE_ROWS: u32 = 2;
-const GEOLOGICAL_DETAIL_TILE_WIDTH_PX: u32 = 48;
-const GEOLOGICAL_DETAIL_TILE_HEIGHT_PX: u32 = 48;
-const GEOLOGICAL_DETAIL_COLUMNS: u32 = 4;
-const GEOLOGICAL_DETAIL_ROWS: u32 = 4;
-const GEOLOGICAL_DETAIL_VARIANT_COUNT: usize = 16;
-const GEOLOGICAL_DETAIL_DISPLAY_SIZE_PX: f32 = 26.0;
+const TERRAIN_ATLAS_CELL_WIDTH_PX: u32 = 128;
+const TERRAIN_ATLAS_CELL_HEIGHT_PX: u32 = 96;
 const CAVE_ENTRANCE_TILE_WIDTH_PX: u32 = 32;
 const CAVE_ENTRANCE_TILE_HEIGHT_PX: u32 = 48;
 const CAVE_ENTRANCE_TILE_COLUMNS: u32 = 3;
@@ -372,8 +368,16 @@ struct SpatialRenderAssets {
     tile_images: [Option<Handle<Image>>; 4],
     geology_tile_image: Option<Handle<Image>>,
     geology_tile_layout: Option<Handle<TextureAtlasLayout>>,
-    geological_detail_image: Option<Handle<Image>>,
-    geological_detail_layout: Option<Handle<TextureAtlasLayout>>,
+    vegetation_atlas: Option<Handle<Image>>,
+    vegetation_layout: Option<Handle<TextureAtlasLayout>>,
+    rocks_props_atlas: Option<Handle<Image>>,
+    rocks_props_layout: Option<Handle<TextureAtlasLayout>>,
+    crossings_atlas: Option<Handle<Image>>,
+    crossings_layout: Option<Handle<TextureAtlasLayout>>,
+    terrain_atlas: Option<Handle<Image>>,
+    terrain_layout: Option<Handle<TextureAtlasLayout>>,
+    structures_atlas: Option<Handle<Image>>,
+    structures_layout: Option<Handle<TextureAtlasLayout>>,
     cave_entrance_image: Option<Handle<Image>>,
     cave_entrance_layout: Option<Handle<TextureAtlasLayout>>,
     wall_face_images: [Option<Handle<Image>>; 2],
@@ -422,18 +426,6 @@ struct SurfaceTerrainMeshCache {
     water_meshes: HashMap<SurfaceChunkCoordinate, Handle<Mesh>>,
     backdrop_meshes: HashMap<SurfaceChunkCoordinate, Handle<Mesh>>,
     modification_signatures: HashMap<SurfaceChunkCoordinate, u64>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-struct GroundArtKey {
-    biome: Biome,
-    kind: u8,
-    variant: u8,
-}
-
-#[derive(Resource, Default)]
-struct ProceduralGroundArtCache {
-    images: HashMap<GroundArtKey, Handle<Image>>,
 }
 
 #[derive(Default)]
@@ -1357,7 +1349,6 @@ pub(crate) fn install(app: &mut App) {
         .init_resource::<SpatialControlTouchState>()
         .init_resource::<SpatialCharacterCompositionCache>()
         .init_resource::<SurfaceTerrainMeshCache>()
-        .init_resource::<ProceduralGroundArtCache>()
         .init_resource::<CelestialArtAssets>()
         .add_systems(
             Startup,
@@ -2343,37 +2334,11 @@ fn setup_spatial_render_assets(
             None,
         ))
     });
-    let geological_detail_image =
-        load_spatial_image(&mut images, "spatial/geological_formations.png").and_then(|image| {
-            let valid = images.get(&image).is_some_and(|image| {
-                geological_detail_atlas_has_expected_size(UVec2::new(
-                    image.texture_descriptor.size.width,
-                    image.texture_descriptor.size.height,
-                ))
-            });
-            if valid {
-                Some(image)
-            } else {
-                warn!(
-                    "Spatial geological formation sheet must be {}x{} pixels; using procedural cave-detail fallback",
-                    GEOLOGICAL_DETAIL_TILE_WIDTH_PX * GEOLOGICAL_DETAIL_COLUMNS,
-                    GEOLOGICAL_DETAIL_TILE_HEIGHT_PX * GEOLOGICAL_DETAIL_ROWS
-                );
-                None
-            }
-        });
-    let geological_detail_layout = geological_detail_image.as_ref().map(|_| {
-        atlas_layouts.add(TextureAtlasLayout::from_grid(
-            UVec2::new(
-                GEOLOGICAL_DETAIL_TILE_WIDTH_PX,
-                GEOLOGICAL_DETAIL_TILE_HEIGHT_PX,
-            ),
-            GEOLOGICAL_DETAIL_COLUMNS,
-            GEOLOGICAL_DETAIL_ROWS,
-            None,
-            None,
-        ))
-    });
+    let (vegetation_atlas, vegetation_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_vegetation.png", 128, 128, 5, 6);
+    let (rocks_props_atlas, rocks_props_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_rocks_props.png", 128, 128, 5, 4);
+    let (crossings_atlas, crossings_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_crossings.png", 128, 128, 4, 4);
+    let (terrain_atlas, terrain_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_terrain.png", 128, 96, 5, 3);
+    let (structures_atlas, structures_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_structures.png", 128, 128, 4, 3);
     let cave_entrance_image =
         load_spatial_image(&mut images, "spatial/cave_entrances.png").and_then(|image| {
             let valid = images.get(&image).is_some_and(|image| {
@@ -2477,8 +2442,16 @@ fn setup_spatial_render_assets(
         tile_images,
         geology_tile_image,
         geology_tile_layout,
-        geological_detail_image,
-        geological_detail_layout,
+        vegetation_atlas,
+        vegetation_layout,
+        rocks_props_atlas,
+        rocks_props_layout,
+        crossings_atlas,
+        crossings_layout,
+        terrain_atlas,
+        terrain_layout,
+        structures_atlas,
+        structures_layout,
         cave_entrance_image,
         cave_entrance_layout,
         wall_face_images,
@@ -2505,13 +2478,6 @@ fn cave_entrance_atlas_has_expected_size(size: UVec2) -> bool {
     )
 }
 
-fn geological_detail_atlas_has_expected_size(size: UVec2) -> bool {
-    size == UVec2::new(
-        GEOLOGICAL_DETAIL_TILE_WIDTH_PX * GEOLOGICAL_DETAIL_COLUMNS,
-        GEOLOGICAL_DETAIL_TILE_HEIGHT_PX * GEOLOGICAL_DETAIL_ROWS,
-    )
-}
-
 fn cave_exit_atlas_index(visual_kind: MapExitVisualKind) -> Option<usize> {
     match visual_kind {
         MapExitVisualKind::CaveEntrance => Some(2),
@@ -2519,6 +2485,27 @@ fn cave_exit_atlas_index(visual_kind: MapExitVisualKind) -> Option<usize> {
         MapExitVisualKind::CavePassage => Some(5),
         _ => None,
     }
+}
+
+fn load_spatial_atlas(images: &mut Assets<Image>, layouts: &mut Assets<TextureAtlasLayout>, reference: &str, cell_width: u32, cell_height: u32, columns: u32, rows: u32) -> (Option<Handle<Image>>, Option<Handle<TextureAtlasLayout>>) {
+    let image = load_spatial_image(images, reference).and_then(|image| {
+        let valid = images.get(&image).is_some_and(|image| image.texture_descriptor.size.width == cell_width * columns && image.texture_descriptor.size.height == cell_height * rows);
+        if valid { Some(image) } else { warn!("Spatial atlas {reference} has unexpected dimensions; skipping it"); None }
+    });
+    let layout = image.as_ref().map(|_| layouts.add(TextureAtlasLayout::from_grid(UVec2::new(cell_width, cell_height), columns, rows, None, None)));
+    (image, layout)
+}
+
+fn surface_ground_atlas_index(terrain: Terrain, sample: LocalSurfaceSample) -> Option<usize> {
+    Some(match terrain {
+        Terrain::Floor => match sample.biome() {
+            Biome::Ocean => 11, Biome::Coast => 3, Biome::Desert => 4, Biome::Grassland => 1,
+            Biome::TemperateForest => 12, Biome::Taiga => 2, Biome::Tundra => 8, Biome::Alpine => 9,
+        },
+        Terrain::Sand => if sample.biome() == Biome::Desert { 4 } else { 10 },
+        Terrain::Water => 11, Terrain::Rubble => 13, Terrain::Ash => 7, Terrain::Ford => 5,
+        Terrain::Bridge | Terrain::Wall => return None,
+    })
 }
 
 fn load_spatial_image(images: &mut Assets<Image>, reference: &str) -> Option<Handle<Image>> {
@@ -5826,7 +5813,6 @@ struct SpatialRenderScreenParams<'w, 's> {
     meshes: ResMut<'w, Assets<Mesh>>,
     composition_cache: ResMut<'w, SpatialCharacterCompositionCache>,
     terrain_mesh_cache: ResMut<'w, SurfaceTerrainMeshCache>,
-    ground_art_cache: ResMut<'w, ProceduralGroundArtCache>,
     state: ResMut<'w, SpatialExplorationState>,
     roots: Query<'w, 's, (Entity, Option<&'static SpatialSceneRoot>), With<BevyScreenRoot>>,
     joystick_roots: Query<'w, 's, Entity, With<SpatialJoystickRoot>>,
@@ -5848,7 +5834,6 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
         mut meshes,
         mut composition_cache,
         mut terrain_mesh_cache,
-        mut ground_art_cache,
         mut state,
         roots,
         joystick_roots,
@@ -6056,7 +6041,6 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
     }
     let underground_material = state.geology.map(|(material, _)| material);
     let mut surface_details_spawned = 0;
-    let mut geological_details_spawned = 0;
     for y in 0..map.height {
         for x in 0..map.width {
             let position = GridPosition { x, y };
@@ -6116,53 +6100,20 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             } else {
                 terrain_image_index(terrain)
             };
-            let generated_ground_image = if underground_material.is_none() {
-                surface_sample.and_then(|sample| {
-                    let surface = state.surface.as_ref()?;
-                    let (x_mm, z_mm) = surface
-                        .global_horizontal_position_at_tile_center(position.x, position.y)?;
-                    let variant = ground_art_variant(surface.world_seed(), x_mm, z_mm);
-                    let kind = match terrain {
-                        Terrain::Floor if sample.water() == SurfaceWaterFeature::Land => 0,
-                        Terrain::Sand if sample.water() == SurfaceWaterFeature::Land => 1,
-                        Terrain::Water => match sample.water() {
-                            SurfaceWaterFeature::Ocean => 2,
-                            SurfaceWaterFeature::Land | SurfaceWaterFeature::Lake => 3,
-                        },
-                        _ => return None,
-                    };
-                    Some(procedural_ground_art_image(
-                        &mut images,
-                        &mut ground_art_cache,
-                        sample.biome(),
-                        kind,
-                        variant,
-                    ))
-                })
-            } else {
-                None
-            };
-            let image = generated_ground_image
-                .clone()
-                .or_else(|| assets.tile_images[image_index].clone());
+            let ground_atlas_index = if underground_material.is_none() {
+                surface_sample.and_then(|sample| surface_ground_atlas_index(terrain, sample))
+            } else { None };
+            let image = assets.tile_images[image_index].clone();
             if let Some(image) = image {
-                let mut tile_sprite = Sprite::from_image(image);
-                tile_sprite.custom_size =
-                    Some(Vec2::new(TILE_HALF_WIDTH * 2.0, TILE_HALF_HEIGHT * 2.0));
-                let biome = surface_sample
-                    .filter(|sample| sample.water() == SurfaceWaterFeature::Land)
-                    .map(|sample| sample.biome())
-                    .or(state.biome);
-                tile_sprite.color = if generated_ground_image.is_some() {
-                    procedural_ground_art_tint(discovered, surface_sample)
-                } else {
-                    underground_material
-                        .map(|material| geological_terrain_tint(terrain, material, discovered))
-                        .unwrap_or_else(|| {
-                            surface_terrain_tint(terrain, discovered, surface_sample)
-                                .unwrap_or_else(|| terrain_tint(terrain, discovered, biome))
-                        })
-                };
+                let mut tile_sprite = if let (Some(index), Some(atlas), Some(layout)) = (ground_atlas_index, assets.terrain_atlas.clone(), assets.terrain_layout.clone()) {
+                    Sprite::from_atlas_image(atlas, TextureAtlas { layout, index })
+                } else { Sprite::from_image(image) };
+                tile_sprite.custom_size = Some(Vec2::new(TILE_HALF_WIDTH * 2.0, TILE_HALF_HEIGHT * 2.0));
+                let biome = surface_sample.filter(|sample| sample.water() == SurfaceWaterFeature::Land).map(|sample| sample.biome()).or(state.biome);
+                tile_sprite.color = underground_material.map(|material| geological_terrain_tint(terrain, material, discovered)).unwrap_or_else(|| {
+                    if ground_atlas_index.is_some() { if discovered { Color::WHITE } else { Color::srgb(0.56, 0.56, 0.56) } }
+                    else { surface_terrain_tint(terrain, discovered, surface_sample).unwrap_or_else(|| terrain_tint(terrain, discovered, biome)) }
+                });
                 commands.spawn((
                     SpatialWorldEntity,
                     SpatialTile(position),
@@ -6171,6 +6122,7 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                 ));
                 spawn_surface_details(
                     &mut commands,
+                    &assets,
                     SurfaceDetailContext {
                         map,
                         position,
@@ -6181,23 +6133,6 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                     },
                     &mut surface_details_spawned,
                 );
-                if let Some((material, anchor)) = state.geology {
-                    spawn_geological_details(
-                        &mut commands,
-                        GeologicalDetailContext {
-                            map,
-                            position,
-                            world_position,
-                            terrain,
-                            discovered,
-                            material,
-                            anchor,
-                            image: assets.geological_detail_image.clone(),
-                            layout: assets.geological_detail_layout.clone(),
-                        },
-                        &mut geological_details_spawned,
-                    );
-                }
             }
         }
     }
@@ -9039,174 +8974,6 @@ fn update_spatial_control_feedback(
     }
 }
 
-fn ground_art_variant(world_seed: u64, x_mm: i64, z_mm: i64) -> u8 {
-    (ground_art_hash(
-        world_seed,
-        u64::from_le_bytes(x_mm.to_le_bytes()),
-        u64::from_le_bytes(z_mm.to_le_bytes()),
-    ) & 7) as u8
-}
-
-fn ground_art_hash(seed: u64, x: u64, y: u64) -> u64 {
-    let mut value =
-        seed ^ x.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ y.wrapping_mul(0xD1B5_4A32_D192_ED03);
-    value ^= value >> 30;
-    value = value.wrapping_mul(0xBF58_476D_1CE4_E5B9);
-    value ^= value >> 27;
-    value = value.wrapping_mul(0x94D0_49BB_1331_11EB);
-    value ^ (value >> 31)
-}
-
-fn procedural_ground_art_image(
-    images: &mut Assets<Image>,
-    cache: &mut ProceduralGroundArtCache,
-    biome: Biome,
-    kind: u8,
-    variant: u8,
-) -> Handle<Image> {
-    let key = GroundArtKey {
-        biome,
-        kind,
-        variant,
-    };
-    if let Some(image) = cache.images.get(&key) {
-        return image.clone();
-    }
-
-    const WIDTH: u32 = 48;
-    const HEIGHT: u32 = 24;
-    let mut pixels = vec![0_u8; WIDTH as usize * HEIGHT as usize * 4];
-    let palette = ground_art_palette(biome, kind);
-    let seed = ground_art_hash(
-        0x5445_5553_4752_4E44,
-        biome as u64,
-        u64::from(kind) * 8 + u64::from(variant),
-    );
-
-    for y in 0..HEIGHT {
-        for x in 0..WIDTH {
-            let nx = (x as f32 + 0.5 - WIDTH as f32 * 0.5) / (WIDTH as f32 * 0.5);
-            let ny = (y as f32 + 0.5 - HEIGHT as f32 * 0.5) / (HEIGHT as f32 * 0.5);
-            let diamond_distance = nx.abs() + ny.abs();
-            if diamond_distance > 1.0 {
-                continue;
-            }
-
-            let broad = ground_art_hash(seed, u64::from(x / 6), u64::from(y / 4));
-            let grain = ground_art_hash(seed ^ 0xA17C_9E31, u64::from(x), u64::from(y));
-            let mut color = palette[(broad & 3) as usize];
-            let textured_accent = match kind {
-                2 | 3 => {
-                    let wave = (y + (x / 8) + u32::from(variant) * 2) % 7 == 0;
-                    wave && grain % 3 == 0
-                }
-                1 => {
-                    let ripple_y = (broad as u32 % 5) + (x / 12);
-                    y % 6 == ripple_y % 6 && grain % 2 == 0
-                }
-                _ => match biome {
-                    Biome::Grassland | Biome::TemperateForest => grain % 17 == 0,
-                    Biome::Taiga => grain % 13 == 0 && (x + y) % 3 == 0,
-                    Biome::Desert | Biome::Coast => y % 5 == (broad as u32 % 5) && grain % 2 == 0,
-                    Biome::Tundra | Biome::Alpine => grain % 11 == 0,
-                    Biome::Ocean => grain % 19 == 0,
-                },
-            };
-            if textured_accent {
-                color = palette[3];
-            }
-
-            let edge_shade = 0.84 + (1.0 - diamond_distance) * 0.12;
-            let grain_shade = 0.91 + ((grain >> 8) & 0xFF) as f32 / 255.0 * 0.16;
-            let shade = edge_shade * grain_shade;
-            let index = (y as usize * WIDTH as usize + x as usize) * 4;
-            pixels[index] = (f32::from(color[0]) * shade).clamp(0.0, 255.0) as u8;
-            pixels[index + 1] = (f32::from(color[1]) * shade).clamp(0.0, 255.0) as u8;
-            pixels[index + 2] = (f32::from(color[2]) * shade).clamp(0.0, 255.0) as u8;
-            pixels[index + 3] = 255;
-        }
-    }
-
-    let mut image = Image::new(
-        Extent3d {
-            width: WIDTH,
-            height: HEIGHT,
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        pixels,
-        TextureFormat::Rgba8UnormSrgb,
-        RenderAssetUsages::default(),
-    );
-    image.sampler = bevy::image::ImageSampler::nearest();
-    let handle = images.add(image);
-    cache.images.insert(key, handle.clone());
-    handle
-}
-
-fn ground_art_palette(biome: Biome, kind: u8) -> [[u8; 3]; 4] {
-    match kind {
-        2 => [[13, 29, 40], [20, 43, 55], [27, 55, 67], [48, 79, 91]],
-        3 => [[20, 38, 45], [29, 52, 59], [39, 67, 72], [63, 91, 93]],
-        1 => match biome {
-            Biome::Desert => [
-                [112, 83, 48],
-                [139, 105, 61],
-                [158, 124, 77],
-                [184, 148, 96],
-            ],
-            _ => [
-                [105, 91, 67],
-                [128, 110, 79],
-                [148, 130, 96],
-                [174, 151, 111],
-            ],
-        },
-        _ => match biome {
-            Biome::Ocean => [[22, 42, 48], [31, 55, 60], [42, 69, 71], [60, 87, 85]],
-            Biome::Coast => [
-                [91, 83, 62],
-                [111, 100, 72],
-                [132, 119, 87],
-                [153, 139, 105],
-            ],
-            Biome::Desert => [
-                [105, 82, 50],
-                [127, 100, 60],
-                [149, 119, 74],
-                [168, 139, 91],
-            ],
-            Biome::Grassland => [[43, 57, 34], [54, 70, 39], [68, 83, 47], [88, 101, 58]],
-            Biome::TemperateForest => [[31, 47, 32], [40, 58, 37], [52, 69, 43], [70, 83, 52]],
-            Biome::Taiga => [[31, 45, 43], [40, 56, 52], [52, 68, 62], [70, 83, 75]],
-            Biome::Tundra => [[75, 84, 78], [91, 98, 88], [108, 112, 100], [128, 129, 115]],
-            Biome::Alpine => [[70, 72, 75], [87, 87, 89], [105, 103, 102], [126, 121, 115]],
-        },
-    }
-}
-
-fn procedural_ground_art_tint(discovered: bool, sample: Option<LocalSurfaceSample>) -> Color {
-    let Some(sample) = sample else {
-        return Color::WHITE;
-    };
-    let elevation = (sample.elevation_q16() as f32 / 65_536.0).clamp(-1.0, 1.0);
-    let ridge = sample.mountain_ridge_strength_q16() as f32 / 65_536.0;
-    let shoreline = f32::from(sample.shoreline_strength_q16()) / f32::from(u16::MAX);
-    let visibility = if discovered { 1.0 } else { 0.68 };
-    let shade = ((0.91 + elevation * 0.055 - ridge * 0.07 + shoreline * 0.025) * visibility)
-        .clamp(0.38, 1.0);
-    Color::srgb(shade, shade, shade)
-}
-
-fn terrain_image_index(terrain: Terrain) -> usize {
-    match terrain {
-        Terrain::Floor | Terrain::Sand | Terrain::Water | Terrain::Bridge => 0,
-        Terrain::Ash => 1,
-        Terrain::Rubble | Terrain::Ford => 2,
-        Terrain::Wall => 3,
-    }
-}
-
 fn spatial_environment_tint(time_points: u32) -> Option<Color> {
     match time_points % 12 {
         0 | 9..=11 => Some(Color::srgba(0.025, 0.035, 0.11, 0.24)),
@@ -9735,6 +9502,7 @@ struct SurfaceDetailContext<'a> {
 
 fn spawn_surface_details(
     commands: &mut Commands,
+    assets: &SpatialRenderAssets,
     context: SurfaceDetailContext<'_>,
     details_spawned: &mut usize,
 ) {
@@ -9815,85 +9583,38 @@ fn spawn_surface_details(
         f32::from(position.y) + 0.5,
     )) + 0.015;
 
-    if terrain == Terrain::Rubble
-        && (sample.is_mountain_barrier() || sample.biome() == Biome::Alpine)
-        && hash.is_multiple_of(3)
-    {
-        let rock = Sprite::from_color(
-            if discovered {
-                Color::srgb(0.43, 0.46, 0.50)
-            } else {
-                Color::srgb(0.20, 0.23, 0.27)
-            },
-            Vec2::new(20.0, 9.0),
-        );
-        *details_spawned += 1;
-        commands.spawn((
-            SpatialWorldEntity,
-            rock,
-            Transform::from_xyz(world_position.x, world_position.y + 4.0, depth)
-                .with_rotation(Quat::from_rotation_z(-0.35)),
-        ));
-        let rock_facet =
-            Sprite::from_color(Color::srgba(0.72, 0.74, 0.76, 0.72), Vec2::new(8.0, 3.0));
-        commands.spawn((
-            SpatialWorldEntity,
-            rock_facet,
-            Transform::from_xyz(
-                world_position.x - 2.0,
-                world_position.y + 7.0,
-                depth + 0.001,
-            )
-            .with_rotation(Quat::from_rotation_z(0.25)),
-        ));
+    if terrain == Terrain::Rubble && (sample.is_mountain_barrier() || sample.biome() == Biome::Alpine) && hash.is_multiple_of(3) {
+        if let (Some(image), Some(layout)) = (assets.rocks_props_atlas.clone(), assets.rocks_props_layout.clone()) {
+            let index = [0_usize, 2, 3, 4, 5][(hash as usize >> 4) % 5];
+            let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
+            sprite.custom_size = Some(Vec2::new(27.0, 31.0));
+            sprite.color = if discovered { Color::WHITE } else { Color::srgb(0.48, 0.48, 0.48) };
+            commands.spawn((SpatialWorldEntity, sprite, Transform::from_xyz(world_position.x, world_position.y + 10.0, depth)));
+            *details_spawned += 1;
+        }
     }
-
-    if terrain != Terrain::Floor {
-        return;
-    }
-
-    let vegetation_chance = match sample.biome() {
+    if terrain != Terrain::Floor { return; }
+    let chance = match sample.biome() {
         Biome::TemperateForest => 3,
         Biome::Taiga => 4,
         Biome::Grassland if sample.moisture_q16() >= 28_000 => 9,
         Biome::Tundra if sample.moisture_q16() >= 34_000 => 12,
         _ => return,
     };
-    if !hash.is_multiple_of(vegetation_chance) {
-        return;
-    }
-
-    let (canopy, trunk) = match sample.biome() {
-        Biome::TemperateForest => (Color::srgb(0.12, 0.25, 0.17), Color::srgb(0.30, 0.22, 0.15)),
-        Biome::Taiga => (Color::srgb(0.13, 0.25, 0.25), Color::srgb(0.27, 0.22, 0.17)),
-        Biome::Grassland => (Color::srgb(0.31, 0.43, 0.22), Color::srgb(0.38, 0.31, 0.19)),
-        Biome::Tundra => (Color::srgb(0.37, 0.43, 0.39), Color::srgb(0.35, 0.34, 0.29)),
+    if !hash.is_multiple_of(chance) { return; }
+    let (Some(image), Some(layout)) = (assets.vegetation_atlas.clone(), assets.vegetation_layout.clone()) else { return; };
+    let (index, size) = match sample.biome() {
+        Biome::TemperateForest => ([2_usize, 7, 8, 9][(hash as usize >> 3) % 4], Vec2::new(38.0, 48.0)),
+        Biome::Taiga => ([1_usize, 5][(hash as usize >> 3) % 2], Vec2::new(34.0, 48.0)),
+        Biome::Grassland => ([10_usize, 11, 12, 14][(hash as usize >> 3) % 4], Vec2::new(27.0, 28.0)),
+        Biome::Tundra => ([13_usize, 14, 15][(hash as usize >> 3) % 3], Vec2::new(25.0, 30.0)),
         _ => return,
     };
+    let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
+    sprite.custom_size = Some(size);
+    sprite.color = if discovered { Color::WHITE } else { Color::srgb(0.55, 0.55, 0.55) };
+    commands.spawn((SpatialWorldEntity, sprite, Transform::from_xyz(world_position.x, world_position.y + size.y * 0.42, depth + 0.004)));
     *details_spawned += 1;
-    let trunk_sprite = Sprite::from_color(trunk, Vec2::new(3.0, 7.0));
-    commands.spawn((
-        SpatialWorldEntity,
-        trunk_sprite,
-        Transform::from_xyz(world_position.x, world_position.y + 5.0, depth + 0.001),
-    ));
-    let canopy_sprite = Sprite::from_color(canopy, Vec2::new(13.0, 11.0));
-    commands.spawn((
-        SpatialWorldEntity,
-        canopy_sprite,
-        Transform::from_xyz(world_position.x, world_position.y + 12.0, depth + 0.002),
-    ));
-    let highlight_sprite =
-        Sprite::from_color(Color::srgba(0.48, 0.58, 0.37, 0.75), Vec2::new(6.0, 4.0));
-    commands.spawn((
-        SpatialWorldEntity,
-        highlight_sprite,
-        Transform::from_xyz(
-            world_position.x - 2.0,
-            world_position.y + 15.0,
-            depth + 0.003,
-        ),
-    ));
 }
 
 fn surface_detail_hash(position: GridPosition, sample: LocalSurfaceSample) -> u32 {
@@ -10006,155 +9727,6 @@ fn geological_material_palette(
     let tint =
         |(red, green, blue): (f32, f32, f32)| Color::srgb(red * shade, green * shade, blue * shade);
     (tint(wall_top), tint(wall_face), tint(floor))
-}
-
-struct GeologicalDetailContext<'a> {
-    map: &'a LocalMap,
-    position: GridPosition,
-    world_position: Vec2,
-    terrain: Terrain,
-    discovered: bool,
-    material: GeologicalMaterial,
-    anchor: crate::geography::MacroCoordinate,
-    image: Option<Handle<Image>>,
-    layout: Option<Handle<TextureAtlasLayout>>,
-}
-
-fn spawn_geological_details(
-    commands: &mut Commands,
-    context: GeologicalDetailContext<'_>,
-    details_spawned: &mut usize,
-) {
-    let GeologicalDetailContext {
-        map,
-        position,
-        world_position,
-        terrain,
-        discovered,
-        material,
-        anchor,
-        image,
-        layout,
-    } = context;
-    if *details_spawned >= MAX_SURFACE_DETAILS_PER_MAP
-        || !discovered
-        || !matches!(terrain, Terrain::Wall | Terrain::Rubble)
-        || map.entry == position
-        || map
-            .props
-            .iter()
-            .any(|prop| prop.footprint_contains(position, map.width))
-        || map.exits.iter().any(|exit| exit.position == position)
-        || map
-            .points_of_interest
-            .iter()
-            .any(|poi| poi.position == position)
-        || map
-            .interactables
-            .iter()
-            .any(|actor| actor.position == position)
-        || map
-            .encounters
-            .iter()
-            .any(|encounter| encounter.position == position)
-    {
-        return;
-    }
-
-    let hash = geological_detail_hash(position, anchor, material);
-    if !hash.is_multiple_of(5) {
-        return;
-    }
-    let tile_center = Vec2::new(f32::from(position.x) + 0.5, f32::from(position.y) + 0.5);
-    let (y_offset, depth) = if terrain == Terrain::Wall {
-        (
-            WALL_HEIGHT + 5.0,
-            terrain_depth(terrain, tile_center) + 0.002,
-        )
-    } else {
-        (3.0, GROUND_TERRAIN_DEPTH + 0.02)
-    };
-
-    if let (Some(image), Some(layout)) = (image, layout) {
-        let mut sprite = Sprite::from_atlas_image(
-            image,
-            TextureAtlas {
-                layout,
-                index: (hash as usize) % GEOLOGICAL_DETAIL_VARIANT_COUNT,
-            },
-        );
-        sprite.custom_size = Some(Vec2::splat(GEOLOGICAL_DETAIL_DISPLAY_SIZE_PX));
-        sprite.color = match material {
-            GeologicalMaterial::PaleGranite => Color::srgb(1.0, 0.98, 0.93),
-            GeologicalMaterial::VeilSlate => Color::srgb(0.84, 0.91, 1.0),
-            GeologicalMaterial::CinderBasalt => Color::srgb(0.96, 0.83, 0.78),
-        };
-        let sprite_center_y = y_offset + GEOLOGICAL_DETAIL_DISPLAY_SIZE_PX * 0.5 - 2.0;
-        commands.spawn((
-            SpatialWorldEntity,
-            sprite,
-            Transform::from_xyz(world_position.x, world_position.y + sprite_center_y, depth),
-        ));
-    } else {
-        // Keep the previous procedural detail when the optional authored sheet
-        // is missing or invalid.
-        let (shard_color, facet_color) = match material {
-            GeologicalMaterial::PaleGranite => {
-                (Color::srgb(0.49, 0.47, 0.43), Color::srgb(0.78, 0.75, 0.68))
-            }
-            GeologicalMaterial::VeilSlate => {
-                (Color::srgb(0.32, 0.38, 0.42), Color::srgb(0.63, 0.68, 0.70))
-            }
-            GeologicalMaterial::CinderBasalt => {
-                (Color::srgb(0.34, 0.25, 0.23), Color::srgb(0.63, 0.43, 0.38))
-            }
-        };
-        let shard = Sprite::from_color(shard_color, Vec2::new(12.0, 4.0));
-        commands.spawn((
-            SpatialWorldEntity,
-            shard,
-            Transform::from_xyz(world_position.x, world_position.y + y_offset, depth)
-                .with_rotation(Quat::from_rotation_z(if hash & 1 == 0 {
-                    -0.38
-                } else {
-                    0.32
-                })),
-        ));
-        let facet = Sprite::from_color(facet_color, Vec2::new(4.0, 2.0));
-        commands.spawn((
-            SpatialWorldEntity,
-            facet,
-            Transform::from_xyz(
-                world_position.x - 2.0,
-                world_position.y + y_offset + 1.5,
-                depth + 0.001,
-            ),
-        ));
-    }
-    *details_spawned += 1;
-}
-
-fn geological_detail_hash(
-    position: GridPosition,
-    anchor: crate::geography::MacroCoordinate,
-    material: GeologicalMaterial,
-) -> u32 {
-    let material_key = match material {
-        GeologicalMaterial::PaleGranite => 0x1357_9BDF_u32,
-        GeologicalMaterial::VeilSlate => 0x2468_ACE0_u32,
-        GeologicalMaterial::CinderBasalt => 0xA5A5_5A5A_u32,
-    };
-    let mut value = u32::from(position.x).wrapping_mul(0x9E37_79B9)
-        ^ u32::from(position.y).wrapping_mul(0x85EB_CA6B)
-        ^ (anchor.x as u64 as u32).rotate_left(7)
-        ^ (anchor.y as u64 as u32).rotate_left(17)
-        ^ (anchor.stratum as u32).rotate_left(23)
-        ^ material_key;
-    value ^= value >> 16;
-    value = value.wrapping_mul(0x7FEB_352D);
-    value ^= value >> 15;
-    value = value.wrapping_mul(0x846C_A68B);
-    value ^ (value >> 16)
 }
 
 fn location_biome(game: &GameState, location_id: EntityId) -> Option<Biome> {
