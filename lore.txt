@@ -177,8 +177,8 @@ and caring, and serves as the household's moral compass and an important
 personal example for the children. He also has extensive experience and
 knowledge of the institution's codex and lore. His name, history, and precise
 position within the institution remain undecided. The reason for his unusual
-longevity and youthful appearance is also unknown; neither his nature nor the
-cause of his slow ageing has been established.
+longevity and youthful appearance is also unknown; neither his nature nor
+the cause of his slow ageing has been established.
 
 The protagonist also has a closest childhood companion: a girl of the same
 age, fifteen during the introduction. Their bond is entirely platonic and
@@ -309,6 +309,148 @@ If a female protagonist option is available, her appearance should have
 godlike beauty. This is a deliberate visual distinction between the two
 presentations.
 
+SERATHIEL THE ALL-MOTHER
+------------------------
+The central antagonist of the present-day story is the same being who
+manipulated the protagonist and destroyed the institution during his youth.
+Her birth name is Serathiel. Her principal divine title is **Serathiel the
+All-Mother**.
+
+Serathiel was originally a mortal woman and a healer. She was trained in
+medicine and remedies, and also possessed an innate supernatural gift for
+healing. Her original gift was limited; it did not allow her to perform
+miracles or effortlessly cure every injury and illness.
+
+As she encountered conditions and wounds beyond her natural ability, she
+turned increasingly toward occult practices. Through these practices, she
+learned to heal more severe injuries, including otherwise mortal wounds, by
+using animal sacrifices. She regarded the exchange as acceptable: an animal's
+life could be given to save a human life. Her precise feelings about the
+morality of these practices remain open.
+
+Centuries ago, her people were suffering through a great plague. Wanting the
+power to save them, Serathiel made a demonic contract. The price required the
+sacrifice of her loved ones. She did not know that the power she sought
+required a clean soul. By the time of the contract, her soul had already been
+broken by the sacrifices; the power twisted and corrupted her instead of
+making her the goddess of life she intended to become. Her innate supernatural
+gift may have made her uniquely capable of ascending to godhood, though the
+precise mechanics of that ascension have not been established.
+
+Her transformation led to a bloody campaign. The predecessors of the present
+institution fought her and ultimately dismembered her body. They sealed the
+separated parts away in distinct crypts, each protected by a seal, to prevent
+her from regaining her full power. The present institution is descended from
+or otherwise connected to the people who defeated and sealed her, though the
+exact historical continuity remains undecided.
+
+Serathiel survived with the help of her apostles. Since then, she has sought
+out the seals and attempted to open them in sequence. The crypts are hidden
+from the ordinary world. Each crypt becomes discoverable only after the
+previous crypt's seal has been opened; opening a seal does not itself reveal
+the next crypt. The second crypt, for example, became discoverable only after
+the first seal was opened fifteen years ago. The total number of crypts and
+seals is not yet known.
+
+Serathiel's original ambition to become the goddess of life is no longer
+possible. She knows she cannot heal people or become that goddess. Her goal
+has instead become to become the ultimate goddess of death. This is
+paradoxical: she wants to abolish death itself, restore every dead person to
+life, and make it impossible for anyone ever to die again. She regards death
+as the ultimate injustice and believes that removing it is the greatest
+salvation she can offer.
+
+Her resurrection does not restore people as they truly were. Many returned
+dead lack suitable vessels and wander as bodiless souls, becoming wraiths.
+Others return in their own decayed bodies, now deformed and damaged. Yet
+Serathiel cannot perceive these outcomes as failures. To her, the returned
+are whole and perfect.
+
+The returned themselves also fail to recognise the horror of their condition.
+They perceive their return as normal and believe they have been restored
+properly. Someone who knew them in life may see a decayed, deformed body or
+a bodiless wraith, while the returned person sees an ordinary reunion and
+believes nothing is wrong. This difference in perception is central to the
+tragedy of Serathiel's promised salvation: she is not necessarily lying when
+she calls the returned whole; she genuinely believes it.
+
+The cause and mechanism of this distorted perception remain undecided. It
+could arise from the demonic contract, her corrupted divine nature, or
+another cause not yet established.
+
+Her personal name has largely been forgotten by history. Most people either
+do not know of her or remember her as a frightening tale rather than as an
+accurate historical figure. Old records and fragments may preserve parts of
+the truth, but the exact surviving sources have not been established. Her
+birth name remains Serathiel; **the All-Mother** is the title by which she is
+worshipped or remembered in her divine aspect.
+
+Her apostles and followers may include different kinds of beings, potentially
+ordinary mortals, resurrected servants, and supernatural entities. Their
+composition, motives, and organisation are not yet settled. Not every
+follower should automatically be assumed to be a mindless fanatic; possible
+motivations include genuine belief in her promise, the desire to recover lost
+loved ones, personal advantage, or knowledge of what she has become. These
+are possibilities rather than a fixed roster or hierarchy.
+
+THE PRESENT-DAY STORY
+---------------------
+The present-day story begins with a strange contract. Unusually coloured
+fogs appear in a forest, reminiscent of the aurora borealis but flowing at
+ground level among the trees. People attempting to pass through the forest
+randomly disappear.
+
+A local merchant's daughter has disappeared. Her father offers the
+protagonist money to enter the forest and resolve the problem. By the time
+the protagonist reaches the crypt, the daughter has already been gone for
+some time. Her disappearance and her father's loss are intended to matter
+beyond the initial contract, but his later role in the story remains open.
+
+In the forest, the protagonist encounters a wounded soldier. Most of the
+soldier's face is concealed by a bandage covering one eye, with blackened
+skin visible around and beneath it. The protagonist assumes he has suffered
+a serious wound and wonders why the soldier's voice sounds familiar.
+
+The soldier is an empty vessel: a dead person's body whose soul has been
+directly harvested, or whose death occurred in Serathiel's name. Serathiel
+can directly control such vessels. The original soldier's identity is not
+important; the familiar voice belongs to Serathiel speaking through the
+body. This is the same antagonist who deceived the protagonist in the
+prologue, not a separate agent.
+
+The soldier tells the protagonist about a crypt and a broken seal, and they
+travel there together. Inside the crypt are several robed men who appear to
+be cultists and a seal. The protagonist recognises it as the same variant or
+type of seal he encountered on the day the institution was destroyed.
+
+This second seal has not yet been broken when the protagonist arrives. It is
+about to be opened using the blood of sacrificed people. The second crypt
+became discoverable only because the first seal was opened fifteen years
+earlier; the seals and crypts are connected in a strict sequence.
+
+The exact outcome of this encounter is not yet settled. One possible
+direction is that the protagonist defeats the controlled soldier and most of
+the followers, believing he has stopped the ritual, only for a surviving
+apostle to sacrifice herself as the final act needed to break the second
+seal. This remains a tentative possibility, not established canon. The
+crypts should not all repeat the same dramatic pattern; each should have
+its own problem and purpose.
+
+The number of crypts, the full sequence of events at the second crypt, and
+the later structure of the story remain open.
+
+THE PROTAGONIST AFTER THE PROLOGUE
+----------------------------------
+The prologue ends when the survivors return to the ruined institution and
+the protagonist leaves. The story then fast-forwards roughly two decades
+to the present, when he is in his thirties. He has remained an active
+practitioner, travelling and taking contracts, and has been absent from
+the surviving members' lives during those intervening years.
+
+Leaving the profession, settling down, or pursuing another life remains a
+player-driven possibility during the game. His past does not dictate that
+choice.
+
 OPEN QUESTIONS — NOT YET DECIDED
 --------------------------------
 - The original name for the institution, its order, and the people it trains.
@@ -319,28 +461,35 @@ OPEN QUESTIONS — NOT YET DECIDED
 - The exact nature and origin of the Chaos and the World.
 - The specific procedures, their stages, and their side effects.
 - The protagonist's exact age in the present (established only as somewhere
-  in his thirties), personal history beyond the established introduction, and
-  exceptional compatibility with additional procedures.
-- The exact object, location, and practical details of the task that breaks the
-  antagonist's seal; the antagonist's identity and motives; and how the
-  antagonist arranged and sustained the false companion's deception. The
-  antagonist's knowledge of the protagonist's role is established, but the
-  wider explanation remains open.
+  in his thirties), personal history beyond the established introduction,
+  and exceptional compatibility with additional procedures.
+- The exact object, location, and practical details of the task that breaks
+  Serathiel's original seal; how she arranged and sustained the false
+  companion's deception; and the full mechanics of her control over the
+  protagonist.
 - The precise nature of the protagonist's guilt and how it changes over time.
 - Whether the surviving father figure understands that the protagonist was
   deceived, and what the other survivors believe about his role.
 - The names, rules, limitations, costs, and progression of supernatural
   abilities.
-- The exact chronology connecting the protagonist's youth to the present.
-  The broad transition is established: the prologue ends with the survivors
-  returning to the ruined institution and the protagonist leaving; the story
-  then fast-forwards roughly two decades to the present, when he is in his
-  thirties. He has remained an active practitioner and has been absent from
-  the surviving members' lives during those intervening years. Leaving the
-  profession or choosing another life remains a player-driven possibility
-  during the game and is not dictated by his past.
-- The unusual event that begins the present-day story; its nature is not yet
-  decided.
+- Serathiel's pre-plague social position, the exact nature and limits of her
+  innate healing gift, and the detailed practices by which she expanded it.
+- The mechanics of the demonic contract, why a clean soul was required, and
+  the exact process by which Serathiel ascended into corrupted godhood.
+- The exact historical relationship between Serathiel's defeat and the
+  present institution, including the names and identities of her opponents.
+- The cause of the distorted perception experienced by Serathiel and those
+  she resurrects.
+- Serathiel's surviving historical titles beyond the All-Mother, and the
+  sources through which reliable fragments of her history have survived.
+- The nature, number, organisation, and individual motivations of her
+  apostles and followers.
+- The merchant's daughter's fate and her father's later role in the story.
+- The number of crypts and seals, what each contains, and the distinct
+  dramatic purpose of each stage in the sequence.
+- The exact outcome of the protagonist's encounter at the second crypt.
+  The possibility of a surviving apostle completing the seal-breaking act
+  remains unconfirmed.
 - The wider mythology, the Old Ones, and the cultures and conflicts of the
   setting.
 
