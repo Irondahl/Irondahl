@@ -6336,7 +6336,17 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
         );
         let mut sprite = Sprite::from_image(image);
         sprite.custom_size = Some(sprite_size);
-        sprite.color = spatial_prop_tint(prop.kind, map.is_tile_discovered(prop.position));    }
+        sprite.color = spatial_prop_tint(prop.kind, map.is_tile_discovered(prop.position));
+        commands.spawn((
+            SpatialWorldEntity,
+            sprite,
+            Transform::from_xyz(
+                projected.x,
+                projected.y + sprite_size.y * 0.5,
+                prop_depth(ground_position),
+            ),
+        ));
+    }
 
     for exit in &map.exits {
         if !surface_tile_is_active(&state, exit.position, surface_streaming_enabled) {
