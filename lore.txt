@@ -168,7 +168,10 @@ liability. She has accepted her disability without resentment and refuses to
 let it define her; she understands her limitations, adapts to them, and
 expects to be judged by what she can do. Away from training she is quietly
 affectionate and caring toward the children. Her name and the circumstances
-of her injury have not yet been decided. Above them is one central
+of her injury have not yet been decided. She is among the institution's
+survivors. After the massacre, the institution no longer exists as a functioning
+establishment; the surviving members may inhabit the ruins, but this is not a
+restoration of the old institution. Above them is one central
 father figure: a warrior who is a little over a hundred years old, yet appears
 to be around forty-six. He is still the institution's best fighter, though
 old age is beginning to catch up with him. He personally trains the children
@@ -403,8 +406,10 @@ randomly disappear.
 A local merchant's daughter has disappeared. Her father offers the
 protagonist money to enter the forest and resolve the problem. By the time
 the protagonist reaches the crypt, the daughter has already been gone for
-some time. Her disappearance and her father's loss are intended to matter
-beyond the initial contract, but his later role in the story remains open.
+some time. Her disappearance and her father's loss matter beyond the initial contract.
+He becomes an important figure in the final acts, using his wealth, commercial
+connections, and influence to fund the resistance and rapidly gather support.
+The precise alliances and organisation through which he does this remain open.
 
 In the forest, the protagonist encounters a wounded soldier. Most of the
 soldier's face is concealed by a bandage covering one eye, with blackened
@@ -445,13 +450,96 @@ The prologue ends when the survivors return to the ruined institution and
 the protagonist leaves. The story then fast-forwards roughly two decades
 to the present, when he is in his thirties. He has remained an active
 practitioner, travelling and taking contracts, and has been absent from
-the surviving members' lives during those intervening years.
+the surviving members' lives during those intervening years. He sees his
+continued work as a form of atonement for the burden he carries: he believes
+his decision enabled the massacre, and taking on dangerous work is one way
+he tries to live with that guilt.
+
+The protagonist eventually reunites with the surviving members and fights
+alongside them during the final crisis. Their reunion does not restore the
+institution to what it was. The survivors may inhabit its ruins, but the
+institution itself was effectively destroyed and no longer operates as it
+once did. Beyond the father figure and the older sister, the other surviving
+childhood companions are not intended to become a roster of major recurring
+characters.
 
 Leaving the profession, settling down, or pursuing another life remains a
 player-driven possibility during the game. His past does not dictate that
 choice.
 
+
+THE RESTORATION OF SERATHIEL
+----------------------------
+Each crypt contains one of Serathiel's separated body parts and a fragment of
+the power sealed within that part. When a seal is broken, she regains the
+corresponding body part and the power bound to it flows back into her,
+empowering her further.
+
+These powers are fragments of her overall divine power, not individually
+defined domains or abilities tied to particular body parts. Any differences
+between the encounters as Serathiel grows stronger, including the balancing
+of her combat capabilities, belong to gameplay design rather than fixed lore.
+
+As she recovers the fragments, Serathiel reconstructs her goddess form. She
+does not simply return to her original mortal appearance. Recovering every
+fragment is mandatory to the authored story; the sequence is not designed to
+be skipped. The total number of fragments and crypts remains undecided.
+
+SERATHIEL'S FINAL DESIGN AND THE LAST ACTS
+------------------------------------------
+Once Serathiel has recovered every fragment and fully restored her goddess
+form, she tears the realms of reality apart and removes the barrier between
+life and death. This is the culmination of her attempt to abolish death.
+
+The rupture takes the form of one enormous tear between the realms, opening
+along one side of the region. It is not a scattering of smaller openings.
+With the boundary removed, those who die return as undead, and a tremendous
+host of undead and wraiths pours into the living world through the tear.
+
+The invasion and the response to it form the final acts of the story:
+
+1. The invasion begins. Some defenders on the front line are killed and
+   returned or taken over by the dead.
+2. The surviving forces organise a resistance.
+3. The resistance retakes several cities, establishing a route toward the
+   tear and Serathiel.
+4. The campaign advances through the tear into the realm of the dead. The
+   party must fight its way through this hostile realm to reach Serathiel.
+5. The protagonist and the party confront Serathiel in her fully restored
+   goddess form. Killing her is necessary to end the catastrophe.
+6. With Serathiel defeated, the tear begins to close. The survivors must
+   escape the realm of the dead before it shuts.
+
+The organised resistance is principally made up of kingdoms and military
+orders. Their exact political relationships, independence, alliances, and
+command arrangements have not been decided. The merchant whose daughter
+disappeared helps fund and rapidly gather support for the resistance, but
+the precise means by which he brings the forces together remain open.
+
+THE SURVIVORS AND THE ESCAPE
+----------------------------
+The protagonist eventually reunites with the survivors of the institution's
+destruction. The father figure and the older sister are important continuing
+connections to his former home. The old institution itself is gone as a
+functioning organisation; the survivors may inhabit its ruins, but they do
+not simply resume their former life there. Other surviving childhood
+companions are not intended to become major recurring characters.
+
+During the escape from the realm of the dead after Serathiel's defeat, the
+father figure stays behind to hold back the dead and other inhabitants of
+that realm, giving the protagonist and the others time to escape. He displays
+an overwhelming, relentless fighting capability, becoming almost unstoppable
+in this desperate stand. His exact nature, the source of his longevity, and
+the explanation for what he is capable of remain unknown. He is not
+necessarily killed; whether he survives, remains trapped, or eventually
+returns is deliberately unresolved.
+
+This final stand is not intended as a conventional confirmed death. The
+father figure chooses to hold the way while the others escape, and the
+protagonist must leave him behind without knowing his ultimate fate.
+
 OPEN QUESTIONS — NOT YET DECIDED
+
 --------------------------------
 - The original name for the institution, its order, and the people it trains.
 - The final name of the Basalt Highlands and the wider geography.
@@ -484,7 +572,6 @@ OPEN QUESTIONS — NOT YET DECIDED
   sources through which reliable fragments of her history have survived.
 - The nature, number, organisation, and individual motivations of her
   apostles and followers.
-- The merchant's daughter's fate and her father's later role in the story.
 - The number of crypts and seals, what each contains, and the distinct
   dramatic purpose of each stage in the sequence.
 - The exact outcome of the protagonist's encounter at the second crypt.
@@ -492,6 +579,17 @@ OPEN QUESTIONS — NOT YET DECIDED
   remains unconfirmed.
 - The wider mythology, the Old Ones, and the cultures and conflicts of the
   setting.
+
+- The merchant's daughter's fate, and the precise means by which her
+  father funds and gathers support for the final resistance.
+- The political relationships, alliances, and command arrangements among
+  the kingdoms and military orders that resist the invasion.
+- The number of Serathiel's body fragments and crypts, and the exact events
+  and challenges of each stage in the mandatory sequence.
+- The geography and inhabitants of the realm of the dead, and the specific
+  route and dangers encountered during the final campaign and escape.
+- The ultimate fate of the father figure after he holds back the dead so
+  the others can escape the realm of the dead.
 
 Do not treat these open questions as settled canon or fill them with arbitrary
 assumptions.
