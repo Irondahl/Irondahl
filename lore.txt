@@ -24,8 +24,10 @@ authored introduction and history.
 The Witcher is an inspiration, not the identity of this character, their order,
 or the game. The protagonist is not literally a Witcher. The institution,
 people it trains, their practices, powers, and terminology need original
-Irondahl identities. Names for the protagonist's vocation and institution
-have not yet been chosen.
+Irondahl identities. The institution is formally known as **The Order of
+Irondahl**, taking its name from the region in which it is established. The
+region itself is named for its iron mines and other mineral resources. The
+name of the practitioners' vocation remains undecided.
 
 THE WORLD
 ---------
@@ -172,13 +174,13 @@ of her injury have not yet been decided. She is among the institution's
 survivors. After the massacre, the institution no longer exists as a functioning
 establishment; the surviving members may inhabit the ruins, but this is not a
 restoration of the old institution. Above them is one central
-father figure: a warrior who is a little over a hundred years old, yet appears
-to be around forty-six. He is still the institution's best fighter, though
+father figure, Aldren: a warrior who is a little over a hundred years old,
+yet appears to be around forty-six. He is still the institution's best fighter, though
 old age is beginning to catch up with him. He personally trains the children
 in combat while also guiding their character and conduct. He is morally good
 and caring, and serves as the household's moral compass and an important
 personal example for the children. He also has extensive experience and
-knowledge of the institution's codex and lore. His name, history, and precise
+knowledge of the institution's codex and lore. His history and precise
 position within the institution remain undecided. The reason for his unusual
 longevity and youthful appearance is also unknown; neither his nature nor
 the cause of his slow ageing has been established.
@@ -189,14 +191,41 @@ sibling-like; she is effectively his sister. They grew up and trained
 alongside one another, know each other deeply, and can challenge one another
 rather than simply agree. She is among those murdered in the catastrophe.
 
-The Basalt Highlands is a provisional name for the region associated with the
-institution. It has not yet been confirmed as the final geographical name.
+The Order of Irondahl is established in a region named for its iron mines
+and other mineral resources. The surrounding settlements existed before the
+Order arrived; the Order did not found them. Its main establishment stands
+apart from those settlements, on defensible high ground near the old mining
+infrastructure. It remains accessible enough for trade and visitors while
+maintaining its own grounds and security. The precise site and regional
+geography remain to be developed.
 
-The institution may take the form of a fortified sanctuary, monastery,
-cathedral, fortress, or a combination of these. Its exact architecture, name,
-customs, history, and purpose beyond raising and preparing its children remain
-to be developed. A fortress-like sanctuary is a possible direction, not a
-finalised decision.
+The establishment is a fortified stone complex combining the practical
+character of a fortress with the scale and atmosphere of an old religious
+institution, without necessarily being religious. It contains residential
+quarters, kitchens and common rooms; training yards, archery grounds and
+practice rooms; libraries and archives; laboratories for study and work with
+supernatural phenomena; medical facilities for injuries and complications
+arising from transformations; and defensive walls, watchtowers, guarded
+entrances and secure storage for dangerous objects.
+
+The establishment is divided into two broad areas. The outer court receives
+merchants, visitors, messengers and people seeking the Order's services. It
+includes receiving rooms, storage and spaces for trade. The inner grounds are
+restricted to members and authorised guests, and contain the living quarters,
+training facilities, archives, laboratories and other sensitive areas.
+
+The settlements retain their own identities, leadership and local customs;
+the Order does not govern them. The Order maintains regular contact with
+them, including trade, supply visits and the delivery of requested aid. Its
+members also take on matters that local communities cannot resolve for
+themselves. The Order's presence is regarded with a mixture of respect and
+trust, as well as fear and suspicion; attitudes vary between individuals and
+communities. The Order maintains roads and reliable routes between its
+establishment and the settlements. The precise extent of its assistance and
+the details of local relationships remain open.
+
+The Basalt Highlands is a provisional name for the region associated with
+the Order. It has not yet been confirmed as the final geographical name.
 
 INSTITUTIONAL ECONOMY AND PROFESSIONAL AUTONOMY
 ------------------------------------------------
@@ -541,9 +570,9 @@ protagonist must leave him behind without knowing his ultimate fate.
 OPEN QUESTIONS — NOT YET DECIDED
 
 --------------------------------
-- The original name for the institution, its order, and the people it trains.
-- The final name of the Basalt Highlands and the wider geography.
-- The institution's founding, history, beliefs, customs, and precise purpose.
+- The name for the people the Order trains and the vocation they practise.
+- The final name of the region currently called the Basalt Highlands and the wider geography.
+- The Order's founding, history, beliefs, customs, and precise purpose.
 - Its exact revenue model, contract procedures, professional rules, and
   internal governance.
 - The exact nature and origin of the Chaos and the World.
