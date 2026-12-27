@@ -2332,11 +2332,51 @@ fn setup_spatial_render_assets(
             None,
         ))
     });
-    let (vegetation_atlas, vegetation_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_vegetation.png", 128, 128, 5, 6);
-    let (rocks_props_atlas, rocks_props_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_rocks_props.png", 128, 128, 5, 4);
-    let (crossings_atlas, crossings_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_crossings.png", 128, 128, 4, 4);
-    let (terrain_atlas, terrain_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_terrain.png", 128, 96, 5, 3);
-    let (structures_atlas, structures_layout) = load_spatial_atlas(&mut images, &mut atlas_layouts, "spatial/environment_structures.png", 128, 128, 4, 3);
+    let (vegetation_atlas, vegetation_layout) = load_spatial_atlas(
+        &mut images,
+        &mut atlas_layouts,
+        "spatial/environment_vegetation.png",
+        128,
+        128,
+        5,
+        6,
+    );
+    let (rocks_props_atlas, rocks_props_layout) = load_spatial_atlas(
+        &mut images,
+        &mut atlas_layouts,
+        "spatial/environment_rocks_props.png",
+        128,
+        128,
+        5,
+        4,
+    );
+    let (crossings_atlas, crossings_layout) = load_spatial_atlas(
+        &mut images,
+        &mut atlas_layouts,
+        "spatial/environment_crossings.png",
+        128,
+        128,
+        4,
+        4,
+    );
+    let (terrain_atlas, terrain_layout) = load_spatial_atlas(
+        &mut images,
+        &mut atlas_layouts,
+        "spatial/environment_terrain.png",
+        128,
+        96,
+        5,
+        3,
+    );
+    let (structures_atlas, structures_layout) = load_spatial_atlas(
+        &mut images,
+        &mut atlas_layouts,
+        "spatial/environment_structures.png",
+        128,
+        128,
+        4,
+        3,
+    );
     let cave_entrance_image =
         load_spatial_image(&mut images, "spatial/cave_entrances.png").and_then(|image| {
             let valid = images.get(&image).is_some_and(|image| {
@@ -2485,23 +2525,62 @@ fn cave_exit_atlas_index(visual_kind: MapExitVisualKind) -> Option<usize> {
     }
 }
 
-fn load_spatial_atlas(images: &mut Assets<Image>, layouts: &mut Assets<TextureAtlasLayout>, reference: &str, cell_width: u32, cell_height: u32, columns: u32, rows: u32) -> (Option<Handle<Image>>, Option<Handle<TextureAtlasLayout>>) {
+fn load_spatial_atlas(
+    images: &mut Assets<Image>,
+    layouts: &mut Assets<TextureAtlasLayout>,
+    reference: &str,
+    cell_width: u32,
+    cell_height: u32,
+    columns: u32,
+    rows: u32,
+) -> (Option<Handle<Image>>, Option<Handle<TextureAtlasLayout>>) {
     let image = load_spatial_image(images, reference).and_then(|image| {
-        let valid = images.get(&image).is_some_and(|image| image.texture_descriptor.size.width == cell_width * columns && image.texture_descriptor.size.height == cell_height * rows);
-        if valid { Some(image) } else { warn!("Spatial atlas {reference} has unexpected dimensions; skipping it"); None }
+        let valid = images.get(&image).is_some_and(|image| {
+            image.texture_descriptor.size.width == cell_width * columns
+                && image.texture_descriptor.size.height == cell_height * rows
+        });
+        if valid {
+            Some(image)
+        } else {
+            warn!("Spatial atlas {reference} has unexpected dimensions; skipping it");
+            None
+        }
     });
-    let layout = image.as_ref().map(|_| layouts.add(TextureAtlasLayout::from_grid(UVec2::new(cell_width, cell_height), columns, rows, None, None)));
+    let layout = image.as_ref().map(|_| {
+        layouts.add(TextureAtlasLayout::from_grid(
+            UVec2::new(cell_width, cell_height),
+            columns,
+            rows,
+            None,
+            None,
+        ))
+    });
     (image, layout)
 }
 
 fn surface_ground_atlas_index(terrain: Terrain, sample: LocalSurfaceSample) -> Option<usize> {
     Some(match terrain {
         Terrain::Floor => match sample.biome() {
-            Biome::Ocean => 11, Biome::Coast => 3, Biome::Desert => 4, Biome::Grassland => 1,
-            Biome::TemperateForest => 12, Biome::Taiga => 2, Biome::Tundra => 8, Biome::Alpine => 9,
+            Biome::Ocean => 11,
+            Biome::Coast => 3,
+            Biome::Desert => 4,
+            Biome::Grassland => 1,
+            Biome::TemperateForest => 12,
+            Biome::Taiga => 2,
+            Biome::Tundra => 8,
+            Biome::Alpine => 9,
         },
-        Terrain::Sand => if sample.biome() == Biome::Desert { 4 } else { 10 },
-        Terrain::Water => 11, Terrain::Rubble => 13, Terrain::Ash => 7, Terrain::Ford => 5,
+        Terrain::Sand => {
+            if sample.biome() == Biome::Desert {
+                4
+            } else {
+                10
+            }
+        }
+        Terrain::Water => 11,
+        Terrain::Rubble => 13,
+        Terrain::Ash => 7,
+        Terrain::Ford => 5,
         Terrain::Bridge | Terrain::Wall => return None,
     })
 }
@@ -6100,18 +6179,40 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             };
             let ground_atlas_index = if underground_material.is_none() {
                 surface_sample.and_then(|sample| surface_ground_atlas_index(terrain, sample))
-            } else { None };
+            } else {
+                None
+            };
             let image = assets.tile_images[image_index].clone();
             if let Some(image) = image {
-                let mut tile_sprite = if let (Some(index), Some(atlas), Some(layout)) = (ground_atlas_index, assets.terrain_atlas.clone(), assets.terrain_layout.clone()) {
+                let mut tile_sprite = if let (Some(index), Some(atlas), Some(layout)) = (
+                    ground_atlas_index,
+                    assets.terrain_atlas.clone(),
+                    assets.terrain_layout.clone(),
+                ) {
                     Sprite::from_atlas_image(atlas, TextureAtlas { layout, index })
-                } else { Sprite::from_image(image) };
-                tile_sprite.custom_size = Some(Vec2::new(TILE_HALF_WIDTH * 2.0, TILE_HALF_HEIGHT * 2.0));
-                let biome = surface_sample.filter(|sample| sample.water() == SurfaceWaterFeature::Land).map(|sample| sample.biome()).or(state.biome);
-                tile_sprite.color = underground_material.map(|material| geological_terrain_tint(terrain, material, discovered)).unwrap_or_else(|| {
-                    if ground_atlas_index.is_some() { if discovered { Color::WHITE } else { Color::srgb(0.56, 0.56, 0.56) } }
-                    else { surface_terrain_tint(terrain, discovered, surface_sample).unwrap_or_else(|| terrain_tint(terrain, discovered, biome)) }
-                });
+                } else {
+                    Sprite::from_image(image)
+                };
+                tile_sprite.custom_size =
+                    Some(Vec2::new(TILE_HALF_WIDTH * 2.0, TILE_HALF_HEIGHT * 2.0));
+                let biome = surface_sample
+                    .filter(|sample| sample.water() == SurfaceWaterFeature::Land)
+                    .map(|sample| sample.biome())
+                    .or(state.biome);
+                tile_sprite.color = underground_material
+                    .map(|material| geological_terrain_tint(terrain, material, discovered))
+                    .unwrap_or_else(|| {
+                        if ground_atlas_index.is_some() {
+                            if discovered {
+                                Color::WHITE
+                            } else {
+                                Color::srgb(0.56, 0.56, 0.56)
+                            }
+                        } else {
+                            surface_terrain_tint(terrain, discovered, surface_sample)
+                                .unwrap_or_else(|| terrain_tint(terrain, discovered, biome))
+                        }
+                    });
                 commands.spawn((
                     SpatialWorldEntity,
                     SpatialTile(position),
@@ -6132,8 +6233,15 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                     &mut surface_details_spawned,
                 );
                 spawn_surface_crossing_art(
-                    &mut commands, &assets, terrain, surface_sample, world_position,
-                    surface_sample.map(|sample| surface_detail_hash(position, sample)).unwrap_or_default(), discovered,
+                    &mut commands,
+                    &assets,
+                    terrain,
+                    surface_sample,
+                    world_position,
+                    surface_sample
+                        .map(|sample| surface_detail_hash(position, sample))
+                        .unwrap_or_default(),
+                    discovered,
                 );
             }
         }
@@ -6342,21 +6450,41 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             state.local_spatial_origin,
             state.connector_presentation_offset,
         );
-        if let (Some(image), Some(layout)) = (assets.structures_atlas.clone(), assets.structures_layout.clone()) {
+        if let (Some(image), Some(layout)) = (
+            assets.structures_atlas.clone(),
+            assets.structures_layout.clone(),
+        ) {
             let title = poi.title.to_ascii_lowercase();
-            let structure_index = if title.contains("tower") { Some(2) }
-                else if title.contains("house") || title.contains("building") { Some(0) }
-                else if title.contains("arch") { Some(4) }
-                else if title.contains("ruin") || title.contains("wall") { Some(5) }
-                else if title.contains("camp") || title.contains("tent") { Some(7) }
-                else { None };
+            let structure_index = if title.contains("tower") {
+                Some(2)
+            } else if title.contains("house") || title.contains("building") {
+                Some(0)
+            } else if title.contains("arch") {
+                Some(4)
+            } else if title.contains("ruin") || title.contains("wall") {
+                Some(5)
+            } else if title.contains("camp") || title.contains("tent") {
+                Some(7)
+            } else {
+                None
+            };
             if let Some(index) = structure_index {
                 let mut structure = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
                 structure.custom_size = Some(Vec2::new(46.0, 54.0));
-                structure.color = if poi.interacted { Color::srgb(0.68, 0.66, 0.62) } else { Color::WHITE };
-                commands.spawn((SpatialWorldEntity, structure, Transform::from_xyz(
-                    poi_position.x, poi_position.y + 27.0, depth_for(poi_grid) + PLAYER_DEPTH_OFFSET - 0.01,
-                )));
+                structure.color = if poi.interacted {
+                    Color::srgb(0.68, 0.66, 0.62)
+                } else {
+                    Color::WHITE
+                };
+                commands.spawn((
+                    SpatialWorldEntity,
+                    structure,
+                    Transform::from_xyz(
+                        poi_position.x,
+                        poi_position.y + 27.0,
+                        depth_for(poi_grid) + PLAYER_DEPTH_OFFSET - 0.01,
+                    ),
+                ));
             }
         }
         if let Some(image) = assets.poi_image.clone() {
@@ -9602,17 +9730,33 @@ fn spawn_surface_details(
         f32::from(position.y) + 0.5,
     )) + 0.015;
 
-    if terrain == Terrain::Rubble && (sample.is_mountain_barrier() || sample.biome() == Biome::Alpine) && hash.is_multiple_of(3) {
-        if let (Some(image), Some(layout)) = (assets.rocks_props_atlas.clone(), assets.rocks_props_layout.clone()) {
+    if terrain == Terrain::Rubble
+        && (sample.is_mountain_barrier() || sample.biome() == Biome::Alpine)
+        && hash.is_multiple_of(3)
+    {
+        if let (Some(image), Some(layout)) = (
+            assets.rocks_props_atlas.clone(),
+            assets.rocks_props_layout.clone(),
+        ) {
             let index = [0_usize, 2, 3, 4, 5][(hash as usize >> 4) % 5];
             let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
             sprite.custom_size = Some(Vec2::new(27.0, 31.0));
-            sprite.color = if discovered { Color::WHITE } else { Color::srgb(0.48, 0.48, 0.48) };
-            commands.spawn((SpatialWorldEntity, sprite, Transform::from_xyz(world_position.x, world_position.y + 10.0, depth)));
+            sprite.color = if discovered {
+                Color::WHITE
+            } else {
+                Color::srgb(0.48, 0.48, 0.48)
+            };
+            commands.spawn((
+                SpatialWorldEntity,
+                sprite,
+                Transform::from_xyz(world_position.x, world_position.y + 10.0, depth),
+            ));
             *details_spawned += 1;
         }
     }
-    if terrain != Terrain::Floor { return; }
+    if terrain != Terrain::Floor {
+        return;
+    }
     let chance = match sample.biome() {
         Biome::TemperateForest => 3,
         Biome::Taiga => 4,
@@ -9620,19 +9764,50 @@ fn spawn_surface_details(
         Biome::Tundra if sample.moisture_q16() >= 34_000 => 12,
         _ => return,
     };
-    if !hash.is_multiple_of(chance) { return; }
-    let (Some(image), Some(layout)) = (assets.vegetation_atlas.clone(), assets.vegetation_layout.clone()) else { return; };
+    if !hash.is_multiple_of(chance) {
+        return;
+    }
+    let (Some(image), Some(layout)) = (
+        assets.vegetation_atlas.clone(),
+        assets.vegetation_layout.clone(),
+    ) else {
+        return;
+    };
     let (index, size) = match sample.biome() {
-        Biome::TemperateForest => ([2_usize, 7, 8, 9][(hash as usize >> 3) % 4], Vec2::new(38.0, 48.0)),
-        Biome::Taiga => ([1_usize, 5][(hash as usize >> 3) % 2], Vec2::new(34.0, 48.0)),
-        Biome::Grassland => ([10_usize, 11, 12, 14][(hash as usize >> 3) % 4], Vec2::new(27.0, 28.0)),
-        Biome::Tundra => ([13_usize, 14, 15][(hash as usize >> 3) % 3], Vec2::new(25.0, 30.0)),
+        Biome::TemperateForest => (
+            [2_usize, 7, 8, 9][(hash as usize >> 3) % 4],
+            Vec2::new(38.0, 48.0),
+        ),
+        Biome::Taiga => (
+            [1_usize, 5][(hash as usize >> 3) % 2],
+            Vec2::new(34.0, 48.0),
+        ),
+        Biome::Grassland => (
+            [10_usize, 11, 12, 14][(hash as usize >> 3) % 4],
+            Vec2::new(27.0, 28.0),
+        ),
+        Biome::Tundra => (
+            [13_usize, 14, 15][(hash as usize >> 3) % 3],
+            Vec2::new(25.0, 30.0),
+        ),
         _ => return,
     };
     let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
     sprite.custom_size = Some(size);
-    sprite.color = if discovered { Color::WHITE } else { Color::srgb(0.55, 0.55, 0.55) };
-    commands.spawn((SpatialWorldEntity, sprite, Transform::from_xyz(world_position.x, world_position.y + size.y * 0.42, depth + 0.004)));
+    sprite.color = if discovered {
+        Color::WHITE
+    } else {
+        Color::srgb(0.55, 0.55, 0.55)
+    };
+    commands.spawn((
+        SpatialWorldEntity,
+        sprite,
+        Transform::from_xyz(
+            world_position.x,
+            world_position.y + size.y * 0.42,
+            depth + 0.004,
+        ),
+    ));
     *details_spawned += 1;
 }
 
@@ -9645,25 +9820,54 @@ fn spawn_surface_crossing_art(
     hash: u32,
     discovered: bool,
 ) {
-    let Some(sample) = sample else { return; };
+    let Some(sample) = sample else {
+        return;
+    };
     let (index, size, offset_y) = match terrain {
-        Terrain::Bridge => (if hash & 1 == 0 { 6 } else { 5 }, Vec2::new(54.0, 34.0), 8.0),
-        Terrain::Ford => (if hash & 1 == 0 { 8 } else { 9 }, Vec2::new(50.0, 30.0), 6.0),
-        Terrain::Water if sample.is_shoreline() && hash.is_multiple_of(37) => {
-            (if hash & 1 == 0 { 3 } else { 0 }, Vec2::new(34.0, 30.0), 5.0)
-        }
-        Terrain::Water if sample.is_shoreline() && hash.is_multiple_of(19) => {
-            (if hash & 1 == 0 { 1 } else { 2 }, Vec2::new(48.0, 28.0), 4.0)
-        }
+        Terrain::Bridge => (
+            if hash & 1 == 0 { 6 } else { 5 },
+            Vec2::new(54.0, 34.0),
+            8.0,
+        ),
+        Terrain::Ford => (
+            if hash & 1 == 0 { 8 } else { 9 },
+            Vec2::new(50.0, 30.0),
+            6.0,
+        ),
+        Terrain::Water if sample.is_shoreline() && hash.is_multiple_of(37) => (
+            if hash & 1 == 0 { 3 } else { 0 },
+            Vec2::new(34.0, 30.0),
+            5.0,
+        ),
+        Terrain::Water if sample.is_shoreline() && hash.is_multiple_of(19) => (
+            if hash & 1 == 0 { 1 } else { 2 },
+            Vec2::new(48.0, 28.0),
+            4.0,
+        ),
         _ => return,
     };
-    let (Some(image), Some(layout)) = (assets.crossings_atlas.clone(), assets.crossings_layout.clone()) else { return; };
+    let (Some(image), Some(layout)) = (
+        assets.crossings_atlas.clone(),
+        assets.crossings_layout.clone(),
+    ) else {
+        return;
+    };
     let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
     sprite.custom_size = Some(size);
-    sprite.color = if discovered { Color::WHITE } else { Color::srgb(0.52, 0.52, 0.52) };
-    commands.spawn((SpatialWorldEntity, sprite, Transform::from_xyz(
-        world_position.x, world_position.y + offset_y, GROUND_TERRAIN_DEPTH + 0.025,
-    )));
+    sprite.color = if discovered {
+        Color::WHITE
+    } else {
+        Color::srgb(0.52, 0.52, 0.52)
+    };
+    commands.spawn((
+        SpatialWorldEntity,
+        sprite,
+        Transform::from_xyz(
+            world_position.x,
+            world_position.y + offset_y,
+            GROUND_TERRAIN_DEPTH + 0.025,
+        ),
+    ));
 }
 
 fn surface_detail_hash(position: GridPosition, sample: LocalSurfaceSample) -> u32 {
