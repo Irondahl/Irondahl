@@ -6133,6 +6133,9 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                     },
                     &mut surface_details_spawned,
                 );
+                spawn_surface_crossing_art(
+                    &mut commands, &assets, terrain, surface_sample, world_position, hash, discovered,
+                );
             }
         }
     }
@@ -6340,6 +6343,23 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             state.local_spatial_origin,
             state.connector_presentation_offset,
         );
+        if let (Some(image), Some(layout)) = (assets.structures_atlas.clone(), assets.structures_layout.clone()) {
+            let title = poi.title.to_ascii_lowercase();
+            let structure_index = if title.contains("tower") { Some(2) }
+                else if title.contains("house") || title.contains("building") { Some(0) }
+                else if title.contains("arch") { Some(4) }
+                else if title.contains("ruin") || title.contains("wall") { Some(5) }
+                else if title.contains("camp") || title.contains("tent") { Some(7) }
+                else { None };
+            if let Some(index) = structure_index {
+                let mut structure = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
+                structure.custom_size = Some(Vec2::new(46.0, 54.0));
+                structure.color = if poi.interacted { Color::srgb(0.68, 0.66, 0.62) } else { Color::WHITE };
+                commands.spawn((SpatialWorldEntity, structure, Transform::from_xyz(
+                    poi_position.x, poi_position.y + 27.0, depth_for(poi_grid) + PLAYER_DEPTH_OFFSET - 0.01,
+                )));
+            }
+        }
         if let Some(image) = assets.poi_image.clone() {
             let mut sprite = Sprite::from_image(image);
             sprite.custom_size = Some(Vec2::new(24.0, 24.0));
@@ -9615,6 +9635,36 @@ fn spawn_surface_details(
     sprite.color = if discovered { Color::WHITE } else { Color::srgb(0.55, 0.55, 0.55) };
     commands.spawn((SpatialWorldEntity, sprite, Transform::from_xyz(world_position.x, world_position.y + size.y * 0.42, depth + 0.004)));
     *details_spawned += 1;
+}
+
+fn spawn_surface_crossing_art(
+    commands: &mut Commands,
+    assets: &SpatialRenderAssets,
+    terrain: Terrain,
+    sample: Option<LocalSurfaceSample>,
+    world_position: Vec2,
+    hash: u32,
+    discovered: bool,
+) {
+    let Some(sample) = sample else { return; };
+    let (index, size, offset_y) = match terrain {
+        Terrain::Bridge => (if hash & 1 == 0 { 6 } else { 5 }, Vec2::new(54.0, 34.0), 8.0),
+        Terrain::Ford => (if hash & 1 == 0 { 8 } else { 9 }, Vec2::new(50.0, 30.0), 6.0),
+        Terrain::Water if sample.is_shoreline() && hash.is_multiple_of(37) => {
+            (if hash & 1 == 0 { 3 } else { 0 }, Vec2::new(34.0, 30.0), 5.0)
+        }
+        Terrain::Water if sample.is_shoreline() && hash.is_multiple_of(19) => {
+            (if hash & 1 == 0 { 1 } else { 2 }, Vec2::new(48.0, 28.0), 4.0)
+        }
+        _ => return,
+    };
+    let (Some(image), Some(layout)) = (assets.crossings_atlas.clone(), assets.crossings_layout.clone()) else { return; };
+    let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
+    sprite.custom_size = Some(size);
+    sprite.color = if discovered { Color::WHITE } else { Color::srgb(0.52, 0.52, 0.52) };
+    commands.spawn((SpatialWorldEntity, sprite, Transform::from_xyz(
+        world_position.x, world_position.y + offset_y, GROUND_TERRAIN_DEPTH + 0.025,
+    )));
 }
 
 fn surface_detail_hash(position: GridPosition, sample: LocalSurfaceSample) -> u32 {
