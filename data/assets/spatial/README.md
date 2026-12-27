@@ -18,12 +18,13 @@ These are first-pass original pixel-art assets packaged as protected base-game d
 - `player_oathbound_animated.json`: mod-aware animation manifest defining frame/atlas dimensions and the row, frame range, duration, and looping behavior for each directional idle/walk clip.
 - `passage.png`: physical edge-passage marker and fallback for cave transitions when the optional cave atlas is unavailable.
 - `cave_entrances.png`: transparent 96×96 atlas arranged as six 32×48 cells (3 columns × 2 rows). The renderer uses cell 2 for natural cave entrances, cell 3 for vertical shafts, and cell 5 for natural cave passages; cells 0, 1, and 4 remain reserved for future variants. Cave sprites use the player's current sprite dimensions, while ordinary route exits continue to use `passage.png`.
+- `prop_pillar.png`: small stone pillar retained for legacy unlit lantern stands; 32×40 pixels, one-cell collision footprint.
 - `prop_table.png`: weathered wooden table; 72×48 pixels, two-cell collision footprint.
 - `actors/npc.png`: neutral hooded traveller; transparent 32×48 upright sprite, displayed at 17×22 logical pixels.
 - `actors/hostile.png`: armed old-road marauder; transparent 32×48 upright sprite, displayed at 17×22 logical pixels.
 - `actors/corpse.png`: prone, searchable remains; transparent 48×32 landscape sprite, displayed at 21×13 logical pixels.
 
-Ashen Gate currently uses the terrain and masonry set to represent its broken tower bases and gate wall. Hollow Market reuses the table sprite for abandoned stall counters; spatial pillar props now use the extracted masonry-column cell from the rocks/props atlas. These are functional first-pass placements, not dedicated final market/gate artwork; the layout definitions remain renderer-neutral so their assets can be replaced without changing collision or room topology.
+Ashen Gate currently uses the terrain and masonry set to represent its broken tower bases and gate wall. Hollow Market reuses the table sprite for abandoned stall counters and the dedicated pillar sprite for unlit lantern stands. These are functional first-pass placements, not dedicated final market/gate artwork; the layout definitions remain renderer-neutral so their assets can be replaced without changing collision or room topology.
 
 Underground cave presentation uses the dedicated geology tile atlas for walkable rock floors and raised ledge tops. Existing isometric wall-face sprites remain in use and receive material-specific tinting. Outdoor presentation uses the five environment atlases described above. Their sprites are decorative and do not alter collision, walkability, topology, or world ownership. Underground cave presentation continues to use the dedicated geology tile atlas and is not affected by the environmental terrain sheet.
 
@@ -51,7 +52,6 @@ Layer ordering uses the part's stable `layer`, then slot, then stable ID. Alpha 
 
 Until authored spatial layers are supplied, the runtime generates flat-colour geometric placeholder shapes by slot. These placeholders are deliberately temporary and must not be treated as final character art. `spatial_placeholder_color` may override the slot's default placeholder colour. The `selection` mode is `appearance` by default, `condition` for overlays driven by exact authoritative condition names, or `explicit` for layers supplied by a gameplay-owned selection source. Explicit layers are never randomized; this is the future integration point for equipped items. `requires_conditions` and `excludes_conditions` are valid only for condition-selected overlays. The visual pipeline never determines injuries or death outcomes.
 
-The geological formation atlas was generated as original Irondahl artwork on 27 December 2026. Its 16 isolated sprites were cropped from one generated sheet, alpha-trimmed, resized into the fixed 48×48 cell contract, cleaned of saturated edge fringing, and mechanically reduced to a shared indexed palette. No third-party game art or external reference art was used.
 
 All authored artwork must be original, carry recorded provenance, and comply with `LICENSE-CONTENT`. See the [non-blocking visual asset backlog](https://github.com/Irondahl/Irondahl/issues/561) for the eventual character, equipment, condition, corpse, and aftermath production work.
 
