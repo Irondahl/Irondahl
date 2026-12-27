@@ -2939,7 +2939,7 @@ dependencies = [
 
 [[package]]
 name = "irondahl"
-version = "0.53.113"
+version = "0.53.114"
 dependencies = [
  "atomic-write-file",
  "bevy",

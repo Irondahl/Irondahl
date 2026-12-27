@@ -4,6 +4,12 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.114: Add authored underground geological formations
+
+- Generate and package a 16-frame 2D cave-formation atlas, mechanically extracting, trimming, resizing, edge-cleaning, and palette-reducing the sprites into a transparent 192×192 indexed PNG.
+- Replace sparse procedural shard/facet details on discovered underground wall and rubble cells with deterministic atlas variants and restrained geological-material tints. Retain the previous procedural treatment when the optional atlas is absent or invalid; do not change terrain, collision, walkability, or topology.
+- Update the spatial asset inventory and implementation reference. Bump Rust and Android metadata to 0.53.114 / 5300114. Physical-device visual review remains with the owner.
+
 ### v0.53.113: Rework World Map navigation and procedural ground presentation
 
 - Center the World Map on the character's exact continuous global surface position and add a distinct YOU marker. Keep a compact current-location line above the cartography.

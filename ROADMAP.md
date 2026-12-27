@@ -14,6 +14,8 @@ Authored visual asset production is deliberately separate from functional develo
 
 ## Current development line — v0.53.x: world topology and spatial-world expansion
 
+**Added in v0.53.114:** introduced an authored 16-frame underground geological-formation atlas. Discovered cave wall/rubble details now use deterministic sprite variants with subtle material-family tinting; the previous procedural accents remain the fallback. This is incremental non-blocking artwork, not a change to terrain or collision.
+
 **Added in v0.53.111:** Pause and World Map presentation now live in an independent top-level overlay root, outside the spatial scene's disposable dirty-refresh tree. Spatial-world rebuilds no longer recreate the map viewport/canvas or interrupt its controls; dedicated-screen navigation hides and restores the overlay without discarding it. Replaced malformed scrollbar track/thumb PNGs with valid RGBA assets so the Gothic artwork can load through the normal mod-aware resolver.
 
 **Added in v0.53.110:** World Map camera state survives temporary navigation gaps and viewport/canvas recreation while the map remains active; closing the map still ends that camera session. Feedback overlays and Developer Lab panels now reserve the shared Gothic scrollbar gutter like the other scrollable surfaces.
@@ -24,7 +26,7 @@ Authored visual asset production is deliberately separate from functional develo
 
 **Added in v0.53.106:** new campaigns retry deterministic world seeds when the authored starting area's continuous-surface projection contains no land. Spatial entry also validates the player's full collision footprint against local walkability and sampled outdoor land, relocating an obstructed entry to the nearest safe tile and reporting areas with no safe ground. Android pause-menu choices use completed-touch activation, while dirty scene refreshes preserve active joystick and pause-menu touch targets. Gothic scrollbars reserve Bevy's computed gutter, follow Bevy's content-minus-node-size scroll limit, and use computed vertical-scrollbar bounds for thumb geometry.
 
-**Repository version at this roadmap revision: 0.53.113.**
+**Repository version at this roadmap revision: 0.53.114.**
 
 **v0.53.x closeout status:** The topology, physical travel, encounter, investigation, modular 2D character, bounded spatial streaming, and Verdandi audio integration are implemented. The World Map now opens centered on the player's continuous position, labels only character-known locations directly on the geography, shows only discovered routes, and has no location cards or fast-travel controls. Generic outdoor ground uses deterministic biome/material tile artwork and the cartographic terrain uses multi-scale noise instead of flat colour fields. The remaining engineering validation is to collect representative desktop/Android memory, frame-time, loading, and streaming measurements using the Benchmark Lab; its harness is implemented, but no device budget is claimed until measurements are recorded. The owner must playtest the revised map orientation, label readability, route visibility, and ground presentation on Android, then complete the focused regression pass. Rain remains deferred until dynamic weather exists, and authored recordings remain optional/non-blocking. Older delivered-entry notes below describe the temporary known-route fast-travel feature; it was removed in v0.53.113 and is not current gameplay. See [issue #536](https://github.com/Irondahl/Irondahl/issues/536) for the closeout checklist.
 

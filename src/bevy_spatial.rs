@@ -87,6 +87,12 @@ const GEOLOGY_TILE_WIDTH_PX: u32 = 48;
 const GEOLOGY_TILE_HEIGHT_PX: u32 = 24;
 const GEOLOGY_TILE_COLUMNS: u32 = 3;
 const GEOLOGY_TILE_ROWS: u32 = 2;
+const GEOLOGICAL_DETAIL_TILE_WIDTH_PX: u32 = 48;
+const GEOLOGICAL_DETAIL_TILE_HEIGHT_PX: u32 = 48;
+const GEOLOGICAL_DETAIL_COLUMNS: u32 = 4;
+const GEOLOGICAL_DETAIL_ROWS: u32 = 4;
+const GEOLOGICAL_DETAIL_VARIANT_COUNT: usize = 16;
+const GEOLOGICAL_DETAIL_DISPLAY_SIZE_PX: f32 = 26.0;
 const CAVE_ENTRANCE_TILE_WIDTH_PX: u32 = 32;
 const CAVE_ENTRANCE_TILE_HEIGHT_PX: u32 = 48;
 const CAVE_ENTRANCE_TILE_COLUMNS: u32 = 3;
@@ -366,6 +372,8 @@ struct SpatialRenderAssets {
     tile_images: [Option<Handle<Image>>; 4],
     geology_tile_image: Option<Handle<Image>>,
     geology_tile_layout: Option<Handle<TextureAtlasLayout>>,
+    geological_detail_image: Option<Handle<Image>>,
+    geological_detail_layout: Option<Handle<TextureAtlasLayout>>,
     cave_entrance_image: Option<Handle<Image>>,
     cave_entrance_layout: Option<Handle<TextureAtlasLayout>>,
     wall_face_images: [Option<Handle<Image>>; 2],
@@ -2335,6 +2343,37 @@ fn setup_spatial_render_assets(
             None,
         ))
     });
+    let geological_detail_image =
+        load_spatial_image(&mut images, "spatial/geological_formations.png").and_then(|image| {
+            let valid = images.get(&image).is_some_and(|image| {
+                geological_detail_atlas_has_expected_size(UVec2::new(
+                    image.texture_descriptor.size.width,
+                    image.texture_descriptor.size.height,
+                ))
+            });
+            if valid {
+                Some(image)
+            } else {
+                warn!(
+                    "Spatial geological formation sheet must be {}x{} pixels; using procedural cave-detail fallback",
+                    GEOLOGICAL_DETAIL_TILE_WIDTH_PX * GEOLOGICAL_DETAIL_COLUMNS,
+                    GEOLOGICAL_DETAIL_TILE_HEIGHT_PX * GEOLOGICAL_DETAIL_ROWS
+                );
+                None
+            }
+        });
+    let geological_detail_layout = geological_detail_image.as_ref().map(|_| {
+        atlas_layouts.add(TextureAtlasLayout::from_grid(
+            UVec2::new(
+                GEOLOGICAL_DETAIL_TILE_WIDTH_PX,
+                GEOLOGICAL_DETAIL_TILE_HEIGHT_PX,
+            ),
+            GEOLOGICAL_DETAIL_COLUMNS,
+            GEOLOGICAL_DETAIL_ROWS,
+            None,
+            None,
+        ))
+    });
     let cave_entrance_image =
         load_spatial_image(&mut images, "spatial/cave_entrances.png").and_then(|image| {
             let valid = images.get(&image).is_some_and(|image| {
@@ -2438,6 +2477,8 @@ fn setup_spatial_render_assets(
         tile_images,
         geology_tile_image,
         geology_tile_layout,
+        geological_detail_image,
+        geological_detail_layout,
         cave_entrance_image,
         cave_entrance_layout,
         wall_face_images,
@@ -2461,6 +2502,13 @@ fn cave_entrance_atlas_has_expected_size(size: UVec2) -> bool {
     size == UVec2::new(
         CAVE_ENTRANCE_TILE_WIDTH_PX * CAVE_ENTRANCE_TILE_COLUMNS,
         CAVE_ENTRANCE_TILE_HEIGHT_PX * CAVE_ENTRANCE_TILE_ROWS,
+    )
+}
+
+fn geological_detail_atlas_has_expected_size(size: UVec2) -> bool {
+    size == UVec2::new(
+        GEOLOGICAL_DETAIL_TILE_WIDTH_PX * GEOLOGICAL_DETAIL_COLUMNS,
+        GEOLOGICAL_DETAIL_TILE_HEIGHT_PX * GEOLOGICAL_DETAIL_ROWS,
     )
 }
 
@@ -6144,6 +6192,8 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                             discovered,
                             material,
                             anchor,
+                            image: assets.geological_detail_image.clone(),
+                            layout: assets.geological_detail_layout.clone(),
                         },
                         &mut geological_details_spawned,
                     );
@@ -9966,6 +10016,8 @@ struct GeologicalDetailContext<'a> {
     discovered: bool,
     material: GeologicalMaterial,
     anchor: crate::geography::MacroCoordinate,
+    image: Option<Handle<Image>>,
+    layout: Option<Handle<TextureAtlasLayout>>,
 }
 
 fn spawn_geological_details(
@@ -9981,6 +10033,8 @@ fn spawn_geological_details(
         discovered,
         material,
         anchor,
+        image,
+        layout,
     } = context;
     if *details_spawned >= MAX_SURFACE_DETAILS_PER_MAP
         || !discovered
@@ -10020,35 +10074,64 @@ fn spawn_geological_details(
     } else {
         (3.0, GROUND_TERRAIN_DEPTH + 0.02)
     };
-    let (shard_color, facet_color) = match material {
-        GeologicalMaterial::PaleGranite => {
-            (Color::srgb(0.49, 0.47, 0.43), Color::srgb(0.78, 0.75, 0.68))
-        }
-        GeologicalMaterial::VeilSlate => {
-            (Color::srgb(0.32, 0.38, 0.42), Color::srgb(0.63, 0.68, 0.70))
-        }
-        GeologicalMaterial::CinderBasalt => {
-            (Color::srgb(0.34, 0.25, 0.23), Color::srgb(0.63, 0.43, 0.38))
-        }
-    };
-    let shard = Sprite::from_color(shard_color, Vec2::new(12.0, 4.0));
-    commands.spawn((
-        SpatialWorldEntity,
-        shard,
-        Transform::from_xyz(world_position.x, world_position.y + y_offset, depth).with_rotation(
-            Quat::from_rotation_z(if hash & 1 == 0 { -0.38 } else { 0.32 }),
-        ),
-    ));
-    let facet = Sprite::from_color(facet_color, Vec2::new(4.0, 2.0));
-    commands.spawn((
-        SpatialWorldEntity,
-        facet,
-        Transform::from_xyz(
-            world_position.x - 2.0,
-            world_position.y + y_offset + 1.5,
-            depth + 0.001,
-        ),
-    ));
+
+    if let (Some(image), Some(layout)) = (image, layout) {
+        let mut sprite = Sprite::from_atlas_image(
+            image,
+            TextureAtlas {
+                layout,
+                index: (hash as usize) % GEOLOGICAL_DETAIL_VARIANT_COUNT,
+            },
+        );
+        sprite.custom_size = Some(Vec2::splat(GEOLOGICAL_DETAIL_DISPLAY_SIZE_PX));
+        sprite.color = match material {
+            GeologicalMaterial::PaleGranite => Color::srgb(1.0, 0.98, 0.93),
+            GeologicalMaterial::VeilSlate => Color::srgb(0.84, 0.91, 1.0),
+            GeologicalMaterial::CinderBasalt => Color::srgb(0.96, 0.83, 0.78),
+        };
+        let sprite_center_y = y_offset + GEOLOGICAL_DETAIL_DISPLAY_SIZE_PX * 0.5 - 2.0;
+        commands.spawn((
+            SpatialWorldEntity,
+            sprite,
+            Transform::from_xyz(
+                world_position.x,
+                world_position.y + sprite_center_y,
+                depth,
+            ),
+        ));
+    } else {
+        // Keep the previous procedural detail when the optional authored sheet
+        // is missing or invalid.
+        let (shard_color, facet_color) = match material {
+            GeologicalMaterial::PaleGranite => {
+                (Color::srgb(0.49, 0.47, 0.43), Color::srgb(0.78, 0.75, 0.68))
+            }
+            GeologicalMaterial::VeilSlate => {
+                (Color::srgb(0.32, 0.38, 0.42), Color::srgb(0.63, 0.68, 0.70))
+            }
+            GeologicalMaterial::CinderBasalt => {
+                (Color::srgb(0.34, 0.25, 0.23), Color::srgb(0.63, 0.43, 0.38))
+            }
+        };
+        let shard = Sprite::from_color(shard_color, Vec2::new(12.0, 4.0));
+        commands.spawn((
+            SpatialWorldEntity,
+            shard,
+            Transform::from_xyz(world_position.x, world_position.y + y_offset, depth).with_rotation(
+                Quat::from_rotation_z(if hash & 1 == 0 { -0.38 } else { 0.32 }),
+            ),
+        ));
+        let facet = Sprite::from_color(facet_color, Vec2::new(4.0, 2.0));
+        commands.spawn((
+            SpatialWorldEntity,
+            facet,
+            Transform::from_xyz(
+                world_position.x - 2.0,
+                world_position.y + y_offset + 1.5,
+                depth + 0.001,
+            ),
+        ));
+    }
     *details_spawned += 1;
 }
 
