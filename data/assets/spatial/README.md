@@ -2,12 +2,16 @@
 
 These are first-pass original pixel-art assets packaged as protected base-game defaults. They are loaded at runtime through the same mod-aware asset resolver used for UI icons and other mod art.
 
-- `terrain_floor.png`: worn wooden floor.
+- `environment_vegetation.png`: 640×768 transparent atlas (5×6 cells, 128×128 each) containing authored trees, shrubs, stumps, fallen logs, and ground vegetation. The outdoor renderer selects deterministic variants by biome; lamps and signs are not included.
+- `environment_rocks_props.png`: 640×512 transparent atlas (5×4 cells, 128×128 each) containing rock formations, masonry, crates, barrels, a cart, and fence pieces. Rock details use sparse deterministic placement; prop selection excludes lamps and signs.
+- `environment_crossings.png`: 512×512 transparent atlas (4×4 cells, 128×128 each) containing boats, docks, stone/wood bridges, and ford/shoreline pieces. The renderer uses these for suitable surface water and crossing tiles.
+- `environment_terrain.png`: 640×288 transparent atlas (5×3 cells, 128×96 each) containing generic ground materials for grass, forest, taiga, dirt, sand, stone, snow, and water. Outdoor floor, sand, water, ash, rubble, and ford presentation selects a deterministic matching cell; dedicated underground geology remains separate.
+- `environment_structures.png`: 512×384 transparent atlas (4×3 cells, 128×128 each) containing houses, towers, ruins, arches, a tent, and a watchtower. Discovered POIs whose authored title identifies a matching structure may display the corresponding sprite.
+- `terrain_floor.png`: worn wooden floor and fallback for interiors or missing authored surface atlas art.
 - `terrain_ash.png`: ash-covered ground.
 - `terrain_rubble.png`: broken stone ground; retained as the generic underground fallback when the geology atlas is unavailable.
 - `terrain_wall_top.png`: weathered masonry tops used outside caves and as the fallback for missing geology art.
 - `geology_tiles.png`: 144×48 six-cell atlas (48×24 per cell), with pale-granite, veil-slate, and cinder-basalt floor tiles in the first row and their raised-rock ledge tiles in the second row. The supplied sheet was mechanically palette-reduced to a compact 48-entry RGBA palette when re-encoded as a valid PNG; the six-cell layout is unchanged. The renderer selects cells from the sampled underground material and retains nearest-neighbor sampling and discovered/undiscovered shading.
-- `geological_formations.png`: transparent 192×192 atlas (4 columns × 4 rows of 48×48 cells) containing 16 cave-wall and geological formation sprites. The indexed PNG uses one shared 28-colour material palette plus a transparent index; sprites are displayed at 26×26 logical pixels and receive a subtle pale-granite, veil-slate, or cinder-basalt tint.
 - `wall_face_left.png` and `wall_face_right.png`: textured isometric wall faces; remain tinted from the sampled underground geological material.
 - `player_oathbound.png`: static fallback player character sprite.
 - `player_oathbound_animated.png`: transparent 192×384 directional animation atlas (6 columns × 8 rows of 32×48 frames), with four idle frames and six walking frames per direction.
@@ -22,7 +26,7 @@ These are first-pass original pixel-art assets packaged as protected base-game d
 
 Ashen Gate currently uses the terrain and masonry set to represent its broken tower bases and gate wall. Hollow Market reuses the table sprite for abandoned stall counters and the pillar sprite for unlit lantern posts. These are functional first-pass placements, not dedicated final market/gate artwork; the layout definitions remain renderer-neutral so their assets can be replaced without changing collision or room topology.
 
-Underground cave presentation uses the dedicated geology tile atlas for walkable rock floors and raised ledge tops. Existing isometric wall-face sprites remain in use and receive material-specific tinting. On discovered wall and rubble cells, deterministic sparse placement selects one of the 16 authored geological formations; this is a presentation detail only and does not alter collision, walkability, or topology. If the formation atlas is missing or has the wrong dimensions, the previous procedural shard-and-facet detail remains available.
+Underground cave presentation uses the dedicated geology tile atlas for walkable rock floors and raised ledge tops. Existing isometric wall-face sprites remain in use and receive material-specific tinting. Outdoor presentation uses the five environment atlases described above. Their sprites are decorative and do not alter collision, walkability, topology, or world ownership. Underground cave presentation continues to use the dedicated geology tile atlas and is not affected by the environmental terrain sheet.
 
 The current art uses nearest-neighbor sampling. The static player fallback remains 16×24; the animated player contract uses 32×48 frames to provide room for a readable hooded adventurer, clothing, boots, and a sheathed sword. Terrain, wall, and prop dimensions continue to follow the existing 48×24 floor diamonds, 24×36 wall faces, and footprint/depth conventions.
 
