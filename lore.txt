@@ -48,7 +48,7 @@ dangerous beings; they are not interchangeable categories.
 THE PROTAGONIST AND INTRODUCTION
 -------------------------------
 The authored introduction begins when the protagonist is fifteen years old,
-at the place they consider home: the institution that raised them.
+at the place he considers home: the institution that raised him.
 
 By this age, the protagonist has already received substantial training and
 undergone some transformations or procedures. The opening is not about an
@@ -56,8 +56,39 @@ ordinary child discovering these abilities for the first time.
 
 A tragedy occurs at the institution during this youth period. It fundamentally
 changes the protagonist psychologically and shapes the person they become.
-The nature and cause of this tragedy, its survivors, and its consequences have
-not yet been decided.
+The tragedy is caused by an antagonist who has been sealed away. During an
+exploration away from the institution, the fifteen-year-old protagonist meets
+someone who presents themselves as a helpful companion. They travel together
+for a few days, during which the stranger earns the protagonist's trust and
+guides him toward an apparently harmless task. The stranger is in fact the
+sealed antagonist, deliberately manipulating him.
+
+The task involves moving, retrieving, or repositioning something that appears
+to be a component of the seal but is actually the final obstruction keeping
+it intact. The protagonist believes he is doing something useful and right;
+he does not knowingly release the antagonist or intend harm. The exact object,
+task, location, and explanation given to him remain undecided.
+
+Once the seal is broken, the antagonist reveals their identity and takes
+control of the protagonist's body, physically restraining him. The antagonist
+then makes him witness the destruction of the institution. Everyone present
+is murdered while the protagonist is forced to watch. He does not personally
+kill anyone during the massacre. The antagonist knows that the protagonist
+unknowingly enabled the catastrophe and deliberately keeps him alive to
+witness the consequences. When everything is over, the antagonist spares him
+as payment for his 'help' and leaves him among the ruins.
+
+The father figure and a few other members were away and survive. At the end
+of the prologue, they return to find their home destroyed. The protagonist
+knows he is not the only survivor, but cannot bring himself to look them in
+the eye and leaves. Whether the father figure understands that the protagonist
+was deceived, and what the survivors believe about his role, remain open.
+
+The protagonist nevertheless blames himself. Although he was deliberately
+manipulated and did not intend the catastrophe, he believes that his own
+decision enabled it. This guilt is part of the burden he carries into the
+present and should not be resolved by a simple reassurance that he was not
+responsible.
 
 The protagonist's past took place somewhere else and considerably further in
 the past than ten years before the present. It is not a recent history of the
@@ -125,9 +156,19 @@ companionship, protection, and examples to follow. The older siblings who
 remain capable of fighting actively take contracts; the institution cannot
 afford to keep able practitioners permanently at home as caretakers. Those
 who can no longer fight may instead remain at the institution and take on
-other responsibilities. One of the older sisters has lost her legs and is
-committed to training the pupils. Her name and the circumstances of her
-injury have not yet been decided. Above them is one central
+other responsibilities.
+
+One of the older sisters has lost both legs and remains at the institution,
+committed to training the pupils. She uses a wooden wheelchair, cannot move
+quickly, and cannot manage uneven ground. Despite this, she remains an
+exceptionally precise marksman and archer. She teaches archery as well as
+willpower, composure under pressure, and the ability to remain calm. She is
+stern during lessons, partly because she does not want to be regarded as a
+liability. She has accepted her disability without resentment and refuses to
+let it define her; she understands her limitations, adapts to them, and
+expects to be judged by what she can do. Away from training she is quietly
+affectionate and caring toward the children. Her name and the circumstances
+of her injury have not yet been decided. Above them is one central
 father figure: a warrior who is a little over a hundred years old, yet appears
 to be around forty-six. He is still the institution's best fighter, though
 old age is beginning to catch up with him. He personally trains the children
@@ -138,6 +179,12 @@ knowledge of the institution's codex and lore. His name, history, and precise
 position within the institution remain undecided. The reason for his unusual
 longevity and youthful appearance is also unknown; neither his nature nor the
 cause of his slow ageing has been established.
+
+The protagonist also has a closest childhood companion: a girl of the same
+age, fifteen during the introduction. Their bond is entirely platonic and
+sibling-like; she is effectively his sister. They grew up and trained
+alongside one another, know each other deeply, and can challenge one another
+rather than simply agree. She is among those murdered in the catastrophe.
 
 The Basalt Highlands is a provisional name for the region associated with the
 institution. It has not yet been confirmed as the final geographical name.
@@ -231,13 +278,13 @@ THE PROTAGONIST'S PATH AND ABILITIES
 ------------------------------------
 The protagonist is an exceptional transformed individual, not blood-gifted.
 
-They undergo additional procedures beyond the already extensive process
-required of transformed children. They survive and acquire a limited ability
-to influence the Chaos and the World, allowing them to develop a small set of
+He undergoes additional procedures beyond the already extensive process
+required of transformed children. He survives and acquires a limited ability
+to influence the Chaos and the World, allowing him to develop a small set of
 supernatural techniques.
 
-Their potential remains fundamentally narrower than that of the blood-gifted.
-They are not secretly equivalent to a naturally gifted person. Their unusual
+His potential remains fundamentally narrower than that of the blood-gifted.
+He is not secretly equivalent to a naturally gifted person. His unusual
 capabilities are acquired, limited, and costly rather than an expression of
 the same innate gift.
 
@@ -271,12 +318,28 @@ OPEN QUESTIONS — NOT YET DECIDED
   internal governance.
 - The exact nature and origin of the Chaos and the World.
 - The specific procedures, their stages, and their side effects.
-- The protagonist's personal history, relationships, and exceptional
-  compatibility with additional procedures.
-- The tragedy at age fifteen and its immediate and lasting consequences.
+- The protagonist's exact age in the present (established only as somewhere
+  in his thirties), personal history beyond the established introduction, and
+  exceptional compatibility with additional procedures.
+- The exact task used to break the antagonist's seal, the antagonist's identity
+and motives, and the deeper reason the false companion's presence or voice
+could feel familiar (if any). The antagonist's knowledge of the protagonist's
+role is established, but the wider explanation remains open.
+- The precise nature of the protagonist's guilt and how it changes over time.
+- Whether the surviving father figure understands that the protagonist was
+  deceived, and what the other survivors believe about his role.
 - The names, rules, limitations, costs, and progression of supernatural
   abilities.
-- The exact chronology connecting the protagonist's youth to the present.
+- The exact chronology connecting the protagonist's youth to the present. The
+  broad transition is established: the prologue ends with the survivors
+  returning to the ruined institution and the protagonist leaving; the story
+  then fast-forwards roughly two decades to the present, when he is in his
+  thirties. He has remained an active practitioner and has been absent from
+  the surviving members' lives during those intervening years. Leaving the
+  profession or choosing another life remains a player-driven possibility
+  during the game and is not dictated by his past.
+- The unusual event that begins the present-day story; its nature is not yet
+  decided.
 - The wider mythology, the Old Ones, and the cultures and conflicts of the
   setting.
 
