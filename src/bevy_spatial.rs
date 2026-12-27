@@ -87,8 +87,6 @@ const GEOLOGY_TILE_WIDTH_PX: u32 = 48;
 const GEOLOGY_TILE_HEIGHT_PX: u32 = 24;
 const GEOLOGY_TILE_COLUMNS: u32 = 3;
 const GEOLOGY_TILE_ROWS: u32 = 2;
-const TERRAIN_ATLAS_CELL_WIDTH_PX: u32 = 128;
-const TERRAIN_ATLAS_CELL_HEIGHT_PX: u32 = 96;
 const CAVE_ENTRANCE_TILE_WIDTH_PX: u32 = 32;
 const CAVE_ENTRANCE_TILE_HEIGHT_PX: u32 = 48;
 const CAVE_ENTRANCE_TILE_COLUMNS: u32 = 3;
@@ -6134,7 +6132,8 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                     &mut surface_details_spawned,
                 );
                 spawn_surface_crossing_art(
-                    &mut commands, &assets, terrain, surface_sample, world_position, hash, discovered,
+                    &mut commands, &assets, terrain, surface_sample, world_position,
+                    surface_sample.map(|sample| surface_detail_hash(position, sample)).unwrap_or_default(), discovered,
                 );
             }
         }
