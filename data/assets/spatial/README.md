@@ -18,13 +18,12 @@ These are first-pass original pixel-art assets packaged as protected base-game d
 - `player_oathbound_animated.json`: mod-aware animation manifest defining frame/atlas dimensions and the row, frame range, duration, and looping behavior for each directional idle/walk clip.
 - `passage.png`: physical edge-passage marker and fallback for cave transitions when the optional cave atlas is unavailable.
 - `cave_entrances.png`: transparent 96×96 atlas arranged as six 32×48 cells (3 columns × 2 rows). The renderer uses cell 2 for natural cave entrances, cell 3 for vertical shafts, and cell 5 for natural cave passages; cells 0, 1, and 4 remain reserved for future variants. Cave sprites use the player's current sprite dimensions, while ordinary route exits continue to use `passage.png`.
-- `prop_pillar.png`: small stone pillar; 32×40 pixels, one-cell collision footprint.
 - `prop_table.png`: weathered wooden table; 72×48 pixels, two-cell collision footprint.
 - `actors/npc.png`: neutral hooded traveller; transparent 32×48 upright sprite, displayed at 17×22 logical pixels.
 - `actors/hostile.png`: armed old-road marauder; transparent 32×48 upright sprite, displayed at 17×22 logical pixels.
 - `actors/corpse.png`: prone, searchable remains; transparent 48×32 landscape sprite, displayed at 21×13 logical pixels.
 
-Ashen Gate currently uses the terrain and masonry set to represent its broken tower bases and gate wall. Hollow Market reuses the table sprite for abandoned stall counters and the pillar sprite for unlit lantern posts. These are functional first-pass placements, not dedicated final market/gate artwork; the layout definitions remain renderer-neutral so their assets can be replaced without changing collision or room topology.
+Ashen Gate currently uses the terrain and masonry set to represent its broken tower bases and gate wall. Hollow Market reuses the table sprite for abandoned stall counters; spatial pillar props now use the extracted masonry-column cell from the rocks/props atlas. These are functional first-pass placements, not dedicated final market/gate artwork; the layout definitions remain renderer-neutral so their assets can be replaced without changing collision or room topology.
 
 Underground cave presentation uses the dedicated geology tile atlas for walkable rock floors and raised ledge tops. Existing isometric wall-face sprites remain in use and receive material-specific tinting. Outdoor presentation uses the five environment atlases described above. Their sprites are decorative and do not alter collision, walkability, topology, or world ownership. Underground cave presentation continues to use the dedicated geology tile atlas and is not affected by the environmental terrain sheet.
 
