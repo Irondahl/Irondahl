@@ -6487,6 +6487,41 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                 ));
             }
         }
+        if let (Some(image), Some(layout)) = (
+            assets.rocks_props_atlas.clone(),
+            assets.rocks_props_layout.clone(),
+        ) {
+            let title = poi.title.to_ascii_lowercase();
+            let prop_index = if title.contains("barrel") {
+                Some((15, Vec2::new(24.0, 30.0)))
+            } else if title.contains("crate") || title.contains("chest") {
+                Some((14, Vec2::new(30.0, 28.0)))
+            } else if title.contains("cart") || title.contains("wagon") {
+                Some((12, Vec2::new(42.0, 30.0)))
+            } else if title.contains("fence") || title.contains("palisade") {
+                Some((17, Vec2::new(44.0, 28.0)))
+            } else {
+                None
+            };
+            if let Some((index, size)) = prop_index {
+                let mut prop = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
+                prop.custom_size = Some(size);
+                prop.color = if poi.interacted {
+                    Color::srgb(0.68, 0.66, 0.62)
+                } else {
+                    Color::WHITE
+                };
+                commands.spawn((
+                    SpatialWorldEntity,
+                    prop,
+                    Transform::from_xyz(
+                        poi_position.x,
+                        poi_position.y + size.y * 0.5,
+                        depth_for(poi_grid) + PLAYER_DEPTH_OFFSET - 0.01,
+                    ),
+                ));
+            }
+        }
         if let Some(image) = assets.poi_image.clone() {
             let mut sprite = Sprite::from_image(image);
             sprite.custom_size = Some(Vec2::new(24.0, 24.0));
