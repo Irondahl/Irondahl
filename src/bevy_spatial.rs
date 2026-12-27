@@ -9156,6 +9156,15 @@ fn update_spatial_control_feedback(
     }
 }
 
+fn terrain_image_index(terrain: Terrain) -> usize {
+    match terrain {
+        Terrain::Floor | Terrain::Sand | Terrain::Water | Terrain::Bridge => 0,
+        Terrain::Ash => 1,
+        Terrain::Rubble | Terrain::Ford => 2,
+        Terrain::Wall => 3,
+    }
+}
+
 fn spatial_environment_tint(time_points: u32) -> Option<Color> {
     match time_points % 12 {
         0 | 9..=11 => Some(Color::srgba(0.025, 0.035, 0.11, 0.24)),
