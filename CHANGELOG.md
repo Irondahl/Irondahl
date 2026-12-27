@@ -4,11 +4,12 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
-### v0.53.114: Add authored underground geological formations
+### v0.53.114: Integrate authored environmental artwork
 
-- Generate and package a 16-frame 2D cave-formation atlas, mechanically extracting, trimming, resizing, edge-cleaning, and palette-reducing the sprites into a transparent 192×192 indexed PNG.
-- Replace sparse procedural shard/facet details on discovered underground wall and rubble cells with deterministic atlas variants and restrained geological-material tints. Retain the previous procedural treatment when the optional atlas is absent or invalid; do not change terrain, collision, walkability, or topology.
-- Update the spatial asset inventory and implementation reference. Bump Rust and Android metadata to 0.53.114 / 5300114. Physical-device visual review remains with the owner.
+- Replace procedural outdoor ground textures with the extracted terrain atlas, selected deterministically by sampled biome and terrain. Keep the established underground geology tiles and indoor fallbacks.
+- Replace primitive procedural tree and rock accents with biome-selected vegetation and rock sprites. Add authored boats, docks, bridges, and ford pieces to suitable surface crossings, and use authored structure sprites for discovered points of interest whose titles identify buildings, towers, ruins, arches, or camps.
+- Package the five extracted atlases under `data/assets/spatial/`. Lamps and signs are intentionally excluded. The extraction preserves the supplied dark, weathered medieval palette; no GLB or other 3D asset is changed.
+- Remove the abandoned geological-formation atlas and its loader. Update the spatial asset inventory and implementation reference. Bump Rust and Android metadata to 0.53.114 / 5300114. Physical-device visual review remains with the owner.
 
 ### v0.53.113: Rework World Map navigation and procedural ground presentation
 
