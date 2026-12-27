@@ -38,6 +38,13 @@ everyday background noise, either.
 The user's rough frequency analogy is 7 out of 10: a substantial presence,
 rather than an extremely rare exception.
 
+The world also contains non-human peoples and beings. Non-human does not mean
+monstrous or hostile. Monsters are, by a very large margin, unintelligent.
+There are also rarer intelligent beings that may be dangerous either by their
+nature or under particular conditions. The setting must distinguish between
+non-human peoples, unintelligent monsters, and intelligent but potentially
+dangerous beings; they are not interchangeable categories.
+
 THE PROTAGONIST AND INTRODUCTION
 -------------------------------
 The authored introduction begins when the protagonist is fifteen years old,
@@ -67,6 +74,12 @@ The institution takes in children and raises them for a particular purpose:
 preparing them to confront threats and forces that ordinary people are not
 equipped to face.
 
+Its central practical role is to deal with threats ordinary people and
+institutions cannot reliably handle. Depending on the situation, this may
+involve hunting, protecting, investigating, containing, negotiating with, or
+otherwise intervening in supernatural matters. It does not regard every
+supernatural or non-human being as a monster or an enemy.
+
 Children arrive through different circumstances:
 - Some families willingly entrust or give their children to the institution.
 - Some children are transferred under contracts, debts, obligations, or as
@@ -83,6 +96,35 @@ cathedral, fortress, or a combination of these. Its exact architecture, name,
 customs, history, and purpose beyond raising and preparing its children remain
 to be developed. A fortress-like sanctuary is a possible direction, not a
 finalised decision.
+
+INSTITUTIONAL ECONOMY AND PROFESSIONAL AUTONOMY
+------------------------------------------------
+The institution is financially self-sustaining and earns money by providing
+specialised services. Potential revenue sources include standing contracts
+and retainers, individual commissions, emergency work later compensated by
+clients or authorities, property and endowments, and the sale of legitimately
+recovered materials where appropriate. Its members receive regular stipends
+and may also receive assignment compensation and hazard pay, with necessary
+expenses covered. The precise financial arrangements remain to be designed.
+
+The institution is willing to take commissions from any client able to meet
+its terms; it is not formally bound to protect particular territories,
+populations, kingdoms, or peoples regardless of payment. It may still have
+professional standards and refuse certain commissions, but it does not have
+a universal public-protection mandate.
+
+Individual practitioners may nevertheless take on personal obligations that
+go beyond institutional policy or the institution's financial interests.
+For example, a practitioner may choose to help a community that cannot pay,
+or protect a person or people for reasons of personal loyalty or principle.
+Such obligations belong to the individual unless separately accepted by the
+institution.
+
+Practitioners are professionals with discretion over which assignments they
+accept or refuse, rather than personnel required to obey every assignment.
+Once they accept a contract, they are bound by its agreed terms. The
+institution's exact rules, professional standards, and consequences for
+misconduct or breach of contract remain undecided.
 
 THE TWO DISTINCT PATHS
 ----------------------
@@ -158,6 +200,8 @@ OPEN QUESTIONS — NOT YET DECIDED
 - The original name for the institution, its order, and the people it trains.
 - The final name of the Basalt Highlands and the wider geography.
 - The institution's founding, history, beliefs, customs, and precise purpose.
+- Its exact revenue model, contract procedures, professional rules, and
+  internal governance.
 - The exact nature and origin of the Chaos and the World.
 - The specific procedures, their stages, and their side effects.
 - The protagonist's personal history, relationships, and exceptional
