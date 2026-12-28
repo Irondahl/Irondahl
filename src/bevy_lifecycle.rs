@@ -2088,10 +2088,13 @@ fn render_load_content(
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
-    if lifecycle.pending_delete_save.is_some() {
+    if lifecycle.pending_delete_save.is_some() || lifecycle.pending_session_action.is_some() {
         if existing_dialogs.is_empty() {
-            render_load_confirmation(commands, hosts.root, lifecycle);
-    render_session_action_confirmation(commands, hosts.root, lifecycle);
+            if lifecycle.pending_delete_save.is_some() {
+                render_load_confirmation(commands, hosts.root, lifecycle);
+            } else {
+                render_session_action_confirmation(commands, hosts.root, lifecycle);
+            }
         }
     } else {
         for dialog in existing_dialogs {
@@ -2136,7 +2139,11 @@ fn render_load(commands: &mut Commands, root: Entity, panel: Entity, lifecycle: 
     }
     render_load_message(commands, messages, lifecycle);
     render_load_footer(commands, footer, lifecycle);
-    render_load_confirmation(commands, root, lifecycle);
+    if lifecycle.pending_delete_save.is_some() {
+        render_load_confirmation(commands, root, lifecycle);
+    } else {
+        render_session_action_confirmation(commands, root, lifecycle);
+    }
 }
 
 fn render_creation(
