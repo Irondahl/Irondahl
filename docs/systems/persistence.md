@@ -48,7 +48,11 @@ When a character dies, the next character can inherit the world without inheriti
 
 ## Saving and loading
 
-Saving is tied to safe meditation rather than quitting. The start and load flows explicitly select compatible saves instead of silently loading a save. Loading preserves the selected save slot as the active path, including imported slots with collision-safe filenames.
+Saving uses deliberate checkpoints rather than continuous or per-action autosaving. The active life is saved after successful safe meditation, immediately after a character's death and corpse/world changes are finalized, when the player confirms quitting, before the application exits (including desktop window-close), and on Bevy's `WillSuspend` lifecycle event before the app is backgrounded. These checkpoints do not advance world time. Ordinary movement, combat actions, interactions, menu navigation, and other routine state changes do not trigger saves.
+
+A confirmed quit saves before exiting. If that save fails, the game stays open and offers a retry path; the player can explicitly choose to quit without saving. A failed background or operating-system exit save is logged, while the atomic save writer preserves the previous valid file. Meditation remains a full rest/recovery action and a checkpoint, but it is no longer the only ordinary checkpoint.
+
+The start and load flows explicitly select compatible saves instead of silently loading a save. Loading preserves the selected save slot as the active path, including imported slots with collision-safe filenames.
 
 Loading validates runtime references and reports broken or inconsistent save data clearly. Surface vertex modification records are normalized during world-load normalization: off-lattice coordinates and zero deltas are discarded, duplicate coordinates resolve to the last serialized record, and the resulting collection is sorted for deterministic reconstruction. The optional field defaults to empty in older saves, so this addition does not require a save-envelope version change.
 
