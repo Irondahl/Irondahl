@@ -472,6 +472,9 @@ fn activate_selection(
                     open_dedicated_screen(navigation_state, ScreenId::Character);
                 }
                 PauseAction::NewGame => {
+                    gameplay.screen = GameplayMenuScreen::Closed;
+                    gameplay.pause_selected = 0;
+                    runtime_state.set_paused(false);
                     lifecycle.request_new_game_confirmation(navigation_state);
                 }
                 PauseAction::LoadGame => {
