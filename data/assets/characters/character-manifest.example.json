@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "canvas_size": [64, 96],
+  "parts": [
+    {
+      "id": "face_pale",
+      "slot": "face",
+      "asset": "parts/face/pale.png",
+      "layer": 20,
+      "anchor": [0, 0],
+      "canvas_size": [64, 96],
+      "material": "skin",
+      "colour_mask": "masks/face_skin.png"
+    },
+    {
+      "id": "hair_silver_long",
+      "slot": "hair",
+      "asset": "parts/hair/silver_long.png",
+      "layer": 30,
+      "anchor": [0, 0],
+      "canvas_size": [64, 96],
+      "material": "hair",
+      "colour_mask": "masks/hair.png"
+    },
+    {
+      "id": "clothing_traveler",
+      "slot": "clothing",
+      "asset": "parts/clothing/traveler.png",
+      "layer": 40,
+      "anchor": [0, 0],
+      "canvas_size": [64, 96],
+      "material": "wool",
+      "colour_mask": "masks/clothing_fabric.png"
+    }
+  ]
+}
