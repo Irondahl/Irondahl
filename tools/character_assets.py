@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 right-ward
+# SPDX-License-Identifier: BUSL-1.1
+
 """Build, recolour, and compose layered Irondahl character assets.
 
 Requires Pillow: python -m pip install Pillow
