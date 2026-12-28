@@ -52,34 +52,111 @@ def extract_grid(source: Path, output: Path, columns: int, rows: int,
 
 def recolour_luminance(source: Image.Image, colour: tuple[int, int, int],
                        strength: float = 1.0, preserve_highlights: float = 0.35) -> Image.Image:
-    """Tint RGB while retaining source luminance and alpha."""
+    """Tint a material while retaining source value structure, highlights, and alpha."""
     if not 0 <= strength <= 1 or not 0 <= preserve_highlights <= 1:
         raise ValueError("strength and preserve_highlights must be in [0, 1]")
     rgba = source.convert("RGBA")
-    gray = rgba.convert("RGB").convert("L")
+    original = rgba.convert("RGB")
+    luminance = original.convert("L")
     target = Image.new("RGB", rgba.size, colour)
-    lum = gray.point(lambda value: max(0, min(255, round(
-        value * (1-preserve_highlights) + 255 * preserve_highlights))))
-    shaded = ImageChops.multiply(target, Image.merge("RGB", (lum, lum, lum)))
-    tinted = Image.blend(rgba.convert("RGB"), shaded, strength)
+    shaded = ImageChops.multiply(
+        target, Image.merge("RGB", (luminance, luminance, luminance))
+    )
+    tinted = Image.blend(original, shaded, strength)
+    highlight_mask = luminance.point(
+        lambda value: round(max(0, (value - 160) / 95) * preserve_highlights * 255)
+    )
+    tinted = Image.composite(original, tinted, highlight_mask)
     tinted.putalpha(rgba.getchannel("A"))
     return tinted
 
 
 def apply_mask(source: Image.Image, mask: Image.Image,
-               colour: tuple[int, int, int], strength: float = 1.0) -> Image.Image:
+               colour: tuple[int, int, int], strength: float = 1.0,
+               preserve_highlights: float = 0.35) -> Image.Image:
+    """Recolour only mask-covered pixels without changing source transparency."""
     rgba = source.convert("RGBA")
     if mask.size != rgba.size:
         raise ValueError("material mask dimensions must match source image")
-    recoloured = recolour_luminance(rgba, colour, strength)
-    recoloured.putalpha(ImageChops.multiply(rgba.getchannel("A"), mask.convert("L")))
-    result = rgba.copy()
-    result.alpha_composite(recoloured)
-    return result
+    if not 0 <= strength <= 1:
+        raise ValueError("strength must be in [0, 1]")
+    tinted = recolour_luminance(rgba, colour, 1.0, preserve_highlights)
+    coverage = ImageChops.multiply(
+        mask.convert("L"), Image.new("L", rgba.size, round(strength * 255))
+    )
+    rgb = Image.composite(tinted.convert("RGB"), rgba.convert("RGB"), coverage)
+    rgb.putalpha(rgba.getchannel("A"))
+    return rgb
+
+
+def _safe_asset_path(root: Path, relative: str) -> Path:
+    candidate = (root / relative).resolve()
+    base = root.resolve()
+    if candidate != base and base not in candidate.parents:
+        raise ValueError(f"asset path escapes the asset root: {relative}")
+    if not candidate.is_file():
+        raise ValueError(f"asset file does not exist: {relative}")
+    return candidate
+
+
+def validate_manifest(manifest: dict, root: Path,
+                      palette: dict[str, list[int]] | None = None) -> list[str]:
+    """Validate stable IDs, slot definitions, source images, masks, and palette."""
+    errors: list[str] = []
+    canvas = manifest.get("canvas_size")
+    if not isinstance(canvas, list) or len(canvas) != 2 or any(
+        not isinstance(value, int) or value <= 0 for value in canvas
+    ):
+        errors.append("canvas_size must contain positive integer width and height")
+    parts = manifest.get("parts")
+    if not isinstance(parts, list) or not parts:
+        return errors + ["parts must be a non-empty array"]
+    seen_ids: set[str] = set()
+    for index, part in enumerate(parts):
+        prefix = f"parts[{index}]"
+        if not isinstance(part, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+        part_id, slot, asset = part.get("id"), part.get("slot"), part.get("asset")
+        if not isinstance(part_id, str) or not part_id.strip():
+            errors.append(f"{prefix}.id must be a non-empty string")
+        elif part_id in seen_ids:
+            errors.append(f"duplicate part id: {part_id}")
+        else:
+            seen_ids.add(part_id)
+        if not isinstance(slot, str) or not slot.strip():
+            errors.append(f"{prefix}.slot must be a non-empty string")
+        if not isinstance(asset, str) or not asset:
+            errors.append(f"{prefix}.asset must be a non-empty path")
+            continue
+        try:
+            image_path = _safe_asset_path(root, asset)
+            with Image.open(image_path) as image:
+                image_size = image.size
+            declared_size = part.get("canvas_size")
+            if declared_size is not None and list(image_size) != declared_size:
+                errors.append(f"{part_id}: image size {image_size} does not match canvas_size {declared_size}")
+            mask_path = part.get("colour_mask")
+            if mask_path:
+                with Image.open(_safe_asset_path(root, mask_path)) as mask:
+                    if mask.size != image_size:
+                        errors.append(f"{part_id}: mask size {mask.size} does not match image size {image_size}")
+        except (OSError, ValueError) as exc:
+            errors.append(f"{part_id or prefix}: {exc}")
+    if palette:
+        for material, colour in palette.items():
+            if not isinstance(colour, list) or len(colour) != 3 or any(
+                not isinstance(channel, int) or not 0 <= channel <= 255 for channel in colour
+            ):
+                errors.append(f"palette material {material} must be an RGB array of three 0..255 integers")
+    return errors
 
 
 def compose_layers(manifest: dict, root: Path, selections: dict[str, str],
                    output: Path, palette: dict[str, list[int]] | None = None) -> None:
+    errors = validate_manifest(manifest, root, palette)
+    if errors:
+        raise ValueError("invalid character manifest:\n- " + "\n- ".join(errors))
     result = Image.new("RGBA", tuple(manifest["canvas_size"]), (0, 0, 0, 0))
     parts = {part["id"]: part for part in manifest["parts"]}
     selected = []
@@ -90,16 +167,22 @@ def compose_layers(manifest: dict, root: Path, selections: dict[str, str],
         if part["slot"] != slot:
             raise ValueError(f"part {part_id} belongs to {part['slot']}, not {slot}")
         selected.append(part)
+    if len({part["slot"] for part in selected}) != len(selected):
+        raise ValueError("only one part may be selected per slot")
     for part in sorted(selected, key=lambda item: (item.get("layer", 0), item["slot"], item["id"])):
-        layer = Image.open(root / part["asset"]).convert("RGBA")
-        if "canvas_size" in part and list(layer.size) != part["canvas_size"]:
-            raise ValueError(f"{part['id']} has size {layer.size}; expected {part['canvas_size']}")
-        if palette and part.get("material") in palette:
-            layer = recolour_luminance(layer, tuple(palette[part["material"]]))
+        layer = Image.open(_safe_asset_path(root, part["asset"])).convert("RGBA")
+        material = part.get("material")
+        if palette and material in palette:
+            colour = tuple(palette[material])
+            mask_path = part.get("colour_mask")
+            if mask_path:
+                mask = Image.open(_safe_asset_path(root, mask_path)).convert("L")
+                layer = apply_mask(layer, mask, colour)
+            else:
+                layer = recolour_luminance(layer, colour)
         result.alpha_composite(layer, tuple(part.get("anchor", [0, 0])))
     output.parent.mkdir(parents=True, exist_ok=True)
     result.save(output, optimize=True)
-
 
 def parse_colour(value: str) -> tuple[int, int, int]:
     value = value.lstrip("#")
@@ -115,32 +198,66 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     extract = sub.add_parser("extract-grid")
-    extract.add_argument("source", type=Path); extract.add_argument("output", type=Path)
-    extract.add_argument("--columns", type=int, required=True); extract.add_argument("--rows", type=int, required=True)
-    extract.add_argument("--names", nargs="*"); extract.add_argument("--padding", type=int, default=2)
+    extract.add_argument("source", type=Path)
+    extract.add_argument("output", type=Path)
+    extract.add_argument("--columns", type=int, required=True)
+    extract.add_argument("--rows", type=int, required=True)
+    extract.add_argument("--names", nargs="*")
+    extract.add_argument("--padding", type=int, default=2)
+
     tint = sub.add_parser("recolour")
-    tint.add_argument("source", type=Path); tint.add_argument("output", type=Path)
+    tint.add_argument("source", type=Path)
+    tint.add_argument("output", type=Path)
     tint.add_argument("--colour", type=parse_colour, required=True)
     tint.add_argument("--strength", type=float, default=1.0)
     tint.add_argument("--preserve-highlights", type=float, default=0.35)
+
+    validate = sub.add_parser("validate")
+    validate.add_argument("manifest", type=Path)
+    validate.add_argument("root", type=Path)
+    validate.add_argument("--palette", type=Path)
+
     compose = sub.add_parser("compose")
-    compose.add_argument("manifest", type=Path); compose.add_argument("root", type=Path)
-    compose.add_argument("output", type=Path); compose.add_argument("--select", action="append", default=[])
+    compose.add_argument("manifest", type=Path)
+    compose.add_argument("root", type=Path)
+    compose.add_argument("output", type=Path)
+    compose.add_argument("--select", action="append", default=[])
     compose.add_argument("--palette", type=Path)
+
     args = parser.parse_args()
     if args.command == "extract-grid":
-        entries = extract_grid(args.source, args.output, args.columns, args.rows, args.names, args.padding)
-        (args.output / "extraction.json").write_text(json.dumps(entries, indent=2), encoding="utf-8")
+        entries = extract_grid(args.source, args.output, args.columns, args.rows,
+                               args.names, args.padding)
+        (args.output / "extraction.json").write_text(
+            json.dumps(entries, indent=2), encoding="utf-8"
+        )
     elif args.command == "recolour":
         recolour_luminance(Image.open(args.source), args.colour, args.strength,
                            args.preserve_highlights).save(args.output, optimize=True)
-    elif args.command == "compose":
-        selections = dict(item.split("=", 1) for item in args.select)
-        palette = json.loads(args.palette.read_text()) if args.palette else None
+    else:
+        manifest = load_manifest(args.manifest)
+        palette = json.loads(args.palette.read_text(encoding="utf-8")) if args.palette else None
         if palette and "materials" in palette:
             palette = palette["materials"]
-        compose_layers(load_manifest(args.manifest), args.root, selections, args.output, palette)
+        if args.command == "validate":
+            errors = validate_manifest(manifest, args.root, palette)
+            if errors:
+                parser.error("\n".join(errors))
+            print(f"Validated {len(manifest['parts'])} character parts.")
+        else:
+            selections = {}
+            for item in args.select:
+                if "=" not in item:
+                    parser.error(f"selection must use slot=part_id: {item}")
+                slot, part_id = item.split("=", 1)
+                if slot in selections:
+                    parser.error(f"duplicate selected slot: {slot}")
+                selections[slot] = part_id
+            compose_layers(manifest, args.root, selections, args.output, palette)
 
+
+if __name__ == "__main__":
+    main()
 
 if __name__ == "__main__":
     main()
