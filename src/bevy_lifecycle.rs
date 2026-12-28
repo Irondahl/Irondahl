@@ -14,7 +14,9 @@ use crate::game_paths::GamePaths;
 use crate::input::InputEvent;
 use crate::model::{create_inherited_state, create_new_state, GameState, WorldMode};
 use crate::persistence::{character_save_path, find_save_files, load_game_with_metadata};
-use crate::presentation::{CharacterPortraitLayerView, CharacterPortraitView, DeathView, FactionView, ItemView, ScreenView};
+use crate::presentation::{
+    CharacterPortraitLayerView, CharacterPortraitView, DeathView, FactionView, ItemView, ScreenView,
+};
 use bevy::app::OnAppExitSystems;
 use bevy::input_focus::{FocusCause, FocusGained, InputFocus};
 use bevy::prelude::*;
