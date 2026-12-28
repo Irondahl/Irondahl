@@ -1407,7 +1407,10 @@ impl LifecycleState {
         self.session_action_return_screen = None;
         match action {
             PendingSessionAction::NewGame => self.start_new_game(navigation),
-            PendingSessionAction::LoadSave(path) => load_save(self, path),
+            PendingSessionAction::LoadSave(path) => {
+                self.selected = self.session_action_return_selection;
+                load_save(self, path);
+            }
         }
     }
 
