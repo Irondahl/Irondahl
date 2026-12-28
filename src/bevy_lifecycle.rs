@@ -132,6 +132,8 @@ pub(crate) struct LifecycleState {
     quit_save_failed: bool,
     exit_save_completed: bool,
     skip_exit_save: bool,
+    pending_exit: bool,
+    pending_death_checkpoint: bool,
     dirty: bool,
     #[cfg(target_os = "android")]
     last_storage_poll: f32,
@@ -167,6 +169,8 @@ impl Default for LifecycleState {
             quit_save_failed: false,
             exit_save_completed: false,
             skip_exit_save: false,
+            pending_exit: false,
+            pending_death_checkpoint: false,
             dirty: true,
             #[cfg(target_os = "android")]
             last_storage_poll: 0.0,
@@ -196,8 +200,10 @@ pub(crate) fn install(app: &mut App) {
                 .chain(),
         )
         .add_observer(on_lifecycle_field_focus_gained)
+        .add_systems(Last, save_pending_death_checkpoint.before(complete_pending_quit))
+        .add_systems(Last, complete_pending_quit.before(OnAppExitSystems))
         .add_systems(Last, save_on_app_exit.in_set(OnAppExitSystems))
-        .add_systems(Last, save_on_app_suspend);
+        .add_systems(Last, save_on_app_suspend.after(complete_pending_quit));
 
     #[cfg(target_os = "android")]
     app.init_resource::<AndroidLifecycleTextSync>()
@@ -210,6 +216,59 @@ pub(crate) fn install(app: &mut App) {
 
 fn initialize(mut lifecycle: ResMut<LifecycleState>) {
     lifecycle.refresh_saves();
+}
+
+fn save_pending_death_checkpoint(mut lifecycle: ResMut<LifecycleState>) {
+    if !lifecycle.pending_death_checkpoint {
+        return;
+    }
+    lifecycle.pending_death_checkpoint = false;
+
+    let save_result = lifecycle.session.as_ref().map(|session| {
+        crate::persistence::save_game(&session.save_path, &session.state)
+    });
+    lifecycle.exit_save_completed = matches!(save_result.as_ref(), Some(Ok(())));
+    lifecycle.message = match save_result {
+        Some(Ok(())) => Some("Death recorded. The world has been saved.".to_string()),
+        Some(Err(error)) => Some(format!("Death recorded, but the save failed: {error}")),
+        None => None,
+    };
+    lifecycle.mark_dirty();
+}
+
+fn complete_pending_quit(
+    mut lifecycle: ResMut<LifecycleState>,
+    mut app_exit: MessageWriter<AppExit>,
+    #[cfg(target_os = "android")] audio_controller: Res<AudioController>,
+) {
+    if !lifecycle.pending_exit {
+        return;
+    }
+    lifecycle.pending_exit = false;
+
+    if lifecycle.exit_save_completed {
+        // A finalized death checkpoint already saved this exact life.
+    } else if lifecycle.quit_save_failed {
+        lifecycle.skip_exit_save = true;
+    } else if let Some(session) = lifecycle.session.as_ref() {
+        match crate::persistence::save_game(&session.save_path, &session.state) {
+            Ok(()) => lifecycle.exit_save_completed = true,
+            Err(error) => {
+                lifecycle.quit_save_failed = true;
+                lifecycle.message = Some(format!(
+                    "Could not save before quitting: {error}. Confirm again to quit without saving, or choose Stay and try again."
+                ));
+                lifecycle.mark_dirty();
+                return;
+            }
+        }
+    } else {
+        lifecycle.exit_save_completed = true;
+    }
+
+    #[cfg(target_os = "android")]
+    crate::bevy_audio_manager::silence_for_shutdown(&audio_controller);
+    app_exit.write(AppExit::Success);
 }
 
 fn save_on_app_exit(mut app_exit: MessageReader<AppExit>, lifecycle: Res<LifecycleState>) {
@@ -233,6 +292,8 @@ fn save_on_app_suspend(
     if !app_lifecycle
         .read()
         .any(|event| *event == AppLifecycle::WillSuspend)
+        || lifecycle.exit_save_completed
+        || lifecycle.skip_exit_save
     {
         return;
     }
@@ -319,9 +380,6 @@ fn lifecycle_input(
     mut input_queue: ResMut<SemanticInputQueue>,
     mut input_focus: ResMut<InputFocus>,
     fields: Query<(Entity, &LifecycleTextField)>,
-    #[cfg(target_os = "android")] audio_controller: Res<AudioController>,
-    #[cfg(target_os = "android")] mut app_exit: MessageWriter<AppExit>,
-    #[cfg(not(target_os = "android"))] mut commands: Commands,
 ) {
     let events = std::mem::take(&mut input_queue.0);
     for event in events {
@@ -366,17 +424,8 @@ fn lifecycle_input(
                     // a stale text target.
                     input_focus.clear();
                     if let Some(exit) = activate_selection(&mut lifecycle, &mut navigation) {
-                        if exit && !prepare_lifecycle_exit(&mut lifecycle) {
-                            return;
-                        }
                         if exit {
-                            #[cfg(target_os = "android")]
-                            {
-                                crate::bevy_audio_manager::silence_for_shutdown(&audio_controller);
-                                app_exit.write(AppExit::Success);
-                            }
-                            #[cfg(not(target_os = "android"))]
-                            commands.write_message(AppExit::Success);
+                            lifecycle.pending_exit = true;
                             return;
                         }
                     }
@@ -384,17 +433,8 @@ fn lifecycle_input(
             }
             InputEvent::Confirm => {
                 if let Some(exit) = activate_selection(&mut lifecycle, &mut navigation) {
-                    if exit && !prepare_lifecycle_exit(&mut lifecycle) {
-                        return;
-                    }
                     if exit {
-                        #[cfg(target_os = "android")]
-                        {
-                            crate::bevy_audio_manager::silence_for_shutdown(&audio_controller);
-                            app_exit.write(AppExit::Success);
-                        }
-                        #[cfg(not(target_os = "android"))]
-                        commands.write_message(AppExit::Success);
+                        lifecycle.pending_exit = true;
                         return;
                     }
                 }
@@ -409,37 +449,6 @@ fn lifecycle_input(
             .is_some_and(|entity| fields.get(entity).is_ok())
     {
         input_focus.clear();
-    }
-}
-
-fn prepare_lifecycle_exit(lifecycle: &mut LifecycleState) -> bool {
-    if lifecycle.exit_save_completed {
-        return true;
-    }
-
-    if lifecycle.quit_save_failed {
-        lifecycle.skip_exit_save = true;
-        return true;
-    }
-
-    let Some(session) = lifecycle.session.as_ref() else {
-        lifecycle.exit_save_completed = true;
-        return true;
-    };
-
-    match crate::persistence::save_game(&session.save_path, &session.state) {
-        Ok(()) => {
-            lifecycle.exit_save_completed = true;
-            true
-        }
-        Err(error) => {
-            lifecycle.quit_save_failed = true;
-            lifecycle.message = Some(format!(
-                "Could not save before quitting: {error}. Confirm again to quit without saving, or choose Stay and try again."
-            ));
-            lifecycle.dirty = true;
-            false
-        }
     }
 }
 
@@ -1263,16 +1272,10 @@ impl LifecycleState {
     pub(crate) fn record_death(&mut self) {
         self.phase = LifecyclePhase::Death;
         self.selected = 0;
-        let save_result = self
-            .session
-            .as_ref()
-            .map(|session| crate::persistence::save_game(&session.save_path, &session.state));
-        self.exit_save_completed = matches!(save_result.as_ref(), Some(Ok(())));
-        self.message = match save_result {
-            Some(Ok(())) => Some("Death recorded. The world has been saved.".to_string()),
-            Some(Err(error)) => Some(format!("Death recorded, but the save failed: {error}")),
-            None => None,
-        };
+        self.pending_exit = false;
+        self.pending_death_checkpoint = true;
+        self.exit_save_completed = false;
+        self.message = None;
         self.mark_dirty();
     }
 
@@ -1298,6 +1301,8 @@ impl LifecycleState {
         self.quit_save_failed = false;
         self.exit_save_completed = false;
         self.skip_exit_save = false;
+        self.pending_exit = false;
+        self.pending_death_checkpoint = false;
         self.pending_state = None;
         navigation.return_screen = None;
         navigation.current_screen = Some(ScreenId::Lifecycle);
@@ -1337,6 +1342,7 @@ impl LifecycleState {
         self.quit_save_failed = false;
         self.exit_save_completed = false;
         self.skip_exit_save = false;
+        self.pending_exit = false;
         self.quit_variant = next_quit_variant();
         navigation.return_screen = return_screen;
         navigation.current_screen = Some(ScreenId::Lifecycle);
@@ -1348,6 +1354,7 @@ impl LifecycleState {
         self.quit_save_failed = false;
         self.exit_save_completed = false;
         self.skip_exit_save = false;
+        self.pending_exit = false;
         let return_screen = navigation.return_screen.take();
         if matches!(return_screen, Some(ScreenId::SpatialExploration)) && self.session.is_some() {
             self.phase = LifecyclePhase::Complete;
@@ -1387,6 +1394,8 @@ impl LifecycleState {
         self.quit_save_failed = false;
         self.exit_save_completed = false;
         self.skip_exit_save = false;
+        self.pending_exit = false;
+        self.pending_death_checkpoint = false;
         self.dirty = true;
     }
 
@@ -1424,6 +1433,8 @@ impl LifecycleState {
         self.quit_save_failed = false;
         self.exit_save_completed = false;
         self.skip_exit_save = false;
+        self.pending_exit = false;
+        self.pending_death_checkpoint = false;
         self.dirty = true;
     }
 }
