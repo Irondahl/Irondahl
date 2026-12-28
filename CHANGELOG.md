@@ -4,6 +4,13 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.121: Establish modular character asset tooling
+
+- Add a Pillow-based workbench for deterministic sprite-grid extraction, luminance-preserving palette recolouring, mask-based material tinting, and manifest-driven layer composition.
+- Define a versioned example manifest for stable part IDs, slots, anchors, draw order, material classes, masks, and canvas dimensions. Keep it explicitly separate from the existing runtime content schema until runtime integration is designed.
+- Establish authoring rules for recolourable skin, hair, fabric, leather, and metal, with separate masks for facial features and other independently coloured regions.
+- Bump Rust and Android metadata to 0.53.121 / 5300121. No save schema or runtime renderer changes.
+
 ### v0.53.120: Unify character presentation around canonical portrait identity
 
 - Make detailed portrait artwork the visual reference for character creation and dialogue. The creator now composites selected transparent portrait layers through the shared stable-ID portrait resolver instead of extracting a low-resolution gameplay sprite or showing geometric spatial placeholders.
