@@ -5,6 +5,7 @@
 //! persistence, and game modules.
 
 use crate::bevy_interactions;
+use crate::bevy_spatial;
 use crate::bevy_presentation::{
     self, BevyScreenRoot, LifecycleTextField, NavigationState, ScreenId, SemanticInputQueue,
 };
