@@ -21,9 +21,9 @@ use bevy::app::OnAppExitSystems;
 use bevy::input_focus::{FocusCause, FocusGained, InputFocus};
 use bevy::prelude::*;
 use bevy::text::EditableText;
-use bevy::window::AppLifecycle;
 #[cfg(any(target_os = "android", test))]
 use bevy::text::TextEdit;
+use bevy::window::AppLifecycle;
 #[cfg(target_os = "android")]
 use std::collections::HashSet;
 use std::collections::{BTreeMap, HashMap};
@@ -212,13 +212,8 @@ fn initialize(mut lifecycle: ResMut<LifecycleState>) {
     lifecycle.refresh_saves();
 }
 
-fn save_on_app_exit(
-    mut app_exit: MessageReader<AppExit>,
-    lifecycle: Res<LifecycleState>,
-) {
-    if app_exit.read().next().is_none()
-        || lifecycle.exit_save_completed
-        || lifecycle.skip_exit_save
+fn save_on_app_exit(mut app_exit: MessageReader<AppExit>, lifecycle: Res<LifecycleState>) {
+    if app_exit.read().next().is_none() || lifecycle.exit_save_completed || lifecycle.skip_exit_save
     {
         return;
     }
@@ -1268,15 +1263,14 @@ impl LifecycleState {
     pub(crate) fn record_death(&mut self) {
         self.phase = LifecyclePhase::Death;
         self.selected = 0;
-        let save_result = self.session.as_ref().map(|session| {
-            crate::persistence::save_game(&session.save_path, &session.state)
-        });
+        let save_result = self
+            .session
+            .as_ref()
+            .map(|session| crate::persistence::save_game(&session.save_path, &session.state));
         self.exit_save_completed = matches!(save_result.as_ref(), Some(Ok(())));
         self.message = match save_result {
             Some(Ok(())) => Some("Death recorded. The world has been saved.".to_string()),
-            Some(Err(error)) => {
-                Some(format!("Death recorded, but the save failed: {error}"))
-            }
+            Some(Err(error)) => Some(format!("Death recorded, but the save failed: {error}")),
             None => None,
         };
         self.mark_dirty();
@@ -2423,7 +2417,10 @@ fn render_quit(commands: &mut Commands, panel: Entity, lifecycle: &LifecycleStat
         panel,
         bevy_presentation::GothicDividerStyle::Plain,
     );
-    for (index, (icon, label)) in quit_confirmation_visuals(variant, lifecycle.quit_save_failed).into_iter().enumerate() {
+    for (index, (icon, label)) in quit_confirmation_visuals(variant, lifecycle.quit_save_failed)
+        .into_iter()
+        .enumerate()
+    {
         let button = bevy_presentation::spawn_action_button(commands, panel, index, icon, label);
         if lifecycle.selected == index {
             commands
@@ -2528,7 +2525,10 @@ fn render_death(commands: &mut Commands, panel: Entity, lifecycle: &LifecycleSta
         panel,
         bevy_presentation::GothicDividerStyle::Ornate,
     );
-    for (index, (icon, label)) in death_action_visuals(lifecycle.quit_save_failed).into_iter().enumerate() {
+    for (index, (icon, label)) in death_action_visuals(lifecycle.quit_save_failed)
+        .into_iter()
+        .enumerate()
+    {
         let button = bevy_presentation::spawn_action_button(commands, panel, index, icon, label);
         if lifecycle.selected == index {
             commands
