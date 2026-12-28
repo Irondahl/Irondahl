@@ -307,9 +307,7 @@ fn activate_current_selection(
             combat_state.clear();
             if defeated {
                 navigation.return_screen = None;
-                lifecycle.phase = LifecyclePhase::Death;
-                lifecycle.selected = 0;
-                lifecycle.mark_dirty();
+                lifecycle.record_death();
             } else {
                 return_from_combat(navigation);
             }
