@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.122: Make character material masks operational
+
+- Add manifest validation for unique stable IDs, required fields, safe asset paths, source/mask dimensions, and RGB palette values.
+- Apply per-material grayscale masks during layer composition while preserving source alpha; retain whole-layer recolouring for unmasked parts.
+- Correct luminance recolouring so shadows remain dark and source highlights are progressively retained instead of being artificially lifted.
+- Add a `validate` CLI command and reject duplicate slot selections.
+- Bump Rust and Android metadata to 0.53.122 / 5300122. No runtime renderer or save-schema changes.
+
 ### v0.53.121: Establish modular character asset tooling
 
 - Add a Pillow-based workbench for deterministic sprite-grid extraction, luminance-preserving palette recolouring, mask-based material tinting, and manifest-driven layer composition.
