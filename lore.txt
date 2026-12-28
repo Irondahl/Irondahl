@@ -144,81 +144,193 @@ practical designation for dangerous or unusual creatures, and may include
 natural species, altered organisms, supernatural manifestations, and
 intelligent beings. Their origins and behaviours differ.
 
-The bestiary deliberately incorporates familiar fantasy creature concepts,
-including creatures associated with the Witcher tradition. These are part of
-Irondahl's world rather than references to another world's history or
-institutions. Their presence does not require every creature to have an
-entirely novel name or silhouette. Their specific origins, ecology,
-relationships, and place in Irondahl must nevertheless follow this setting's
-own history and metaphysics.
+The bestiary incorporates familiar mythological creature types alongside
+creatures and traditions developed specifically for Irondahl. Its influences
+are broad rather than tied to one national folklore: Iranian and wider
+Persianate traditions, Arabian, Anatolian, Caucasian, Mediterranean, Celtic,
+Slavic, and other sources all contribute ideas. These are sources of
+inspiration, not imported histories. Every creature belongs to Irondahl's
+own ecology, metaphysics, and cultural history.
 
 **Relicts** are ancient and powerful creatures associated with particular
-places, territories, or natural forces. They are uncommon and often
-difficult to understand. Leshens are forest entities able to influence
-woodland life, mark territory, and use animals as extensions of their
-presence. Fiends are enormous, powerful predators with formidable physical
-strength and unusual sensory abilities. Chorts are aggressive, exceptionally
-powerful creatures that are difficult to confront directly. Relicts may be
-instinct-driven or highly intelligent; their age and power do not establish
-a single temperament or level of intelligence.
+places, territories, or natural systems. They may be biological organisms
+with extraordinary lifespans, supernatural organisms, or beings whose
+existence is partly sustained through their surroundings. Their age and
+power do not establish a single temperament or level of intelligence.
 
-**Beasts** are dangerous creatures with predominantly biological origins.
-Some are ordinary animals with unusual size or physiology, while others
-possess supernatural adaptations. Griffins are powerful flying predators
-that hunt large animals and defend their nesting grounds. Wyverns are
-reptilian flying predators, generally less intelligent and less formidable
-than true dragons, and favour open country, cliffs, and mountains.
-Basilisks are dangerous reptiles whose venom or other debilitating
-adaptations make them hazardous. Cockatrices, giant spiders, and other
-large predators also occur. These creatures should have plausible habitats,
-diets, territories, and reproductive behaviours.
+**Raukhen**, sometimes called the Old Growth, are ancient forest relicts.
+Their bodies resemble immense combinations of animal anatomy, bark, roots,
+and hardened growths. Their appearance varies according to the woodland
+where they dwell. A Raukhen is a territorial intelligence that has existed
+alongside its forest for centuries. It can sense movement through roots and
+soil, influence nearby vegetation, and perceive animals within its territory.
+Some can direct animals through instinctive signals. Mature Raukhen may
+communicate with people, though their understanding of time and territory
+differs greatly from mortal perspectives. They may tolerate settlements
+that respect their woodland and destroy those that exhaust or poison it.
+
+**Drazhul**, sometimes called Stonebreakers, are enormous mountain and
+highland relicts. Their dense bodies are covered in thick hide, mineralised
+plates, and heavy horn structures. They are exceptionally strong and can
+endure injuries that would kill ordinary beasts. Drazhul are territorial
+rather than inherently aggressive. Their movements can cause landslides,
+damage structures, and destabilise mountain paths. Some are intelligent
+enough to recognise settlements and remember individuals who have entered
+their territory. Their strength is primarily physical rather than the result
+of elaborate magical abilities.
+
+**Namarath**, or Deep Currents, are aquatic relicts associated with deep
+rivers, underground waterways, and ancient lakes. Their bodies are rarely
+seen in full. Some resemble enormous aquatic animals; others appear to
+extend their awareness through networks of submerged organisms and the
+surrounding water. They can influence currents, disturb visibility, and
+sense movement throughout their territory. Their intelligence is difficult
+to assess because their awareness may be distributed across a large area.
+Some Nareth communities regard them as ancient neighbours with whom
+agreements can be made; others consider them dangerous forces to avoid.
+
+**Beasts** are creatures with predominantly biological origins. Some are
+ordinary animals with unusual size or physiology, while others possess
+supernatural adaptations. Their habitats, diets, territories, and
+reproductive behaviours should remain coherent.
+
+**Griffins** are powerful flying predators that hunt large animals and
+defend their nesting grounds. **Wyverns** are reptilian flying predators,
+generally less intelligent and less formidable than true dragons, and favour
+open country, cliffs, and mountains. **Basilisks** are dangerous reptiles
+whose venom or other debilitating adaptations make them hazardous; the
+legendary petrifying gaze is not a universal trait. **Cockatrices** are
+smaller, aggressive reptilian creatures with unusual venomous or paralysing
+adaptations. **Manticores** are powerful predators with feline bodies,
+humanlike facial features in some populations, and venomous defensive
+anatomy. **Harpies** inhabit cliffs, mountains, and abandoned structures;
+some form aggressive colonies. **Sirens** are aquatic or coastal beings
+whose vocalisations can lure prey. Some are intelligent enough to
+communicate, deceive, and maintain relationships with other peoples.
+
+**Azhdehas** are immense serpentine dragons inspired in part by Iranian and
+wider regional dragon traditions. They may inhabit deep lakes, mountain
+caves, remote valleys, and subterranean waterways. Some breathe fire; others
+possess poisonous blood, corrosive breath, or extraordinary physical
+strength. Their abilities and behaviour vary between individuals and
+populations. They are not simply larger wyverns: Azhdehas are ancient,
+exceptionally dangerous creatures with considerable intelligence and
+supernatural potential.
 
 **Necrophages** feed on corpses, decaying organic matter, or living prey.
 They are often found around battlefields, graveyards, plague sites, and
-places where large numbers of people have died. Ghouls are pack-hunting
-scavengers that gather around fresh corpses. Alghouls are larger and more
-dangerous relatives with stronger defensive adaptations. Graveirs are
-powerful corpse-eaters that favour burial grounds and mass graves.
-Rotfiends are bloated necrophages whose bodies can rupture violently when
-threatened or killed. Other varieties may include devourers and grave-hag
-like creatures. Necrophages are not all created by death or magic: some are
-natural species, while others are attracted to supernatural disturbances or
-altered by them.
+places where large numbers of people have died. They are not all created
+by death or magic: some are natural species, while others are attracted to
+supernatural disturbances or altered by them.
 
-**Specters** are supernatural manifestations associated with death, trauma,
-curses, and unresolved events. They are not all the spirits of deceased
-people. Wraiths may retain an individual's memories and identity, or may
-become distorted by the circumstances of their death. Noonwraiths and
-nightwraiths are associated with particular deaths, places, and conditions
-of manifestation. Plague maidens are powerful manifestations associated
-with disease and mass suffering. Other apparitions may be bound to
-graveyards, tombs, buildings, objects, or particular individuals. Some
-specters can be reasoned with; others have lost the capacity for meaningful
+**Ghouls** are pack-hunting scavengers that gather around fresh corpses.
+They possess strong jaws, powerful forelimbs, and an extraordinary sense
+of smell. Some populations hunt living prey when carrion becomes scarce.
+Their anatomy and behaviour are native to Irondahl and are not tied to any
+single external depiction.
+
+**Kethren**, sometimes called Grave Diggers, are subterranean necrophages
+that burrow through loose soil and burial grounds. They have powerful
+digging limbs, poor eyesight, and exceptional sensitivity to vibration.
+They detect movement above ground and sometimes follow funeral
+processions. They rarely attack large groups; their danger comes from
+ambushes, attacks on isolated travellers, and the destruction of burial
+sites.
+
+**Sourmaws** are bloated marsh and battlefield scavengers. Their digestive
+systems produce toxic gases that can be released in concentrated clouds
+when they are threatened. This is a defensive biological mechanism rather
+than an explosive death reaction. Their presence makes close combat
+hazardous, especially in enclosed or poorly ventilated spaces.
+
+**Ashcrawlers** inhabit burned settlements, cremation grounds, and areas
+affected by prolonged fires. They feed on charred remains and can survive
+where little other food is available. Their dark, hardened bodies make
+them difficult to distinguish from burned debris.
+
+**Specters** are supernatural manifestations associated with death,
+trauma, curses, damaged souls, and unresolved events. They are not all
+the spirits of deceased people. Some retain memories and identity; others
+are recurring phenomena or have lost the capacity for meaningful
 communication.
+
+**Echoes** are manifestations that retain fragments of an individual's
+memories and behaviour. Some repeat the same actions indefinitely; others
+can communicate and recognise people. **Mournlights** appear as distant
+lights around roads, ruins, marshes, and burial grounds, sometimes drawing
+travellers away from safe routes. Some are intelligent entities; others
+are recurring supernatural phenomena. **Highsun Haunts** and **Longnight
+Haunts** are regional classifications for specters associated with
+particular periods of the day, not separate universal species. **The
+Hollowed** are specters that have lost most of their former identity,
+retaining perhaps a single emotion, desire, or instinct. **The Pale Court**
+is a name given to certain powerful specters that retain intelligence,
+social organisation, and the ability to command lesser manifestations.
+Some were once mortal; others were never human.
 
 **Cursed beings** are individuals whose bodies or existence have been
 altered by supernatural conditions. A cursed being may once have been
-human, Vael, Kharad, Nareth, or another creature. Werewolves are people
-transformed into powerful predatory beasts, with the condition arising
-from a curse or inherited supernatural trait. Cursed revenants may be
-unable to remain dead and may be bound to a place, person, or unfinished
-purpose. Other curses can transform nobles, animals, or entire families.
-Some curses can be lifted; others are irreversible or hereditary. Cursed
-beings are not a natural species simply because a condition recurs.
+human, Vael, Kharad, Nareth, or another creature. **Werewolves** are people
+transformed into powerful predatory beasts through curses or inherited
+supernatural conditions. Some retain their intelligence; others lose
+control. The triggers and degree of transformation vary.
+
+**Briarbound** are individuals or families afflicted by curses that
+progressively alter their bodies. Their transformations may involve bone,
+skin, hair, and other physical structures. Some become monstrous over
+generations; others experience sudden transformation following a
+particular event. **Oathbound Revenants** are individuals prevented from
+dying by a curse tied to an unfinished obligation. Destroying their bodies
+may not end the curse.
 
 **Hybrids** combine characteristics associated with different animals or
-supernatural organisms. Manticores are dangerous predators with feline and
-insect-like characteristics, often possessing venomous attacks. Harpies are
-flying creatures that nest in cliffs, mountains, and abandoned structures;
-some form aggressive colonies. Sirens are aquatic or coastal creatures
-whose vocalisations can lure prey. Some sirens are intelligent enough to
-communicate and deceive. Ekhidna-like aquatic predators and other hybrid
-creatures also inhabit the world's waterways and remote regions. Some
-hybrids are intelligent; others are purely predatory.
+supernatural organisms. Their origins vary: some are natural species,
+others are altered organisms, and some are products of supernatural
+interference. Their appearance alone does not establish their intelligence
+or origin.
+
+**Divs** are an intelligent people of supernatural origin, inspired by the
+diverse dīv traditions of Iranian folklore. They are often larger and
+physically stronger than humans, though their appearance varies. Some
+possess extraordinary physical features, including additional limbs,
+unusual heads, horns, or other anatomical differences. Divs possess
+language, history, political structures, and their own forms of magic.
+Some maintain mountain fortresses and isolated territories; others live
+among other peoples under assumed identities. They can be formidable,
+cruel, diplomatic, loyal, or skilled in crafts and scholarship. They are
+not mindless monsters, though many are dangerous.
+
+**Peris** are supernatural beings associated with remote natural places,
+unusual atmospheric phenomena, and boundaries between the ordinary world
+and other forms of existence. They are generally beautiful and physically
+unusual, sometimes displaying luminous features, unusual eyes, or delicate
+structures resembling wings. Peris are intelligent and can form communities.
+Some are curious about mortal societies; others are hostile, secretive, or
+indifferent. Their relationships with other peoples may be shaped by old
+bargains and territorial agreements. They are not automatically benevolent.
+
+**Kharuul** are dangerous shapeshifting predators associated with deserts,
+empty roads, and abandoned settlements. Their inspiration includes Iranian
+and broader Middle Eastern ghul traditions, but they are distinct from
+corpse-eating ghouls. They can imitate animals and, in some cases, human
+appearances. Their imitations are imperfect: movement, voice, or behaviour
+may reveal something unnatural. They lure isolated travellers away from
+established routes and attack when their victims are exhausted or lost.
+Some can speak and negotiate, though deception is their preferred method.
+
+**Simurghs** are exceptionally rare giant birds associated with remote
+mountains and ancient forests. They are long-lived, intelligent, and
+possess remarkable knowledge of natural life. Some are said to know the
+properties of nearly every medicinal plant in the world; others are
+associated with the propagation of rare seeds and the restoration of
+damaged ecosystems. They are not ordinary mounts or combat companions.
+Encounters with them are unusual and often consequential.
 
 These categories are practical bestiary groupings rather than an assertion
 that every creature has a single universally accepted classification.
-Local names, folklore, and scholarly classifications may differ.
+Local names, folklore, and scholarly classifications may differ. A creature
+may be intelligent without being civilised in the same way as the primary
+peoples, and intelligence does not imply benevolence.
 
 VAMPIRES
 --------
@@ -232,65 +344,139 @@ maintaining their bodies, abilities, and continued existence.
 
 Vampires age extremely slowly or cease visibly aging. Their physical
 capabilities exceed those of ordinary people, and their supernatural
-abilities may become more formidable with age and experience. They are not
-merely corpses animated by magic. Their relationship with the soul is
-altered, but not necessarily severed. This distinguishes them from ordinary
-undead and from wraiths. The precise metaphysical relationship between
-vampirism, the soul, and the World remains to be established without
-contradicting the existing rules governing souls and death.
+abilities may become more formidable with age and experience. Their
+relationship with the soul is altered, but not necessarily severed. This
+distinguishes them from ordinary undead and from wraiths. The precise
+metaphysical relationship between vampirism, the soul, and the World
+remains to be established without contradicting the existing rules
+governing souls and death.
 
 Vampirism is not a single uniform condition. Vampires belong to distinct
-lineages with inherited supernatural traits, appearances, compulsions,
-strengths, vulnerabilities, and histories. These lineages are meaningful
-identities and sources of cultural and political divisions, not merely
-combat specialisations.
+blood lineages with inherited supernatural traits, appearances,
+compulsions, strengths, vulnerabilities, and histories. These lineages are
+meaningful identities and sources of cultural and political divisions,
+not merely combat specialisations. The seven major lineages currently
+recognised are:
 
-The initial recognised lineage concepts include:
+- **Kharveth — the Iron Blood:** Kharveth possess unusually dense muscles,
+  hardened connective tissue, and exceptional physical endurance. They
+  can produce brief bursts of extraordinary strength and continue fighting
+  through injuries that would incapacitate other vampires. Their bodies
+  recover quickly when sufficiently fed. They have historically served as
+  soldiers, mercenaries, bodyguards, and enforcers. Their weakness is their
+  high blood requirement. Prolonged deprivation causes their tissues to
+  harden and their movements to become increasingly rigid.
 
-- **Brujah:** rebellious and physically formidable vampires with a history
-  of conflict against established authority. Their supernatural nature
-  favours strength, aggression, and forceful expression.
-- **Gangrel:** feral vampires associated with wilderness, animal behaviour,
-  heightened senses, and physical transformation. Many are more
-  comfortable outside organised settlements.
-- **Nosferatu:** physically distorted vampires often excluded from ordinary
-  society. Concealment, surveillance, information gathering, and survival
-  in neglected places are prominent strengths.
-- **Toreador:** vampires associated with beauty, art, influence, and social
-  manipulation. Their understanding of desire and attention can make them
-  formidable in social environments.
-- **Ventrue:** aristocratic and authoritative vampires inclined toward
-  hierarchy, domination, political control, and the maintenance of power.
-- **Tremere:** vampires associated with blood sorcery, ritual knowledge,
-  and the deliberate manipulation of supernatural forces.
-- **Malkavians:** vampires whose perception and mental faculties have been
-  profoundly altered. Their unusual perceptions may provide insight, but
-  their condition can also be debilitating.
+- **Veyrathi — the Wild Blood:** Veyrathi are adapted to wilderness and
+  predatory survival. Their senses are exceptionally acute, and their
+  bodies can temporarily develop specialised physical traits, such as
+  hardened nails, altered teeth, enhanced night vision, and increased
+  flexibility. They do not transform into ordinary animals. They often
+  favour isolated territories, forests, mountains, and remote settlements.
+  Their weakness is sensory overload: strong smells, intense light, and
+  excessive noise can overwhelm them, especially when hungry or injured.
 
-These lineage identities are intentionally recognisable integrations of
-established vampire concepts. Their histories, exact abilities, limitations,
-and place in Irondahl must be developed in the context of this world rather
-than importing an external vampire setting wholesale. Additional lineages
-may exist.
+- **Nhalori — the Veiled Blood:** Nhalori are physically altered by their
+  lineage. Their appearance may become unusual or disturbing, with pale
+  or discoloured skin, distorted features, and unusual proportions. They
+  can suppress their presence, reduce scent and breathing, imitate voices,
+  and conceal subtle movements. They are not invisible and cannot freely
+  change their entire appearance. Many have lived in underground
+  settlements, abandoned structures, and neglected parts of cities.
+  Prolonged hunger worsens their physical instability and can make their
+  appearance and voice increasingly difficult to control.
+
+- **Serevane — the Desired Blood:** Serevane are associated with beauty,
+  art, emotional perception, and social influence. They perceive subtle
+  emotional states and can manipulate attention, influence the atmosphere
+  of a conversation, and encourage particular emotional responses. They
+  cannot simply control another person's mind; strong-willed individuals
+  may resist, and their influence is less effective when its nature is
+  understood. They have historically occupied positions among artists,
+  performers, courtiers, diplomats, and influential social circles. Their
+  weakness is emotional dependency and vulnerability to the emotional
+  states of those around them.
+
+- **Orsavar — the Crowned Blood:** Orsavar are associated with authority,
+  hierarchy, and political control. Their abilities are strongest when
+  dealing with individuals who have willingly entered agreements with
+  them. They can reinforce blood-bound oaths, sense the breaking of
+  certain obligations, and exert pressure upon those who have accepted
+  their protection or authority. They cannot freely dominate strangers.
+  They have historically established courts, controlled territories, and
+  maintained institutions. Their own broken oaths can cause severe
+  supernatural backlash, particularly when they have personally bound
+  themselves to an agreement.
+
+- **Thamrith — the Crimson Blood:** Thamrith possess an unusual
+  relationship with blood as a supernatural material. They can manipulate
+  their own blood outside their bodies, forming threads, bindings,
+  hardened structures, and temporary implements. Some use blood in
+  rituals to create wards, identify supernatural traces, or reinforce
+  enchantments. Their abilities require preparation, concentration, and
+  actual blood; elaborate effects require much greater quantities.
+  Excessive use depletes the substance that sustains them, leaving them
+  weakened until they feed.
+
+- **Ilyr — the Unseen Blood:** Ilyr perceive the world differently from
+  other vampires. They can sense emotional traces, recognise supernatural
+  disturbances, and perceive fragments of past events that have left
+  strong imprints upon places or objects. Their perception can help them
+  recognise movement patterns and anticipate immediate actions, but they
+  are not prophets and cannot reliably see the future or read complete
+  memories. They have historically become scholars, investigators,
+  archivists, and advisers. Overlapping traces can overwhelm their
+  perception, making it difficult to distinguish the present from
+  residual impressions. Their condition is not insanity.
+
+These are blood lineages, not seven separate political factions. Members
+of the same lineage may belong to opposing courts, while vampires of
+different lineages may maintain close alliances. The lineage inherited
+during transformation normally follows the creator's blood pattern, but
+the resulting individual is not an exact copy of their creator. Personal
+characteristics, existing magical aptitude, and the circumstances of
+transformation may influence how the lineage manifests. Mixed lineage
+manifestations are possible but rare and unpredictable; they do not
+automatically establish a new lineage.
+
+Vampirism occurs when a dying individual receives the blood of an existing
+vampire during the narrow interval in which their soul remains connected
+to their body. The transformation can fail. A body whose soul has already
+departed cannot become a vampire through this process. Vampires do not
+reproduce through ordinary biological means. Creating another vampire is
+a deliberate and dangerous supernatural act.
+
+Age increases experience and control, but does not automatically make
+every older vampire stronger than every younger one. Blood sustains the
+vampire's body and supernatural abilities. Different lineages may have
+different preferences and feeding requirements, but all depend on blood.
+Severe physical destruction, prolonged deprivation, and certain
+supernatural effects can kill vampires. Sunlight progressively damages
+their supernatural condition, while fire is particularly destructive.
+The severity varies between individuals and lineages.
 
 There is no single vampire government. Vampires organise into courts,
-houses, covenants, territories, and smaller circles. Some maintain elaborate
-political structures; others remain solitary or hidden. Older vampires may
-control territory, maintain networks of servants, and influence mortal
-institutions over generations. Their relationships with other peoples vary:
-some regard humans as prey, some maintain discreet arrangements with
-communities, some manipulate political and religious institutions, and
-others form genuine attachments or alliances. Vampires are intelligent
-beings capable of relationships, moral understanding, political agreements,
-and deliberate atrocities.
+houses, covenants, territories, and smaller circles. Courts are political
+organisations that govern territories and establish agreements between
+influential individuals. Houses are extended lineages and social
+institutions, sometimes containing several branches of the same bloodline.
+Covenants are agreements between vampires who share a purpose, territory,
+or interest. Circles are smaller groups, often formed around a particular
+individual or shared activity.
 
-Vampires are powerful but not invulnerable. Sunlight is dangerous and may
-be fatal, with the exact severity varying by lineage and age. Fire is
-particularly destructive. Blood deprivation weakens them. Severe physical
-destruction can kill them, and supernatural abilities have limitations and
-costs. Lineages may have different vulnerabilities and compulsions. The
-precise mechanics of vampire creation, lineage inheritance, feeding,
-reproduction, and final death remain open.
+Some vampire societies have integrated themselves into mortal political
+systems. Others operate through hidden settlements, underground networks,
+or isolated territories. Their relationships with mortal people vary.
+Some hunt indiscriminately; others maintain controlled feeding
+arrangements; some protect settlements in exchange for resources or
+political influence. There are also vampires who form genuine attachments
+to mortals, maintain unconventional families, or reject the practices of
+older vampire societies.
+
+Vampires are intelligent beings capable of memory, personality,
+relationships, moral understanding, political agreements, and deliberate
+atrocities. Their condition does not dictate a single moral outlook.
+
 
 OTHER SUPERNATURAL BEINGS
 -------------------------
