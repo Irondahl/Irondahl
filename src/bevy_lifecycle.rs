@@ -102,6 +102,17 @@ fn delete_dialog_action_indices(lifecycle: &LifecycleState) -> (usize, usize) {
     (confirm, confirm + 1)
 }
 
+fn session_action_dialog_indices(lifecycle: &LifecycleState) -> (usize, usize) {
+    match lifecycle.phase {
+        LifecyclePhase::Start => {
+            let confirm = start_option_count(lifecycle);
+            (confirm, confirm + 1)
+        }
+        LifecyclePhase::Load => delete_dialog_action_indices(lifecycle),
+        _ => (1, 2),
+    }
+}
+
 #[derive(Debug, Clone)]
 enum PendingSessionAction {
     NewGame,
@@ -636,7 +647,7 @@ fn on_lifecycle_field_focus_gained(
 
 fn max_selection(lifecycle: &LifecycleState) -> usize {
     if lifecycle.pending_session_action.is_some() {
-        return 1;
+        return session_action_dialog_indices(lifecycle).1;
     }
     match lifecycle.phase {
         LifecyclePhase::Start => start_option_count(lifecycle).saturating_sub(1),
@@ -658,7 +669,7 @@ fn max_selection(lifecycle: &LifecycleState) -> usize {
 
 fn min_selection(lifecycle: &LifecycleState) -> usize {
     if lifecycle.pending_session_action.is_some() {
-        return 0;
+        return session_action_dialog_indices(lifecycle).0;
     }
     match lifecycle.phase {
         LifecyclePhase::Load if lifecycle.pending_delete_save.is_some() => {
@@ -922,7 +933,8 @@ fn activate_selection(
     navigation: &mut NavigationState,
 ) -> Option<bool> {
     if lifecycle.pending_session_action.is_some() {
-        if lifecycle.selected == 0 {
+        let (confirm, _) = session_action_dialog_indices(lifecycle);
+        if lifecycle.selected == confirm {
             lifecycle.confirm_session_action(navigation);
         } else {
             lifecycle.cancel_session_action_confirmation(navigation);
@@ -1381,7 +1393,7 @@ impl LifecycleState {
         } else {
             SessionActionReturn::Start
         };
-        self.selected = 1;
+        self.selected = session_action_dialog_indices(self).1;
         self.message = None;
         navigation.return_screen = return_to_gameplay.then_some(ScreenId::SpatialExploration);
         navigation.current_screen = Some(ScreenId::Lifecycle);
@@ -1393,7 +1405,7 @@ impl LifecycleState {
         self.pending_session_action = Some(PendingSessionAction::LoadSave(path));
         self.session_action_return_selection = self.selected;
         self.session_action_return = SessionActionReturn::Load;
-        self.selected = 1;
+        self.selected = session_action_dialog_indices(self).1;
         self.message = None;
         navigation.return_screen = None;
         navigation.current_screen = Some(ScreenId::Lifecycle);
@@ -2056,14 +2068,15 @@ fn render_session_action_confirmation(
             )
         }
     };
+    let (confirm_index, cancel_index) = session_action_dialog_indices(lifecycle);
     bevy_presentation::spawn_confirmation_dialog(
         commands,
         root,
         bevy_presentation::ConfirmationDialogSpec {
             title,
             message: &message,
-            confirm_index: 0,
-            cancel_index: 1,
+            confirm_index,
+            cancel_index,
             confirm_label,
             cancel_label: "Cancel",
         },
