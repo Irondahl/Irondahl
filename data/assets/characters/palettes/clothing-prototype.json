@@ -1,12 +1,36 @@
 {
   "schema_version": 1,
   "materials": {
-    "wool_charcoal": [55, 52, 51],
-    "wool_forest": [61, 79, 58],
-    "wool_umber": [112, 78, 54],
-    "wool_burgundy": [104, 48, 55],
-    "leather_dark": [83, 57, 42],
-    "leather_oxblood": [104, 48, 42]
+    "skin": [
+      188,
+      150,
+      128
+    ],
+    "hair": [
+      72,
+      61,
+      54
+    ],
+    "wool": [
+      61,
+      79,
+      58
+    ],
+    "leather": [
+      83,
+      57,
+      42
+    ],
+    "metal": [
+      118,
+      119,
+      112
+    ],
+    "accent": [
+      104,
+      48,
+      55
+    ]
   },
-  "notes": "Prototype palette values only; not canonical production palette tokens."
+  "notes": "Prototype palette values only; each entry is an RGB tint for the matching material class, not canonical production palette tokens."
 }
