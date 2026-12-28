@@ -60,8 +60,8 @@ The layout must adapt to Android landscape and desktop. Preserve keyboard/mouse 
 ## Acceptance criteria
 
 1. Creation reads as one coherent World → Identity → Appearance → Review flow.
-2. The in-world modular character is prominent and updates immediately with selection changes.
-3. Preview output is produced by the same spatial compositor and fallback path used by gameplay.
+2. The detailed portrait composition is prominent and updates immediately when portrait selections change.
+3. Preview output is produced by the same portrait resolver and layered-image renderer used by dialogue.
 4. Every supported player-selectable appearance remains available; portrait and spatial selectors remain independent.
 5. The runtime resolver and creation UI share the same eligibility rules.
 6. World, name, title, and appearance selections survive section navigation.
