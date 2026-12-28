@@ -2933,9 +2933,9 @@ fn composed_spatial_character_image(
     Some(handle)
 }
 
-/// Build the player-creation preview from the same stable-ID resolver, modular
-/// compositor, animation contract, and asset fallbacks used by spatial gameplay.
-/// The preview displays the first south-facing idle frame of that exact atlas.
+/// Legacy helper for consumers that explicitly need a gameplay-scale atlas frame.
+/// The player-facing creator now renders detailed portrait layers instead.
+#[allow(dead_code)]
 pub(crate) fn compose_character_creation_preview(
     parts: &[crate::content::CharacterPartContent],
     selected_ids: &[String],
