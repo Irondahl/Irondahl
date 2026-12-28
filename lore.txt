@@ -127,7 +127,7 @@ out from this home to undertake assignments and may later return.
 
 Children are not brought to the institution frequently or in large numbers.
 The intake is uncommon and the community is consequently small and close-knit.
-The methods used to prepare transformed practitioners are dangerous and
+The methods used to prepare transformed children are dangerous and
 unpleasant, with potentially devastating consequences; they are not something
 most people would willingly subject themselves or their children to. This
 helps explain why recruitment and intake are limited. The exact frequency,
@@ -140,7 +140,7 @@ education, conditioning, and practical training are shaped from the beginning
 around the greater purpose for which the institution prepares them. The exact
 stages and balance of this preparation remain undecided.
 
-Their childhood is organised primarily around becoming practitioners rather
+Their childhood is organised primarily around becoming capable of this work rather
 than around an ordinary upbringing. Education, daily routines, discipline,
 physical development, and relationships within the institution all take place
 in the context of that purpose. The institution genuinely cares for the children it raises, and that care is
@@ -243,14 +243,14 @@ populations, kingdoms, or peoples regardless of payment. It may still have
 professional standards and refuse certain commissions, but it does not have
 a universal public-protection mandate.
 
-Individual practitioners may nevertheless take on personal obligations that
+Individual members may nevertheless take on personal obligations that
 go beyond institutional policy or the institution's financial interests.
-For example, a practitioner may choose to help a community that cannot pay,
+For example, a member may choose to help a community that cannot pay,
 or protect a person or people for reasons of personal loyalty or principle.
 Such obligations belong to the individual unless separately accepted by the
 institution.
 
-Practitioners are professionals with discretion over which assignments they
+Members are professionals with discretion over which assignments they
 accept or refuse, rather than personnel required to obey every assignment.
 Once they accept a contract, they are bound by its agreed terms. The
 institution's exact rules, professional standards, and consequences for
@@ -262,10 +262,9 @@ professionals rather than soldiers, and authority is correspondingly limited;
 experience, expertise, trust, and reputation may matter more than formal rank.
 The exact governance and decision-making arrangements remain undecided.
 
-Practitioners may leave the institution and continue their profession
-independently. Their equipment is generally their own property, not equipment
+Members may leave the institution and continue this work independently. Their equipment is generally their own property, not equipment
 issued and owned by the institution. Membership is therefore not a lifelong
-obligation, and the institution does not own or command its practitioners.
+obligation, and the institution does not own or command its members.
 
 The institution remains valuable as a source of professional identity,
 contracts, contacts, shared knowledge, facilities, and institutional
@@ -485,8 +484,8 @@ THE PROTAGONIST AFTER THE PROLOGUE
 ----------------------------------
 The prologue ends when the survivors return to the ruined institution and
 the protagonist leaves. The story then fast-forwards roughly two decades
-to the present, when he is in his thirties. He has remained an active
-practitioner, travelling and taking contracts, and has been absent from
+to the present, when he is in his thirties. He has remained active as a Riven,
+travelling and taking contracts, and has been absent from
 the surviving members' lives during those intervening years. He sees his
 continued work as a form of atonement for the burden he carries: he believes
 his decision enabled the massacre, and taking on dangerous work is one way
