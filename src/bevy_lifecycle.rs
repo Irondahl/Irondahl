@@ -1358,7 +1358,7 @@ impl LifecycleState {
         self.mark_dirty();
     }
 
-    fn request_new_game_confirmation(&mut self, navigation: &mut NavigationState) {
+    pub(crate) fn request_new_game_confirmation(&mut self, navigation: &mut NavigationState) {
         self.pending_session_action = Some(PendingSessionAction::NewGame);
         self.session_action_return_selection = 0;
         self.session_action_return_screen = Some(ScreenId::SpatialExploration);
