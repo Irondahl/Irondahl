@@ -5542,9 +5542,7 @@ fn travel_to_location(
     let alive = game_state.character.alive;
 
     if !alive {
-        lifecycle.phase = LifecyclePhase::Death;
-        lifecycle.selected = 0;
-        lifecycle.mark_dirty();
+        lifecycle.record_death();
         exit_spatial(state, navigation);
         return Ok(());
     }
