@@ -134,6 +134,8 @@ def main() -> None:
     elif args.command == "compose":
         selections = dict(item.split("=", 1) for item in args.select)
         palette = json.loads(args.palette.read_text()) if args.palette else None
+        if palette and "materials" in palette:
+            palette = palette["materials"]
         compose_layers(load_manifest(args.manifest), args.root, selections, args.output, palette)
 
 
