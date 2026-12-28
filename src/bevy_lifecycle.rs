@@ -202,7 +202,10 @@ pub(crate) fn install(app: &mut App) {
                 .chain(),
         )
         .add_observer(on_lifecycle_field_focus_gained)
-        .add_systems(Last, save_pending_death_checkpoint.before(complete_pending_quit))
+        .add_systems(
+            Last,
+            save_pending_death_checkpoint.before(complete_pending_quit),
+        )
         .add_systems(Last, complete_pending_quit.before(OnAppExitSystems))
         .add_systems(Last, save_on_app_exit.in_set(OnAppExitSystems))
         .add_systems(
@@ -233,9 +236,10 @@ fn save_pending_death_checkpoint(mut lifecycle: ResMut<LifecycleState>) {
     }
     lifecycle.pending_death_checkpoint = false;
 
-    let save_result = lifecycle.session.as_ref().map(|session| {
-        crate::persistence::save_game(&session.save_path, &session.state)
-    });
+    let save_result = lifecycle
+        .session
+        .as_ref()
+        .map(|session| crate::persistence::save_game(&session.save_path, &session.state));
     lifecycle.exit_save_completed = matches!(save_result.as_ref(), Some(Ok(())));
     lifecycle.message = match save_result {
         Some(Ok(())) => Some("Death recorded. The world has been saved.".to_string()),
@@ -323,10 +327,9 @@ fn save_on_app_suspend(
                             lifecycle.message = None;
                             lifecycle.mark_dirty();
                         } else if lifecycle.phase == LifecyclePhase::Death
-                            && lifecycle
-                                .message
-                                .as_deref()
-                                .is_some_and(|message| message.starts_with("Death recorded, but the save failed:"))
+                            && lifecycle.message.as_deref().is_some_and(|message| {
+                                message.starts_with("Death recorded, but the save failed:")
+                            })
                         {
                             lifecycle.exit_save_completed = true;
                             lifecycle.message =
