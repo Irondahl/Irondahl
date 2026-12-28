@@ -2,30 +2,51 @@
 
 ## Goal
 
-Build character appearance from independently authored layers and material masks. A stable appearance definition selects parts and palette values; renderers produce the appropriate portrait or spatial representation from compatible authored assets.
+Build character appearance from independently authored layers and independently recolourable material regions. Stable appearance-part IDs and material IDs are shared across the game, while each renderer retains its own authored image representation.
 
 ## Representation boundary
 
-- **Portrait:** detailed close-up layers for creation and dialogue.
-- **Spatial:** directional sprite layers and animation atlases for gameplay.
-- **UI:** icons and compact illustrations where required.
+- **Portrait:** detailed close-up layers for creation, dialogue, and character records.
+- **Spatial:** authored directional sprite layers and animation atlases for gameplay.
+- **UI:** compact icons and illustrations where required.
 
-These representations share stable appearance IDs and compatible material/palette semantics, not necessarily image files or canvas sizes. A portrait must never be stretched or mechanically rotated to invent missing gameplay directions.
+These representations share stable appearance identity and material palette semantics, not necessarily image files, dimensions, or canvas layouts. Portrait art is never stretched or mechanically rotated to invent gameplay directions. Portrait material masks are currently applied by the portrait renderer; spatial atlases remain independently authored and are not silently recoloured using portrait masks.
 
-## Layer contract
+## Runtime part contract
 
-Each part declares a stable `id`, `slot`, source `asset`, integer `layer`, canvas dimensions, anchor, material class, optional colour-mask path, and optional representation/direction/clip variants. Runtime selection continues to use the existing character appearance IDs; renderer-specific asset paths remain explicit.
+Campaign and mod content defines `character_parts`. Every part has a stable `id`, `slot`, `selection` mode, portrait `asset` when applicable, integer `layer`, and optional `material_masks` object. The object maps each stable material ID (for example `skin`, `hair`, `fabric`, `leather`, `metal`, `wood`, or `accent`) to a grayscale PNG coverage mask. White recolours fully, black leaves source pixels unchanged, and intermediate values blend between them. Multiple masks on one part allow a face, garment, or accessory to expose separately controllable regions.
 
-Recommended material classes: `skin`, `hair`, `cloth`, `leather`, `metal`, `wood`, and `accent`. Use a separate mask for every independently recolourable region. Preserve alpha and luminance so the source's shading and pixel clusters survive palette changes.
+Mask references use the same relative asset-path and mod override rules as portrait images. Content validation rejects empty material IDs, unsafe paths, and masks attached to portrait-less spatial parts. Runtime loads both source and mask images through the mod-aware asset loader, checks matching dimensions and RGBA8 sRGB data, and skips an invalid mask without losing the original portrait layer.
 
-## Prototype tooling
+## Material colours and persistence
 
-`tools/character_assets.py` provides deterministic grid extraction, palette recolouring, mask-aware material recolouring, manifest validation, and manifest-driven layer composition. Run `python tools/character_assets.py validate <manifest.json> <asset-root> [--palette <palette.json>]` before composition. Validation checks schema version, stable-ID uniqueness, required slots/assets, safe paths, image dimensions, mask dimensions, and RGB palette values. Composition applies a part's `colour_mask` only to that material region; parts without a mask are recoloured as a whole layer. The sample manifest documents the intended shape; it is not yet the runtime content schema. Runtime adoption requires a separate integration change that resolves assets through the existing mod-aware content pipeline.
+A character stores its chosen RGB values in `appearance_materials`, keyed by material ID. Missing entries in older saves use the stable default palette. The character-creation Appearance tab exposes previous/next palette selection for each material used by its eligible portrait parts, and its live preview uses the same composer as dialogue. The player's dialogue portrait uses the saved palette; NPC portraits use the material defaults. Death snapshots also retain the former character's material choices. Bevy handles, source paths, masks, and composed pixels are never stored in saves.
 
-## Recolouring policy
+The built-in palettes are deliberately restrained and can be replaced per material in code as the art direction develops. The renderer preserves source alpha and luminance, retains highlights, and tints only mask-covered pixels. A mask must be aligned pixel-for-pixel with its source art and should exclude outlines, eyes, scars, metal fittings, and other regions that need separate treatment.
 
-Use grayscale source art for fully recolourable materials. For complex faces, separate skin from eyes, brows, hair, facial hair, scars, and makeup. For clothing, separate fabric, leather, metal, and trim. A palette change must preserve the source value structure, bright highlight clusters, outlines, and transparency. Masks are grayscale coverage maps aligned pixel-for-pixel with their source layer; white recolours fully, black leaves the source unchanged, and intermediate values blend the two. Avoid colourizing a flattened composite when independent material control is required.
+## Authoring workbench
+
+`tools/character_assets.py` provides deterministic grid extraction, luminance-preserving recolouring, multiple independent material masks, validation, and manifest-driven composition. The example manifest uses a per-part `material_masks` map. Legacy `material` / `colour_mask` entries remain readable by the workbench.
+
+Validate a manifest with:
+
+```sh
+python tools/character_assets.py validate <manifest.json> <asset-root> [--palette <palette.json>]
+```
+
+Export it into runtime `character_parts` content with:
+
+```sh
+python tools/character_assets.py export-content <manifest.json> <asset-root> <content-snippet.json> \
+  --asset-prefix characters
+```
+
+For a mod package, pass `--mod-id <mod-id>`; exported references then use the explicit `mod:<id>/...` form. Copy authored PNGs under the matching `assets/characters/` directory in the mod package. The exporter validates the source and mask files before writing JSON. It does not install assets or modify campaign content automatically: review the output, merge the `character_parts` array into the mod's content file, and include source art, masks, provenance, and licence information in the package.
 
 ## Source-art acceptance
 
-Every source records provenance and licence. Directional artwork declares actual authored directions and animation clips. A profile, rear three-quarter, or alternate front pose is not silently interpreted as an orthogonal direction or animation frame.
+Each asset and mask must have documented provenance and a compatible licence. Workbench manifests should retain source attribution, intended representation, dimensions, anchor, and other authoring metadata even where the runtime content schema does not consume it. Face masks should separate skin from eyes, brows, facial hair, scars, and makeup. Clothing should separate fabric, leather, metal, and trim. No actual mask is considered production-ready until inspected against its source art. True gameplay directions and animation clips must be authored explicitly.
+
+## Current content boundary
+
+The runtime now supports material masks and per-character portrait palettes, but the bundled starter portraits do not yet ship authored mask files. Therefore the new colour controls appear when content supplies masks; the feature does not recolour existing bundled artwork by guessing regions. Producing and visually reviewing the initial face, hair, and clothing masks remains a content-authoring task, not a runtime integration blocker.

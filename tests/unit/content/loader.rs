@@ -285,6 +285,8 @@ fn mods_extend_and_override_character_parts_by_stable_id() {
         asset: "characters/parts/face/base.png".into(),
         spatial_asset: None,
         spatial_placeholder_color: None,
+
+        material_masks: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight: 2,
@@ -299,6 +301,8 @@ fn mods_extend_and_override_character_parts_by_stable_id() {
         asset: "characters/parts/face/modded.png".into(),
         spatial_asset: Some("spatial/characters/face/ashen.png".into()),
         spatial_placeholder_color: Some([80, 90, 100, 255]),
+
+        material_masks: std::collections::BTreeMap::new(),
         selection: Default::default(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
@@ -314,6 +318,8 @@ fn mods_extend_and_override_character_parts_by_stable_id() {
         asset: "characters/parts/hair/long.png".into(),
         spatial_asset: None,
         spatial_placeholder_color: None,
+
+        material_masks: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight: 1,

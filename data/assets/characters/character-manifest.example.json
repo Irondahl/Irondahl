@@ -9,8 +9,9 @@
       "layer": 20,
       "anchor": [0, 0],
       "canvas_size": [64, 96],
-      "material": "skin",
-      "colour_mask": "masks/face_skin.png"
+      "material_masks": {
+        "skin": "masks/face_skin.png"
+      }
     },
     {
       "id": "hair_silver_long",
@@ -19,8 +20,9 @@
       "layer": 30,
       "anchor": [0, 0],
       "canvas_size": [64, 96],
-      "material": "hair",
-      "colour_mask": "masks/hair.png"
+      "material_masks": {
+        "hair": "masks/hair.png"
+      }
     },
     {
       "id": "clothing_traveler",
@@ -29,8 +31,9 @@
       "layer": 40,
       "anchor": [0, 0],
       "canvas_size": [64, 96],
-      "material": "wool",
-      "colour_mask": "masks/clothing_fabric.png"
+      "material_masks": {
+        "fabric": "masks/clothing_fabric.png"
+      }
     }
   ]
 }

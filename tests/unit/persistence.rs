@@ -414,6 +414,7 @@ fn equipped_character_and_corpse_appearance_round_trip_through_save_storage() {
         }],
         equipped_items: vec![corpse_equipped.clone()],
         appearance: crate::model::CharacterAppearanceSnapshot {
+            material_colors: std::collections::BTreeMap::new(),
             part_ids: corpse_equipped.character_part_ids.clone(),
             condition_names: vec!["Wounded".into()],
             layers: vec![crate::model::CharacterAppearanceLayerSnapshot {

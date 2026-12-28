@@ -4,6 +4,16 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.123: Integrate runtime character material masks and palettes
+
+- Add named per-material mask references to character-part content and validate their IDs and safe paths.
+- Apply mod-aware, dimension-checked RGBA8 sRGB masks in portrait composition while preserving source alpha, luminance, and highlights.
+- Persist per-character RGB material choices, expose supported palettes in the creator, and use the selected palette for the player's dialogue portrait; NPCs retain stable defaults.
+- Preserve palette values in death snapshots and keep older character/corpse saves compatible through defaulted fields.
+- Extend the authoring workbench to compose multiple independently masked materials and export validated manifests into runtime character-part content, including explicit mod asset references.
+- Keep portrait recolouring separate from spatial directional assets. The bundled portraits still require authored and visually reviewed mask files.
+- Bump Rust and Android metadata to 0.53.123 / 5300123.
+
 ### v0.53.122: Make character material masks operational
 
 - Add manifest validation for unique stable IDs, required fields, safe asset paths, source/mask dimensions, and RGB palette values.

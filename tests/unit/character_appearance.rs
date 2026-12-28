@@ -16,6 +16,7 @@ fn part(
         asset: format!("characters/parts/{id}.png"),
         spatial_asset: None,
         spatial_placeholder_color: None,
+        material_masks: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight,
@@ -475,7 +476,13 @@ fn equipped_spatial_only_layers_keep_stable_ids_and_placeholders_without_mod_ass
         ]
     );
     let snapshot =
-        snapshot_character_appearance(&parts, &["body.one".into()], &equipped, &["Wounded".into()]);
+        snapshot_character_appearance(
+            &parts,
+            &["body.one".into()],
+            &equipped,
+            &["Wounded".into()],
+            &std::collections::BTreeMap::new(),
+        );
     assert_eq!(snapshot.part_ids, part_ids);
     assert_eq!(snapshot.condition_names, vec!["Wounded"]);
     assert_eq!(

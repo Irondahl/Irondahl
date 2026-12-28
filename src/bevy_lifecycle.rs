@@ -25,7 +25,7 @@ use bevy::prelude::*;
 use bevy::text::TextEdit;
 use bevy::text::{EditableText, Justify, LineBreak, TextLayout};
 use bevy::window::AppLifecycle;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 #[cfg(target_os = "android")]
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -153,6 +153,7 @@ pub(crate) struct LifecycleState {
     pub(crate) character_name: String,
     pub(crate) character_title: String,
     appearance_slots: Vec<CreationAppearanceSlot>,
+    appearance_materials: BTreeMap<String, [u8; 3]>,
     selected_appearance_slot: usize,
     pub(crate) pending_state: Option<(GameState, PathBuf)>,
     pub(crate) session: Option<GameSession>,
@@ -196,6 +197,7 @@ impl Default for LifecycleState {
             character_name: String::new(),
             character_title: "The Oathbound".to_string(),
             appearance_slots: Vec::new(),
+            appearance_materials: BTreeMap::new(),
             selected_appearance_slot: 0,
             pending_state: None,
             session: None,
@@ -673,7 +675,11 @@ fn max_selection(lifecycle: &LifecycleState) -> usize {
             }
         }
         LifecyclePhase::CreateCharacter => {
-            creation_selection_bounds(lifecycle.creation_tab, lifecycle.appearance_slots.len()).1
+            creation_selection_bounds(
+                lifecycle.creation_tab,
+                lifecycle.appearance_slots.len(),
+                creation_material_names(lifecycle).len(),
+            ).1
         }
         LifecyclePhase::QuitConfirm => 1,
         LifecyclePhase::Death => 2,
@@ -690,18 +696,28 @@ fn min_selection(lifecycle: &LifecycleState) -> usize {
             delete_dialog_action_indices(lifecycle).0
         }
         LifecyclePhase::CreateCharacter => {
-            creation_selection_bounds(lifecycle.creation_tab, lifecycle.appearance_slots.len()).0
+            creation_selection_bounds(
+                lifecycle.creation_tab,
+                lifecycle.appearance_slots.len(),
+                creation_material_names(lifecycle).len(),
+            ).0
         }
         _ => 0,
     }
 }
 
-fn creation_selection_bounds(tab: usize, appearance_slot_count: usize) -> (usize, usize) {
+fn creation_selection_bounds(
+    tab: usize,
+    appearance_slot_count: usize,
+    material_count: usize,
+) -> (usize, usize) {
     match tab {
         0 => (0, 0),
         1 => (1, 2),
         2 => {
-            let control_count = appearance_slot_count.saturating_mul(2);
+            let control_count = appearance_slot_count
+                .saturating_add(material_count)
+                .saturating_mul(2);
             if control_count == 0 {
                 (3, 3)
             } else {
@@ -729,9 +745,34 @@ fn select_creation_tab(
         return;
     }
     lifecycle.creation_tab = tab;
-    lifecycle.selected = creation_selection_bounds(tab, lifecycle.appearance_slots.len()).0;
+    lifecycle.selected = creation_selection_bounds(
+        tab,
+        lifecycle.appearance_slots.len(),
+        creation_material_names(lifecycle).len(),
+    ).0;
     navigation.selected = lifecycle.selected;
     lifecycle.dirty = true;
+}
+
+fn creation_material_names(lifecycle: &LifecycleState) -> Vec<String> {
+    let parts = lifecycle
+        .appearance_slots
+        .iter()
+        .flat_map(|slot| slot.parts.iter().cloned())
+        .collect::<Vec<_>>();
+    crate::character_appearance::selectable_material_ids(&parts)
+}
+
+fn default_appearance_materials(
+    lifecycle: &LifecycleState,
+) -> BTreeMap<String, [u8; 3]> {
+    creation_material_names(lifecycle)
+        .into_iter()
+        .map(|material| {
+            let colour = crate::character_appearance::default_material_colour(&material);
+            (material, colour)
+        })
+        .collect()
 }
 
 fn creation_appearance_slots(parts: Vec<CharacterPartContent>) -> Vec<CreationAppearanceSlot> {
@@ -782,12 +823,43 @@ fn cycle_appearance_part(lifecycle: &mut LifecycleState, direction: isize) {
     lifecycle.dirty = true;
 }
 
+fn cycle_appearance_material(
+    lifecycle: &mut LifecycleState,
+    material: &str,
+    direction: isize,
+) {
+    let palette = crate::character_appearance::material_palette(material);
+    if palette.is_empty() {
+        return;
+    }
+    let current = lifecycle
+        .appearance_materials
+        .get(material)
+        .copied()
+        .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+    let selected = palette
+        .iter()
+        .position(|(_, colour)| *colour == current)
+        .unwrap_or(0);
+    let next = (selected as isize + direction).rem_euclid(palette.len() as isize) as usize;
+    lifecycle.appearance_materials.insert(material.to_string(), palette[next].1);
+    lifecycle.dirty = true;
+}
+
+fn material_colour_label(material: &str, colour: [u8; 3]) -> String {
+    crate::character_appearance::material_palette(material)
+        .iter()
+        .find(|(_, candidate)| *candidate == colour)
+        .map(|(name, _)| (*name).to_string())
+        .unwrap_or_else(|| format!("#{:02X}{:02X}{:02X}", colour[0], colour[1], colour[2]))
+}
+
 fn apply_selected_character_appearance(lifecycle: &LifecycleState, state: &mut GameState) {
     let selected_parts = selected_appearance_part_ids(lifecycle);
     if !selected_parts.is_empty() {
         state.character.appearance_parts = selected_parts;
     }
-}
+    state.character.appearance_materials = lifecycle.appearance_materials.clone();
 
 fn selected_appearance_part_ids(lifecycle: &LifecycleState) -> Vec<String> {
     lifecycle
@@ -1001,13 +1073,26 @@ fn activate_selection(
             (1, 1) => set_selection(lifecycle, navigation, 2),
             (1, 2) => select_creation_tab(lifecycle, navigation, 2),
             (2, selection)
-                if (3..3 + lifecycle.appearance_slots.len().saturating_mul(2))
+                if (3..3
+                    + lifecycle
+                        .appearance_slots
+                        .len()
+                        .saturating_add(creation_material_names(lifecycle).len())
+                        .saturating_mul(2))
                     .contains(&selection) =>
             {
                 let control = selection - 3;
-                let slot_index = control / 2;
-                lifecycle.selected_appearance_slot = slot_index;
-                cycle_appearance_part(lifecycle, if control % 2 == 0 { -1 } else { 1 });
+                let appearance_control_count = lifecycle.appearance_slots.len().saturating_mul(2);
+                if control < appearance_control_count {
+                    let slot_index = control / 2;
+                    lifecycle.selected_appearance_slot = slot_index;
+                    cycle_appearance_part(lifecycle, if control % 2 == 0 { -1 } else { 1 });
+                } else {
+                    let material_index = (control - appearance_control_count) / 2;
+                    if let Some(material) = creation_material_names(lifecycle).get(material_index) {
+                        cycle_appearance_material(lifecycle, material, if control % 2 == 0 { -1 } else { 1 });
+                    }
+                }
             }
             (3, 7) => lifecycle.create_character(),
             (3, 8) => handle_cancel(lifecycle, navigation),
@@ -1483,6 +1568,7 @@ impl LifecycleState {
         self.creation_tab = 0;
         self.appearance_slots =
             creation_appearance_slots(crate::content::load_campaign_content().character_parts);
+        self.appearance_materials = default_appearance_materials(self);
         self.selected_appearance_slot = 0;
         self.message = None;
         self.quit_save_failed = false;
@@ -2324,6 +2410,13 @@ fn render_creation_content(
                     ),
                 );
             }
+            for (material, colour) in &lifecycle.appearance_materials {
+                bevy_presentation::spawn_muted_label(
+                    commands,
+                    content,
+                    format!("{}: {}", humanize_appearance_token(material), material_colour_label(material, *colour)),
+                );
+            }
             if lifecycle.appearance_slots.is_empty() {
                 bevy_presentation::spawn_muted_label(
                     commands,
@@ -2417,8 +2510,10 @@ fn render_creation_appearance(
             slot: layer.slot,
             asset: layer.asset,
             layer: layer.layer,
+            material_masks: layer.material_masks,
         })
         .collect(),
+        material_colors: lifecycle.appearance_materials.clone(),
     };
     let canvas = commands
         .spawn((
@@ -2546,6 +2641,77 @@ fn render_creation_appearance(
                 .insert(bevy_presentation::UiSelected);
         }
 
+        let next_index = previous_index + 1;
+        let next =
+            bevy_presentation::spawn_icon_action_button(commands, row, next_index, "continue");
+        if lifecycle.selected == next_index {
+            commands.entity(next).insert(bevy_presentation::UiSelected);
+        }
+    }
+
+    let materials = creation_material_names(lifecycle);
+    if !materials.is_empty() {
+        bevy_presentation::spawn_label(commands, controls, "MATERIAL COLOURS");
+    }
+    let material_offset = lifecycle.appearance_slots.len().saturating_mul(2);
+    for (index, material) in materials.iter().enumerate() {
+        let colour = lifecycle
+            .appearance_materials
+            .get(material)
+            .copied()
+            .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+        let row = commands
+            .spawn((
+                Node {
+                    width: percent(100),
+                    min_width: px(0),
+                    min_height: bevy_presentation::touch_target_size(),
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::Center,
+                    column_gap: px(4),
+                    padding: UiRect {
+                        left: px(4),
+                        right: px(4),
+                        ..default()
+                    },
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                BackgroundColor(bevy_presentation::THEME_SURFACE),
+                BorderColor::all(bevy_presentation::THEME_BORDER),
+            ))
+            .id();
+        commands.entity(controls).add_child(row);
+
+        let label = commands
+            .spawn((
+                Text::new(format!(
+                    "{} · {}",
+                    humanize_appearance_token(material),
+                    material_colour_label(material, colour),
+                )),
+                bevy_presentation::TextContent,
+                Node {
+                    min_width: px(0),
+                    flex_grow: 1.0,
+                    flex_shrink: 1.0,
+                    ..default()
+                },
+                TextLayout::new(Justify::Left, LineBreak::WordOrCharacter),
+                TextFont::from_font_size(bevy_presentation::muted_font_size()),
+                TextColor(bevy_presentation::THEME_TEXT),
+            ))
+            .id();
+        commands.entity(row).add_child(label);
+
+        let previous_index = 3 + material_offset + index * 2;
+        let previous =
+            bevy_presentation::spawn_icon_action_button(commands, row, previous_index, "back");
+        if lifecycle.selected == previous_index {
+            commands
+                .entity(previous)
+                .insert(bevy_presentation::UiSelected);
+        }
         let next_index = previous_index + 1;
         let next =
             bevy_presentation::spawn_icon_action_button(commands, row, next_index, "continue");

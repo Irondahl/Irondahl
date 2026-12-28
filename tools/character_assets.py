@@ -136,11 +136,27 @@ def validate_manifest(manifest: dict, root: Path,
             declared_size = part.get("canvas_size")
             if declared_size is not None and list(image_size) != declared_size:
                 errors.append(f"{part_id}: image size {image_size} does not match canvas_size {declared_size}")
-            mask_path = part.get("colour_mask")
-            if mask_path:
-                with Image.open(_safe_asset_path(root, mask_path)) as mask:
-                    if mask.size != image_size:
-                        errors.append(f"{part_id}: mask size {mask.size} does not match image size {image_size}")
+            material_masks = part.get("material_masks")
+            if material_masks is not None:
+                if not isinstance(material_masks, dict) or not material_masks:
+                    errors.append(f"{part_id}: material_masks must be a non-empty object")
+                else:
+                    for material, mask_path in material_masks.items():
+                        if not isinstance(material, str) or not material.strip() or not isinstance(mask_path, str):
+                            errors.append(f"{part_id}: material mask entries need a material ID and path")
+                            continue
+                        try:
+                            with Image.open(_safe_asset_path(root, mask_path)) as mask:
+                                if mask.size != image_size:
+                                    errors.append(f"{part_id}: {material} mask size {mask.size} does not match image size {image_size}")
+                        except (OSError, ValueError) as exc:
+                            errors.append(f"{part_id}: {material} mask: {exc}")
+            else:
+                mask_path = part.get("colour_mask")
+                if mask_path:
+                    with Image.open(_safe_asset_path(root, mask_path)) as mask:
+                        if mask.size != image_size:
+                            errors.append(f"{part_id}: mask size {mask.size} does not match image size {image_size}")
         except (OSError, ValueError) as exc:
             errors.append(f"{part_id or prefix}: {exc}")
     if palette:
@@ -171,18 +187,76 @@ def compose_layers(manifest: dict, root: Path, selections: dict[str, str],
         raise ValueError("only one part may be selected per slot")
     for part in sorted(selected, key=lambda item: (item.get("layer", 0), item["slot"], item["id"])):
         layer = Image.open(_safe_asset_path(root, part["asset"])).convert("RGBA")
-        material = part.get("material")
-        if palette and material in palette:
-            colour = tuple(palette[material])
-            mask_path = part.get("colour_mask")
-            if mask_path:
+        material_masks = part.get("material_masks")
+        if palette and isinstance(material_masks, dict):
+            for material, mask_path in sorted(material_masks.items()):
+                if material not in palette:
+                    continue
                 mask = Image.open(_safe_asset_path(root, mask_path)).convert("L")
-                layer = apply_mask(layer, mask, colour)
-            else:
-                layer = recolour_luminance(layer, colour)
+                layer = apply_mask(layer, mask, tuple(palette[material]))
+        else:
+            # Read v1 single-material manifests while new manifests use per-part masks.
+            material = part.get("material")
+            if palette and material in palette:
+                colour = tuple(palette[material])
+                mask_path = part.get("colour_mask")
+                if mask_path:
+                    mask = Image.open(_safe_asset_path(root, mask_path)).convert("L")
+                    layer = apply_mask(layer, mask, colour)
+                else:
+                    layer = recolour_luminance(layer, colour)
         result.alpha_composite(layer, tuple(part.get("anchor", [0, 0])))
     output.parent.mkdir(parents=True, exist_ok=True)
     result.save(output, optimize=True)
+
+def export_runtime_content(manifest: dict, root: Path, output: Path,
+                          asset_prefix: str = "characters",
+                          mod_id: str | None = None) -> None:
+    """Export the workbench manifest as runtime CharacterPartContent JSON."""
+    prefix = Path(asset_prefix)
+    if prefix.is_absolute() or any(piece in ("", ".", "..") for piece in prefix.parts):
+        raise ValueError("asset prefix must be a safe relative path")
+    if mod_id and ("/" in mod_id or "\\" in mod_id or mod_id in (".", "..")):
+        raise ValueError("mod ID must be a single path-safe identifier")
+
+    def reference(relative: str) -> str:
+        path = (prefix / Path(relative)).as_posix()
+        return f"mod:{mod_id}/{path}" if mod_id else path
+
+    entries = []
+    for part in manifest["parts"]:
+        mask_definitions = part.get("material_masks")
+        if mask_definitions is None and part.get("material") and part.get("colour_mask"):
+            mask_definitions = {part["material"]: part["colour_mask"]}
+        entry = {
+            "id": part["id"],
+            "slot": part["slot"],
+            "selection": part.get("selection", "appearance"),
+            "asset": reference(part["asset"]),
+            "weight": part.get("weight", 1),
+            "layer": part.get("layer", 0),
+            "material_masks": {
+                material: reference(mask_path)
+                for material, mask_path in sorted((mask_definitions or {}).items())
+            },
+        }
+        for field in (
+            "spatial_asset", "spatial_placeholder_color", "requires_tags",
+            "excludes_tags", "requires_conditions", "excludes_conditions",
+        ):
+            if field in part:
+                value = part[field]
+                if field == "spatial_asset" and value:
+                    value = reference(value)
+                entry[field] = value
+        entries.append(entry)
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(
+        json.dumps({"character_parts": entries}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
 
 def parse_colour(value: str) -> tuple[int, int, int]:
     value = value.lstrip("#")
@@ -224,6 +298,14 @@ def main() -> None:
     compose.add_argument("--select", action="append", default=[])
     compose.add_argument("--palette", type=Path)
 
+    export = sub.add_parser("export-content")
+    export.add_argument("manifest", type=Path)
+    export.add_argument("root", type=Path)
+    export.add_argument("output", type=Path)
+    export.add_argument("--asset-prefix", default="characters")
+    export.add_argument("--mod-id")
+    export.add_argument("--palette", type=Path)
+
     args = parser.parse_args()
     if args.command == "extract-grid":
         entries = extract_grid(args.source, args.output, args.columns, args.rows,
@@ -244,6 +326,12 @@ def main() -> None:
             if errors:
                 parser.error("\n".join(errors))
             print(f"Validated {len(manifest['parts'])} character parts.")
+        elif args.command == "export-content":
+            errors = validate_manifest(manifest, args.root, palette)
+            if errors:
+                parser.error("\n".join(errors))
+            export_runtime_content(manifest, args.root, args.output, args.asset_prefix, args.mod_id)
+            print(f"Exported {len(manifest['parts'])} runtime character parts to {args.output}.")
         else:
             selections = {}
             for item in args.select:

@@ -36,20 +36,22 @@ The merged campaign catalogue remains the only source of choices. The creator ex
 - Portrait appearance choices use the existing `appearance` selection mode and current tag/condition eligibility rules.
 - Spatial-only anatomy uses `spatial_appearance` and remains a separate selector from portrait appearance.
 - Condition overlays remain automatic and are not player appearance choices.
-- Explicit equipment/held-item layers remain owned by authoritative equipment state and are not offered as arbitrary creation options.
-- Existing optional `None` choices remain available only for their supported portrait slots.
+- Explicit parts remain controlled by authoritative equipment or other existing selection sources.
+- Optional headgear/accessory none-choices continue to use their stable slot-specific markers.
 
-The UI may group existing head/face and body slots for clarity. Spatial-only anatomy may be grouped separately. Mod-defined slots remain visible under labels derived from their actual slot names. These are presentation groupings, not new gameplay categories or restrictions.
+The selected part is identifiable by its current display label and selection position. Previous/next controls retain touch-friendly targets. Appearance-part selections are stored as stable IDs in `Character.appearance_parts`.
 
-The selected part is identifiable by its current display label and selection position. Previous/next controls retain touch-friendly targets. All selections are stored as existing stable part IDs in `Character.appearance_parts`; renderer handles, image bytes, and composed atlases are never persisted.
+Portrait parts may declare one or more named `material_masks`. The Appearance section exposes a palette row for each material ID used by eligible portrait parts, with previous/next controls and a live label for the selected colour. Palette selection updates the same preview composer used by dialogue. RGB choices are stored in `Character.appearance_materials`, and the player's dialogue portrait uses those saved values. NPC portraits use stable defaults. The creator does not guess regions in existing artwork: no colour controls are shown for parts until authored masks are provided.
+
+Only stable appearance IDs and RGB material choices are saved. Renderer handles, asset paths, mask pixels, and composed image data are never persisted. The new material map is defaulted during deserialization so older character saves keep the material defaults. Death appearance snapshots retain material choices as part of the former character's visual identity.
 
 The creation catalogue must use the same eligibility rules as runtime resolution. A choice that the runtime resolver would discard must never be offered as selectable. Distinct portrait and spatial selectors must not be merged merely because they share a slot name.
 
 ## Identity and campaign initialization
 
-World name, character name, and character title are the supported creation fields. Empty values continue to use the established lifecycle defaults. The final Begin Life action passes those values and the selected stable appearance IDs into the existing new-campaign initialization path.
+World name, character name, and character title are the supported creation fields. Empty values continue to use the established lifecycle defaults. The final Begin Life action passes those values, selected stable appearance IDs, and chosen material colours into the existing new-campaign initialization path.
 
-Campaign generation, character defaults, world bootstrap, save-path selection, and subsequent gameplay state ownership remain unchanged. The creator does not change NPC appearance generation, save compatibility, or the modular character architecture.
+Campaign generation, character defaults, world bootstrap, save-path selection, and subsequent gameplay state ownership remain unchanged. The creator does not introduce biography, personality, background, or attribute-allocation systems. Existing saves remain readable through defaulted appearance material data.
 
 ## Visual and platform direction
 
@@ -60,11 +62,10 @@ The layout must adapt to Android landscape and desktop. Preserve keyboard/mouse 
 ## Acceptance criteria
 
 1. Creation reads as one coherent World → Identity → Appearance → Review flow.
-2. The detailed portrait composition is prominent and updates immediately when portrait selections change.
-3. Preview output is produced by the same portrait resolver and layered-image renderer used by dialogue.
-4. Every supported player-selectable appearance remains available; portrait and spatial selectors remain independent.
-5. The runtime resolver and creation UI share the same eligibility rules.
-6. World, name, title, and appearance selections survive section navigation.
-7. Begin Life starts the existing new campaign with the exact selected stable IDs.
-8. Android landscape and desktop retain usable touch, keyboard, and mouse interaction.
-9. No save-envelope change, new character system, NPC generation change, second renderer, or Character Lab repurposing is introduced.
+2. The detailed portrait composition is prominent and updates immediately when portrait selections or material colours change.
+3. Preview output matches the portrait renderer used by dialogue.
+4. Spatial directional artwork remains independent and is never fabricated from portrait images.
+5. All choices are backed by existing content definitions and runtime eligibility rules.
+6. Appearance-part IDs and RGB material choices survive save/load; older saves resolve with default palettes.
+7. Keyboard, pointer, Android touch, Back/Cancel, and modal-confirmation behavior remain coherent.
+8. Missing material masks preserve the original portrait layer and do not prevent the game from running.

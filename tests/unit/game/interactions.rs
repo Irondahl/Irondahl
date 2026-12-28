@@ -149,6 +149,8 @@ fn dialogue_uses_the_players_selected_portrait_and_keeps_npc_generation_seeded()
             asset: "characters/parts/face-default.png".into(),
             spatial_asset: None,
             spatial_placeholder_color: None,
+
+            material_masks: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,
@@ -163,6 +165,8 @@ fn dialogue_uses_the_players_selected_portrait_and_keeps_npc_generation_seeded()
             asset: "characters/parts/face-player.png".into(),
             spatial_asset: None,
             spatial_placeholder_color: None,
+
+            material_masks: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,
@@ -177,6 +181,8 @@ fn dialogue_uses_the_players_selected_portrait_and_keeps_npc_generation_seeded()
             asset: "characters/parts/hair-default.png".into(),
             spatial_asset: None,
             spatial_placeholder_color: None,
+
+            material_masks: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,
@@ -191,6 +197,8 @@ fn dialogue_uses_the_players_selected_portrait_and_keeps_npc_generation_seeded()
             asset: "characters/parts/hair-player.png".into(),
             spatial_asset: None,
             spatial_placeholder_color: None,
+
+            material_masks: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,

@@ -4,6 +4,7 @@
 //! screen state, selection, and rendering for the graphical frontend.
 
 use bevy::prelude::*;
+use bevy::render::render_resource::TextureFormat;
 use bevy::ui::UiTransform;
 
 use crate::bevy_lifecycle::{LifecyclePhase, LifecycleState};
@@ -90,6 +91,7 @@ pub(crate) fn install(app: &mut App) {
 #[derive(Resource, Default)]
 pub(crate) struct PortraitImageCache {
     images: HashMap<String, Handle<Image>>,
+    composed_images: HashMap<String, Handle<Image>>,
     pub(crate) missing: HashSet<String>,
     pub(crate) failures: HashMap<String, String>,
 }
@@ -942,30 +944,139 @@ fn ordered_portrait_layers(portrait: &CharacterPortraitView) -> Vec<&CharacterPo
     layers
 }
 
-fn load_portrait_layer_image(
+fn load_portrait_reference_image(
     images: &mut Assets<Image>,
     cache: &mut PortraitImageCache,
-    layer: &CharacterPortraitLayerView,
+    reference: &str,
+    layer_id: &str,
 ) -> Option<Handle<Image>> {
-    if let Some(image) = cache.images.get(&layer.asset) {
+    if let Some(image) = cache.images.get(reference) {
         return Some(image.clone());
     }
-    match crate::asset_loading::load_image_from_data(images, &layer.asset) {
+    match crate::asset_loading::load_image_from_data(images, reference) {
         Ok(image) => {
-            cache.images.insert(layer.asset.clone(), image.clone());
+            cache.images.insert(reference.to_string(), image.clone());
             Some(image)
         }
         Err(error) => {
-            if cache.missing.insert(layer.asset.clone()) {
+            if cache.missing.insert(reference.to_string()) {
                 warn!(
-                    "Could not load portrait layer {} ({}): {}",
-                    layer.id, layer.asset, error
+                    "Could not load character image for layer {} ({}): {}",
+                    layer_id, reference, error
                 );
-                cache.failures.insert(layer.asset.clone(), error);
+                cache.failures.insert(reference.to_string(), error);
             }
             None
         }
     }
+}
+
+fn recolour_portrait_material(
+    source: &mut [u8],
+    mask: &[u8],
+    colour: [u8; 3],
+) {
+    for (pixel, mask_pixel) in source.chunks_exact_mut(4).zip(mask.chunks_exact(4)) {
+        let mask_luminance = (u16::from(mask_pixel[0]) * 54
+            + u16::from(mask_pixel[1]) * 183
+            + u16::from(mask_pixel[2]) * 19)
+            / 256;
+        let coverage = (mask_luminance * u16::from(mask_pixel[3]) / 255) as u32;
+        if coverage == 0 {
+            continue;
+        }
+
+        let luminance = (u32::from(pixel[0]) * 54
+            + u32::from(pixel[1]) * 183
+            + u32::from(pixel[2]) * 19)
+            / 256;
+        let highlight = luminance.saturating_sub(160).min(95) * 35 / 95;
+        for channel in 0..3 {
+            let original = u32::from(pixel[channel]);
+            let shaded = u32::from(colour[channel]) * luminance / 255;
+            let tinted = (shaded * (100 - highlight) + original * highlight) / 100;
+            pixel[channel] = ((original * (255 - coverage) + tinted * coverage) / 255) as u8;
+        }
+    }
+}
+
+fn load_portrait_layer_image(
+    images: &mut Assets<Image>,
+    cache: &mut PortraitImageCache,
+    layer: &CharacterPortraitLayerView,
+    material_colors: &std::collections::BTreeMap<String, [u8; 3]>,
+) -> Option<Handle<Image>> {
+    let source_handle = load_portrait_reference_image(images, cache, &layer.asset, &layer.id)?;
+    if layer.material_masks.is_empty() {
+        return Some(source_handle);
+    }
+
+    let mut cache_key = layer.asset.clone();
+    for (material, mask_reference) in &layer.material_masks {
+        let colour = material_colors
+            .get(material)
+            .copied()
+            .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+        cache_key.push_str(&format!("|{material}:{mask_reference}:{}-{}-{}", colour[0], colour[1], colour[2]));
+    }
+    if let Some(image) = cache.composed_images.get(&cache_key) {
+        return Some(image.clone());
+    }
+
+    let source_image = images.get(&source_handle)?.clone();
+    let size = source_image.texture_descriptor.size;
+    let expected_bytes = (size.width as usize)
+        .checked_mul(size.height as usize)?
+        .checked_mul(4)?;
+    if source_image.texture_descriptor.format != TextureFormat::Rgba8UnormSrgb
+        || source_image.data.as_ref().is_none_or(|data| data.len() != expected_bytes)
+    {
+        if cache.failures.insert(layer.asset.clone(), "portrait source is not RGBA8 sRGB".into()).is_none() {
+            warn!("Portrait layer {} ({}) is not a CPU-readable RGBA8 sRGB image; leaving it untinted", layer.id, layer.asset);
+        }
+        return Some(source_handle);
+    }
+
+    let mut pixels = source_image.data.as_ref()?.clone();
+    let mut applied = false;
+    for (material, mask_reference) in &layer.material_masks {
+        let Some(mask_handle) =
+            load_portrait_reference_image(images, cache, mask_reference, &layer.id)
+        else {
+            continue;
+        };
+        let Some(mask_image) = images.get(&mask_handle) else {
+            continue;
+        };
+        if mask_image.texture_descriptor.size != size
+            || mask_image.texture_descriptor.format != TextureFormat::Rgba8UnormSrgb
+            || mask_image.data.as_ref().is_none_or(|data| data.len() != expected_bytes)
+        {
+            let message = format!("material mask dimensions or format do not match {}", layer.asset);
+            if cache.failures.insert(mask_reference.clone(), message.clone()).is_none() {
+                warn!("Character material mask {} for layer {} is invalid: {}", mask_reference, layer.id, message);
+            }
+            continue;
+        }
+        let Some(mask_pixels) = mask_image.data.as_ref() else {
+            continue;
+        };
+        let colour = material_colors
+            .get(material)
+            .copied()
+            .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+        recolour_portrait_material(&mut pixels, mask_pixels, colour);
+        applied = true;
+    }
+
+    if !applied {
+        return Some(source_handle);
+    }
+    let mut composed = source_image;
+    composed.data = Some(pixels);
+    let handle = images.add(composed);
+    cache.composed_images.insert(cache_key, handle.clone());
+    Some(handle)
 }
 
 pub(crate) fn populate_portrait_canvas(
@@ -979,7 +1090,7 @@ pub(crate) fn populate_portrait_canvas(
 ) {
     let mut rendered = 0usize;
     for layer in ordered_portrait_layers(portrait) {
-        let Some(image) = load_portrait_layer_image(images, cache, layer) else {
+        let Some(image) = load_portrait_layer_image(images, cache, layer, &portrait.material_colors) else {
             continue;
         };
         let node = commands

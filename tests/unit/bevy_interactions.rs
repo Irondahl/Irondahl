@@ -22,30 +22,39 @@ fn spatial_interaction_overlay_keeps_the_exploration_screen_active() {
 #[test]
 fn portrait_layers_are_composited_in_stable_draw_order() {
     let portrait = CharacterPortraitView {
+        material_colors: std::collections::BTreeMap::new(),
         layers: vec![
             CharacterPortraitLayerView {
                 id: "body".to_string(),
                 slot: "body".to_string(),
                 asset: "body.png".to_string(),
                 layer: 3,
+
+                material_masks: std::collections::BTreeMap::new(),
             },
             CharacterPortraitLayerView {
                 id: "hair-z".to_string(),
                 slot: "hair".to_string(),
                 asset: "hair-z.png".to_string(),
                 layer: 1,
+
+                material_masks: std::collections::BTreeMap::new(),
             },
             CharacterPortraitLayerView {
                 id: "face-b".to_string(),
                 slot: "face".to_string(),
                 asset: "face-b.png".to_string(),
                 layer: 1,
+
+                material_masks: std::collections::BTreeMap::new(),
             },
             CharacterPortraitLayerView {
                 id: "face-a".to_string(),
                 slot: "face".to_string(),
                 asset: "face-a.png".to_string(),
                 layer: 1,
+
+                material_masks: std::collections::BTreeMap::new(),
             },
         ],
     };
