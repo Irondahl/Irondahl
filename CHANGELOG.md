@@ -4,6 +4,12 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.117: Correct Gothic button and scrollbar rendering
+
+- Remove standard button and scrollbar fills/borders when their custom Gothic skins load, preventing duplicate UI layers while retaining themed fallback geometry when assets are unavailable.
+- Use sliced scrollbar artwork so the track and thumb preserve their end details as their layout dimensions change. Keep button interaction-state sprites, scroll range, and touch handling unchanged.
+- Bump Rust and Android metadata to 0.53.117 / 5300117.
+
 ### v0.53.116: Confirm active-session replacement
 
 - Require confirmation before starting a new game or loading a different save from an active session. Explain that unsaved progress will be lost and that a life without a checkpoint cannot be restored; cancellation preserves the current life. Keep flows direct when no active session is being replaced.
