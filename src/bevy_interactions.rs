@@ -968,7 +968,7 @@ fn load_portrait_layer_image(
     }
 }
 
-fn populate_portrait_canvas(
+pub(crate) fn populate_portrait_canvas(
     commands: &mut Commands,
     canvas: Entity,
     fallback_parent: Entity,
