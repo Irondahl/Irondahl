@@ -2359,8 +2359,8 @@ fn render_creation_appearance(
     content: Entity,
     lifecycle: &LifecycleState,
     images: &mut Assets<Image>,
-    spatial_assets: &bevy_spatial::SpatialRenderAssets,
-    spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
+    _spatial_assets: &bevy_spatial::SpatialRenderAssets,
+    _spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
 ) {
     let stage = commands
         .spawn(Node {
