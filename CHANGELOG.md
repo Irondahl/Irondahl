@@ -4,6 +4,10 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.116: Confirm active-session replacement
+
+- Require confirmation before starting a new game or loading a different save from an active session. Explain that progress since the last checkpoint will be lost; cancellation preserves the current life. Keep title-screen flows direct.
+
 ### v0.53.115: Add deliberate persistence checkpoints
 
 - Save the active life after safe meditation, finalized character death, confirmed quit, application exit, and Android/application suspension. Do not autosave routine movement, combat actions, interactions, or every state mutation.
