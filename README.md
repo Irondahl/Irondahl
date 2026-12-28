@@ -69,7 +69,7 @@ irondahl
 
 `model.rs` contains the core game data structures and world model.
 
-`persistence.rs` handles saving and loading the world and preserves compatibility with older save formats.
+`persistence.rs` handles saving and loading the world. It accepts the current gzip-compressed save envelope (v11) and does not migrate older save formats.
 
 `presentation.rs` contains frontend-independent view models, while `input.rs` contains frontend-neutral semantic interaction events.
 
