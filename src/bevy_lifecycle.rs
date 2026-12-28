@@ -2473,7 +2473,7 @@ fn render_creation_appearance(
     bevy_presentation::spawn_muted_label(
         commands,
         controls,
-        "The preview uses the same modular character composition as gameplay. Changes appear immediately.",
+        "Detailed portrait layers are shared with dialogue. Directional gameplay artwork is authored separately.",
     );
 
     let mut previous_category = None::<String>;
