@@ -418,6 +418,10 @@ fn lifecycle_input(
 }
 
 fn prepare_lifecycle_exit(lifecycle: &mut LifecycleState) -> bool {
+    if lifecycle.exit_save_completed {
+        return true;
+    }
+
     if lifecycle.quit_save_failed {
         lifecycle.skip_exit_save = true;
         return true;
@@ -1264,12 +1268,17 @@ impl LifecycleState {
     pub(crate) fn record_death(&mut self) {
         self.phase = LifecyclePhase::Death;
         self.selected = 0;
-        self.message = self.session.as_ref().map(|session| {
-            match crate::persistence::save_game(&session.save_path, &session.state) {
-                Ok(()) => "Death recorded. The world has been saved.".to_string(),
-                Err(error) => format!("Death recorded, but the save failed: {error}"),
-            }
+        let save_result = self.session.as_ref().map(|session| {
+            crate::persistence::save_game(&session.save_path, &session.state)
         });
+        self.exit_save_completed = matches!(save_result, Some(Ok(())));
+        self.message = match save_result {
+            Some(Ok(())) => Some("Death recorded. The world has been saved.".to_string()),
+            Some(Err(error)) => {
+                Some(format!("Death recorded, but the save failed: {error}"))
+            }
+            None => None,
+        };
         self.mark_dirty();
     }
 
