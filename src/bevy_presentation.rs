@@ -1981,20 +1981,36 @@ fn resolve_ui_gothic_assets(
 
     if let Some(image) = cache.scrollbar_track.as_ref() {
         for entity in &targets.scrollbar_tracks {
-            commands.entity(entity).insert(ImageNode {
-                image: image.clone(),
-                image_mode: NodeImageMode::Stretch,
-                ..default()
-            });
+            commands
+                .entity(entity)
+                .insert(ImageNode {
+                    image: image.clone(),
+                    image_mode: NodeImageMode::Sliced(TextureSlicer {
+                        border: BorderRect::axes(20.0, 32.0),
+                        max_corner_scale: 0.65,
+                        ..default()
+                    }),
+                    visual_box: VisualBox::BorderBox,
+                    ..default()
+                })
+                .remove::<(BackgroundColor, BorderColor)>();
         }
     }
     if let Some(image) = cache.scrollbar_thumb.as_ref() {
         for entity in &targets.scrollbar_thumbs {
-            commands.entity(entity).insert(ImageNode {
-                image: image.clone(),
-                image_mode: NodeImageMode::Stretch,
-                ..default()
-            });
+            commands
+                .entity(entity)
+                .insert(ImageNode {
+                    image: image.clone(),
+                    image_mode: NodeImageMode::Sliced(TextureSlicer {
+                        border: BorderRect::axes(28.0, 36.0),
+                        max_corner_scale: 0.65,
+                        ..default()
+                    }),
+                    visual_box: VisualBox::BorderBox,
+                    ..default()
+                })
+                .remove::<(BackgroundColor, BorderColor)>();
         }
     }
 
@@ -2648,8 +2664,8 @@ fn sync_ui_button_visuals(
             Option<&UiSelected>,
             Has<UiWarmButton>,
             Has<UiDangerButton>,
-            &mut BorderColor,
-            &mut BackgroundColor,
+            Option<&mut BorderColor>,
+            Option<&mut BackgroundColor>,
             Option<&mut ImageNode>,
             Option<&mut UiButtonVisualState>,
         ),
@@ -2664,8 +2680,8 @@ fn sync_ui_button_visuals(
         selected,
         warm,
         danger,
-        mut border,
-        mut background,
+        border,
+        background,
         mut image,
         mut state,
     ) in &mut buttons
@@ -2683,9 +2699,14 @@ fn sync_ui_button_visuals(
             });
             (target_border, target_background)
         };
-        border.set_all(border_color);
-        *background = BackgroundColor(background_color);
         if let Some(image) = image.as_deref_mut() {
+            // The sliced Gothic sprite is the button skin. Keeping the standard
+            // widget fill and border visible underneath creates a second frame.
+            if border.is_some() || background.is_some() {
+                commands
+                    .entity(entity)
+                    .remove::<(BorderColor, BackgroundColor)>();
+            }
             let left = if pressed || selected.is_some() {
                 451.0
             } else if hovered.get() || warm {
@@ -2704,6 +2725,13 @@ fn sync_ui_button_visuals(
             };
             if image.color != tint {
                 image.color = tint;
+            }
+        } else {
+            if let Some(mut border) = border {
+                border.set_all(border_color);
+            }
+            if let Some(mut background) = background {
+                *background = BackgroundColor(background_color);
             }
         }
     }
