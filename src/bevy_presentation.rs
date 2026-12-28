@@ -2680,8 +2680,8 @@ fn sync_ui_button_visuals(
         selected,
         warm,
         danger,
-        mut border,
-        mut background,
+        border,
+        background,
         mut image,
         mut state,
     ) in &mut buttons
