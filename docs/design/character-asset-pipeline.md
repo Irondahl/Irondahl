@@ -20,11 +20,11 @@ Recommended material classes: `skin`, `hair`, `cloth`, `leather`, `metal`, `wood
 
 ## Prototype tooling
 
-`tools/character_assets.py` provides deterministic grid extraction, luminance-preserving recolouring, mask-based recolouring, and manifest-driven layer composition. The sample manifest documents the intended shape; it is not yet the runtime content schema. Runtime adoption requires a separate integration change that validates manifests and resolves assets through the existing mod-aware content pipeline.
+`tools/character_assets.py` provides deterministic grid extraction, palette recolouring, mask-aware material recolouring, manifest validation, and manifest-driven layer composition. Run `python tools/character_assets.py validate <manifest.json> <asset-root> [--palette <palette.json>]` before composition. Validation checks schema version, stable-ID uniqueness, required slots/assets, safe paths, image dimensions, mask dimensions, and RGB palette values. Composition applies a part's `colour_mask` only to that material region; parts without a mask are recoloured as a whole layer. The sample manifest documents the intended shape; it is not yet the runtime content schema. Runtime adoption requires a separate integration change that resolves assets through the existing mod-aware content pipeline.
 
 ## Recolouring policy
 
-Use grayscale source art for fully recolourable materials. For complex faces, separate skin from eyes, brows, hair, facial hair, scars, and makeup. For clothing, separate fabric, leather, metal, and trim. A palette change must preserve highlights, shadows, outlines, and transparency. Avoid colourizing a flattened composite when independent material control is required.
+Use grayscale source art for fully recolourable materials. For complex faces, separate skin from eyes, brows, hair, facial hair, scars, and makeup. For clothing, separate fabric, leather, metal, and trim. A palette change must preserve the source value structure, bright highlight clusters, outlines, and transparency. Masks are grayscale coverage maps aligned pixel-for-pixel with their source layer; white recolours fully, black leaves the source unchanged, and intermediate values blend the two. Avoid colourizing a flattened composite when independent material control is required.
 
 ## Source-art acceptance
 
