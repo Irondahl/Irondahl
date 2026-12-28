@@ -7,7 +7,7 @@ This file records completed work in the current unreleased development line. Old
 ### v0.53.120: Unify character presentation around canonical portrait identity
 
 - Make detailed portrait artwork the visual reference for character creation and dialogue. The creator now composites selected transparent portrait layers through the shared stable-ID portrait resolver instead of extracting a low-resolution gameplay sprite or showing geometric spatial placeholders.
-- Keep spatial gameplay as a distinct directional representation driven by the same selected appearance IDs and the existing animation profile. Authored `spatial_asset` layers are representation-specific; portrait artwork is not treated as if it could generate missing directional frames.
+- Keep spatial gameplay as a distinct directional representation driven by the same selected appearance IDs and the existing four-direction whole-character atlas. Authored `spatial_asset` layers are representation-specific; portrait artwork is not treated as if it could generate missing directional frames. The static south-facing sprite remains only the fallback when the directional atlas is unavailable.
 - Document the fallback boundary: the generic south-facing sprite is not a competing character identity, and missing directional layer artwork remains a known asset-production gap.
 - Bump Rust and Android metadata to 0.53.120 / 5300120. No save schema change.
 
