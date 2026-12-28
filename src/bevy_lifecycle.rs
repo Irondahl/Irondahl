@@ -145,6 +145,7 @@ pub(crate) struct LifecycleState {
     pending_session_action: Option<PendingSessionAction>,
     session_action_return_selection: usize,
     session_action_return: SessionActionReturn,
+    load_return_to_pause: bool,
     pub(crate) selected: usize,
     pub(crate) creation_tab: usize,
     pub(crate) world_name: String,
@@ -186,6 +187,7 @@ impl Default for LifecycleState {
             pending_session_action: None,
             session_action_return_selection: 0,
             session_action_return: SessionActionReturn::Load,
+            load_return_to_pause: false,
             selected: 0,
             creation_tab: 0,
             world_name: "The Ashen Crown".to_string(),
@@ -455,6 +457,8 @@ fn lifecycle_input(
     mut navigation: ResMut<NavigationState>,
     mut input_queue: ResMut<SemanticInputQueue>,
     mut input_focus: ResMut<InputFocus>,
+    mut gameplay: ResMut<crate::bevy_gameplay::GameplayMenuState>,
+    mut runtime: ResMut<crate::bevy_gameplay::GameplayRuntimeState>,
     fields: Query<(Entity, &LifecycleTextField)>,
 ) {
     let events = std::mem::take(&mut input_queue.0);
@@ -517,6 +521,14 @@ fn lifecycle_input(
             }
             _ => {}
         }
+    }
+
+    if lifecycle.load_return_to_pause
+        && lifecycle.phase == LifecyclePhase::Complete
+        && navigation.current_screen == Some(ScreenId::SpatialExploration)
+    {
+        crate::bevy_gameplay::open_pause(&mut gameplay, &mut runtime, &mut navigation);
+        lifecycle.load_return_to_pause = false;
     }
 
     if lifecycle.phase != LifecyclePhase::CreateCharacter
@@ -840,6 +852,7 @@ fn move_selection(
 fn load_save(lifecycle: &mut LifecycleState, path: PathBuf) {
     match load_game_with_metadata(&path) {
         Ok(loaded) => {
+            lifecycle.load_return_to_pause = false;
             let state = loaded.game;
             let mut warnings = validate_loaded_state(&state);
             let active_mods = crate::mod_manager::active_mods();
@@ -976,14 +989,7 @@ fn activate_selection(
                 let import_index = save_import_action_index(lifecycle);
                 let back_index = save_back_action_index(lifecycle);
                 if lifecycle.selected == back_index {
-                    lifecycle.phase = LifecyclePhase::Start;
-                    lifecycle.selected = 0;
-                    lifecycle.message = None;
-                    lifecycle.pending_state = None;
-                    navigation.return_screen = None;
-                    navigation.current_screen = Some(ScreenId::Lifecycle);
-                    navigation.selected = 0;
-                    lifecycle.dirty = true;
+                    return_from_load_menu(lifecycle, navigation);
                     return None;
                 } else if lifecycle.selected == import_index {
                     import_save(lifecycle);
@@ -1089,6 +1095,29 @@ fn finish_android_activity_on_app_exit(mut app_exit: MessageReader<AppExit>) {
     }
 }
 
+fn return_from_load_menu(lifecycle: &mut LifecycleState, navigation: &mut NavigationState) {
+    if lifecycle.load_return_to_pause && lifecycle.session.is_some() {
+        lifecycle.phase = LifecyclePhase::Complete;
+        lifecycle.selected = 0;
+        lifecycle.message = None;
+        lifecycle.pending_state = None;
+        navigation.return_screen = None;
+        navigation.current_screen = Some(ScreenId::SpatialExploration);
+        navigation.selected = 0;
+        lifecycle.dirty = false;
+    } else {
+        lifecycle.load_return_to_pause = false;
+        lifecycle.phase = LifecyclePhase::Start;
+        lifecycle.selected = 0;
+        lifecycle.message = None;
+        lifecycle.pending_state = None;
+        navigation.return_screen = None;
+        navigation.current_screen = Some(ScreenId::Lifecycle);
+        navigation.selected = 0;
+        lifecycle.dirty = true;
+    }
+}
+
 fn handle_cancel(lifecycle: &mut LifecycleState, navigation: &mut NavigationState) {
     if lifecycle.pending_session_action.is_some() {
         lifecycle.cancel_session_action_confirmation(navigation);
@@ -1105,7 +1134,8 @@ fn handle_cancel(lifecycle: &mut LifecycleState, navigation: &mut NavigationStat
 
     match lifecycle.phase {
         LifecyclePhase::Start => lifecycle.start_quit_confirmation(navigation, None),
-        LifecyclePhase::Load | LifecyclePhase::CreateCharacter => {
+        LifecyclePhase::Load => return_from_load_menu(lifecycle, navigation),
+        LifecyclePhase::CreateCharacter => {
             lifecycle.phase = LifecyclePhase::Start;
             lifecycle.creation_tab = 0;
             lifecycle.selected = 0;
@@ -1495,6 +1525,7 @@ impl LifecycleState {
         navigation: &mut NavigationState,
         save_files: Vec<SaveEntry>,
     ) -> bool {
+        self.load_return_to_pause = navigation.current_screen == Some(ScreenId::SpatialExploration);
         self.save_files = save_files;
         self.phase = LifecyclePhase::Load;
         self.selected = 0;
@@ -1723,26 +1754,6 @@ fn render(
     } else {
         bevy_presentation::spawn_screen(commands, "Irondahl")
     };
-    if lifecycle.phase == LifecyclePhase::Start {
-        match crate::asset_loading::load_image_from_data(images, "branding/irondahl-emblem.png") {
-            Ok(image) => {
-                let emblem = commands
-                    .spawn((
-                        ImageNode::new(image),
-                        Node {
-                            width: px(220.0),
-                            height: px(220.0),
-                            align_self: AlignSelf::Center,
-                            flex_shrink: 0.0,
-                            ..default()
-                        },
-                    ))
-                    .id();
-                commands.entity(root).add_child(emblem);
-            }
-            Err(error) => bevy::log::warn!("Could not load the Irondahl splash emblem: {error}"),
-        }
-    }
     let panel = match lifecycle.phase {
         LifecyclePhase::Start => bevy_presentation::spawn_fixed_panel(commands, root),
         LifecyclePhase::CreateCharacter => {
