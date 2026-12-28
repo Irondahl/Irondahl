@@ -1271,7 +1271,7 @@ impl LifecycleState {
         let save_result = self.session.as_ref().map(|session| {
             crate::persistence::save_game(&session.save_path, &session.state)
         });
-        self.exit_save_completed = matches!(save_result, Some(Ok(())));
+        self.exit_save_completed = matches!(save_result.as_ref(), Some(Ok(())));
         self.message = match save_result {
             Some(Ok(())) => Some("Death recorded. The world has been saved.".to_string()),
             Some(Err(error)) => {
