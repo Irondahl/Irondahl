@@ -58,6 +58,56 @@ pub(crate) fn default_character_appearance_ids(parts: &[CharacterPartContent]) -
     selected
 }
 
+/// Return independent player-selectable groups from the shared catalogue.
+/// Portrait and spatial selectors remain separate even when a mod reuses a slot,
+/// because both can contribute layers to the final in-world composition.
+pub(crate) fn selectable_player_appearance_groups(
+    parts: &[CharacterPartContent],
+) -> Vec<(
+    String,
+    crate::content::CharacterPartSelection,
+    Vec<CharacterPartContent>,
+)> {
+    let mut groups = Vec::new();
+    for (slot, candidates) in selectable_player_parts(parts) {
+        groups.push((
+            slot,
+            crate::content::CharacterPartSelection::Appearance,
+            candidates.into_iter().cloned().collect(),
+        ));
+    }
+    for (slot, candidates) in selectable_spatial_appearance_parts(parts) {
+        groups.push((
+            slot,
+            crate::content::CharacterPartSelection::SpatialAppearance,
+            candidates.into_iter().cloned().collect(),
+        ));
+    }
+    groups.sort_by(|left, right| {
+        left.0.cmp(&right.0).then_with(|| {
+            let rank = |selection| match selection {
+                crate::content::CharacterPartSelection::Appearance => 0,
+                crate::content::CharacterPartSelection::SpatialAppearance => 1,
+                _ => 2,
+            };
+            rank(left.1).cmp(&rank(right.1))
+        })
+    });
+    groups
+}
+
+pub(crate) fn player_appearance_choice_count(
+    slot: &str,
+    selection: crate::content::CharacterPartSelection,
+    part_count: usize,
+) -> usize {
+    if selection == crate::content::CharacterPartSelection::Appearance {
+        appearance_slot_choice_count(slot, part_count)
+    } else {
+        part_count
+    }
+}
+
 /// Resolve a player's explicitly selected part IDs without invoking NPC portrait
 /// generation. Missing IDs fall back to the first valid part in their slot so
 /// old saves and saves with unavailable mod content still render consistently.

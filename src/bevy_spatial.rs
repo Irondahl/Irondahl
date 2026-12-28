@@ -74,7 +74,8 @@ use crate::spatial_animation::{
     PLAYER_ANIMATION_SHEET_REFERENCE,
 };
 use crate::spatial_character::{
-    authored_or_placeholder_layer_pixels, compose_rgba_layers, BoundedLruCache, RgbaLayer,
+    authored_or_placeholder_layer_pixels, compose_rgba_layers, extract_rgba_atlas_frame,
+    BoundedLruCache, RgbaLayer,
 };
 
 mod physics;
@@ -362,7 +363,7 @@ pub(crate) enum SpatialInteractionRequest {
 }
 
 #[derive(Resource, Default)]
-struct SpatialRenderAssets {
+pub(crate) struct SpatialRenderAssets {
     tile_images: [Option<Handle<Image>>; 4],
     geology_tile_image: Option<Handle<Image>>,
     geology_tile_layout: Option<Handle<TextureAtlasLayout>>,
@@ -450,8 +451,9 @@ impl SpatialCharacterCompositionProfile {
 }
 
 #[derive(Resource)]
-struct SpatialCharacterCompositionCache {
+pub(crate) struct SpatialCharacterCompositionCache {
     composed: BoundedLruCache<Vec<String>, CachedSpatialCharacterAtlas>,
+    preview_frames: BoundedLruCache<Vec<String>, Handle<Image>>,
     source_assets: HashMap<String, Handle<Image>>,
     unavailable_assets: HashSet<String>,
     cached_rgba_bytes: usize,
@@ -462,6 +464,7 @@ impl Default for SpatialCharacterCompositionCache {
     fn default() -> Self {
         Self {
             composed: BoundedLruCache::new(MAX_CACHED_SPATIAL_CHARACTER_ATLASES),
+            preview_frames: BoundedLruCache::new(MAX_CACHED_SPATIAL_CHARACTER_ATLASES),
             source_assets: HashMap::new(),
             unavailable_assets: HashSet::new(),
             cached_rgba_bytes: 0,
@@ -2928,6 +2931,77 @@ fn composed_spatial_character_image(
     }
     cache.cached_rgba_bytes = cache.cached_rgba_bytes.saturating_add(rgba_bytes);
     Some(handle)
+}
+
+/// Build the player-creation preview from the same stable-ID resolver, modular
+/// compositor, animation contract, and asset fallbacks used by spatial gameplay.
+/// The preview displays the first south-facing idle frame of that exact atlas.
+pub(crate) fn compose_character_creation_preview(
+    parts: &[crate::content::CharacterPartContent],
+    selected_ids: &[String],
+    images: &mut Assets<Image>,
+    assets: &SpatialRenderAssets,
+    cache: &mut SpatialCharacterCompositionCache,
+) -> Option<Handle<Image>> {
+    let layers = resolve_character_spatial_layers(parts, selected_ids, &[]);
+    let config = assets.player_animation_config;
+    let key = spatial_character_cache_key(&layers, config);
+    if let Some(preview) = cache.preview_frames.get(&key) {
+        return Some(preview.clone());
+    }
+
+    let fallback = assets.player_image.clone();
+    let source = composed_spatial_character_image(&layers, config, images, cache)
+        .or_else(|| assets.player_animation_image.clone())
+        .or_else(|| fallback.clone())?;
+    let Some(source_image) = images.get(&source) else {
+        return fallback;
+    };
+    let (sheet_width, sheet_height) = config.sheet_dimensions();
+    let preview = if source_image.texture_descriptor.size.width == sheet_width
+        && source_image.texture_descriptor.size.height == sheet_height
+    {
+        if source_image.texture_descriptor.format != TextureFormat::Rgba8UnormSrgb {
+            return fallback;
+        }
+        let Some(data) = source_image.data.as_ref() else {
+            return fallback;
+        };
+        if data.len() != (sheet_width * sheet_height * 4) as usize {
+            return fallback;
+        }
+        let frame_width = config.frame_width();
+        let frame_height = config.frame_height();
+        let frame_index = PlayerAnimation::new(config).frame_index();
+        let Some(pixels) = extract_rgba_atlas_frame(
+            sheet_width,
+            sheet_height,
+            frame_width,
+            frame_height,
+            config.columns(),
+            frame_index,
+            data,
+        ) else {
+            return fallback;
+        };
+        let mut image = Image::new(
+            Extent3d {
+                width: frame_width,
+                height: frame_height,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            pixels,
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::default(),
+        );
+        image.sampler = bevy::image::ImageSampler::nearest();
+        images.add(image)
+    } else {
+        source
+    };
+    cache.preview_frames.insert(key, preview.clone());
+    Some(preview)
 }
 
 fn advance_spatial_actor_animations(

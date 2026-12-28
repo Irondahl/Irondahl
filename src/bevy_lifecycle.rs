@@ -4,7 +4,7 @@
 //! validation, inheritance, and save-path rules remain in the existing model,
 //! persistence, and game modules.
 
-use crate::bevy_interactions::{self, PortraitImageCache, PortraitSlotControl};
+use crate::bevy_interactions;
 use crate::bevy_presentation::{
     self, BevyScreenRoot, LifecycleTextField, NavigationState, ScreenId, SemanticInputQueue,
 };
@@ -14,19 +14,17 @@ use crate::game_paths::GamePaths;
 use crate::input::InputEvent;
 use crate::model::{create_inherited_state, create_new_state, GameState, WorldMode};
 use crate::persistence::{character_save_path, find_save_files, load_game_with_metadata};
-use crate::presentation::{
-    CharacterPortraitLayerView, CharacterPortraitView, DeathView, FactionView, ItemView, ScreenView,
-};
+use crate::presentation::{DeathView, FactionView, ItemView, ScreenView};
 use bevy::app::OnAppExitSystems;
 use bevy::input_focus::{FocusCause, FocusGained, InputFocus};
 use bevy::prelude::*;
-use bevy::text::EditableText;
 #[cfg(any(target_os = "android", test))]
 use bevy::text::TextEdit;
+use bevy::text::{EditableText, Justify, LineBreak, TextLayout};
 use bevy::window::AppLifecycle;
+use std::collections::HashMap;
 #[cfg(target_os = "android")]
 use std::collections::HashSet;
-use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 #[cfg(target_os = "android")]
@@ -173,6 +171,7 @@ pub(crate) struct LifecycleState {
 #[derive(Debug, Clone)]
 struct CreationAppearanceSlot {
     name: String,
+    selection: crate::content::CharacterPartSelection,
     parts: Vec<CharacterPartContent>,
     selected_part: usize,
 }
@@ -700,9 +699,13 @@ fn creation_selection_bounds(tab: usize, appearance_slot_count: usize) -> (usize
         1 => (1, 2),
         2 => {
             let control_count = appearance_slot_count.saturating_mul(2);
-            (3, 3 + control_count.saturating_sub(1))
+            if control_count == 0 {
+                (3, 3)
+            } else {
+                (3, 2 + control_count)
+            }
         }
-        _ => (7, 7),
+        _ => (7, 8),
     }
 }
 
@@ -729,29 +732,13 @@ fn select_creation_tab(
 }
 
 fn creation_appearance_slots(parts: Vec<CharacterPartContent>) -> Vec<CreationAppearanceSlot> {
-    let mut grouped = BTreeMap::<String, Vec<CharacterPartContent>>::new();
-    for part in parts.into_iter().filter(|part| {
-        !part.id.trim().is_empty()
-            && (part.selection == crate::content::CharacterPartSelection::SpatialAppearance
-                || !part.asset.trim().is_empty())
-            && matches!(
-                part.selection,
-                crate::content::CharacterPartSelection::Appearance
-                    | crate::content::CharacterPartSelection::SpatialAppearance
-            )
-            && part.requires_tags.is_empty()
-    }) {
-        grouped.entry(part.slot.clone()).or_default().push(part);
-    }
-    let mut slots = grouped
+    let mut slots = crate::character_appearance::selectable_player_appearance_groups(&parts)
         .into_iter()
-        .map(|(name, mut parts)| {
-            parts.sort_by(|left, right| left.id.cmp(&right.id));
-            CreationAppearanceSlot {
-                name,
-                parts,
-                selected_part: 0,
-            }
+        .map(|(name, selection, parts)| CreationAppearanceSlot {
+            name,
+            selection,
+            parts,
+            selected_part: 0,
         })
         .collect::<Vec<_>>();
     slots.sort_by(|left, right| {
@@ -760,6 +747,14 @@ fn creation_appearance_slots(parts: Vec<CharacterPartContent>) -> Vec<CreationAp
                 &right.name,
             ))
             .then_with(|| left.name.cmp(&right.name))
+            .then_with(|| {
+                let rank = |selection| match selection {
+                    crate::content::CharacterPartSelection::Appearance => 0,
+                    crate::content::CharacterPartSelection::SpatialAppearance => 1,
+                    _ => 2,
+                };
+                rank(left.selection).cmp(&rank(right.selection))
+            })
     });
     slots
 }
@@ -771,8 +766,11 @@ fn cycle_appearance_part(lifecycle: &mut LifecycleState, direction: isize) {
     else {
         return;
     };
-    let choice_count =
-        crate::character_appearance::appearance_slot_choice_count(&slot.name, slot.parts.len());
+    let choice_count = crate::character_appearance::player_appearance_choice_count(
+        &slot.name,
+        slot.selection,
+        slot.parts.len(),
+    );
     if choice_count == 0 {
         return;
     }
@@ -797,35 +795,14 @@ fn selected_appearance_part_ids(lifecycle: &LifecycleState) -> Vec<String> {
                 .get(slot.selected_part)
                 .map(|part| part.id.clone())
                 .or_else(|| {
-                    (slot.selected_part == slot.parts.len()
+                    (slot.selection == crate::content::CharacterPartSelection::Appearance
+                        && slot.selected_part == slot.parts.len()
                         && !slot.parts.is_empty()
                         && crate::character_appearance::appearance_slot_has_none_choice(&slot.name))
                     .then(|| crate::character_appearance::appearance_slot_none_id(&slot.name))
                 })
         })
         .collect()
-}
-
-fn creation_appearance_portrait(lifecycle: &LifecycleState) -> CharacterPortraitView {
-    let mut layers = lifecycle
-        .appearance_slots
-        .iter()
-        .filter_map(|slot| slot.parts.get(slot.selected_part))
-        .filter(|part| !part.asset.trim().is_empty())
-        .map(|part| CharacterPortraitLayerView {
-            id: part.id.clone(),
-            slot: part.slot.clone(),
-            asset: part.asset.clone(),
-            layer: part.layer,
-        })
-        .collect::<Vec<_>>();
-    layers.sort_by(|left, right| {
-        left.layer
-            .cmp(&right.layer)
-            .then_with(|| left.slot.cmp(&right.slot))
-            .then_with(|| left.id.cmp(&right.id))
-    });
-    CharacterPortraitView { layers }
 }
 
 fn set_selection(
@@ -1030,6 +1007,7 @@ fn activate_selection(
                 cycle_appearance_part(lifecycle, if control % 2 == 0 { -1 } else { 1 });
             }
             (3, 7) => lifecycle.create_character(),
+            (3, 8) => handle_cancel(lifecycle, navigation),
             _ => {}
         },
         LifecyclePhase::QuitConfirm => {
@@ -1650,7 +1628,8 @@ impl LifecycleState {
 fn render_if_dirty(
     mut commands: Commands,
     mut images: ResMut<Assets<Image>>,
-    mut portrait_images: ResMut<PortraitImageCache>,
+    mut spatial_cache: ResMut<bevy_spatial::SpatialCharacterCompositionCache>,
+    spatial_assets: Res<bevy_spatial::SpatialRenderAssets>,
     mut lifecycle: ResMut<LifecycleState>,
     mut navigation: ResMut<NavigationState>,
     roots: Query<Entity, With<BevyScreenRoot>>,
@@ -1700,7 +1679,8 @@ fn render_if_dirty(
                 content,
                 &lifecycle,
                 &mut images,
-                &mut portrait_images,
+                &spatial_assets,
+                &mut spatial_cache,
             );
             bevy_presentation::update_tab_strip_selection(
                 &mut commands,
@@ -1717,7 +1697,13 @@ fn render_if_dirty(
     for root in &roots {
         commands.entity(root).despawn();
     }
-    render(&mut commands, &lifecycle, &mut images, &mut portrait_images);
+    render(
+        &mut commands,
+        &lifecycle,
+        &mut images,
+        &spatial_assets,
+        &mut spatial_cache,
+    );
     navigation.current_screen = Some(ScreenId::Lifecycle);
     navigation.selected = lifecycle.selected;
     lifecycle.dirty = false;
@@ -1747,7 +1733,8 @@ fn render(
     commands: &mut Commands,
     lifecycle: &LifecycleState,
     images: &mut Assets<Image>,
-    portrait_images: &mut PortraitImageCache,
+    spatial_assets: &bevy_spatial::SpatialRenderAssets,
+    spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
 ) {
     let root = if lifecycle.phase == LifecyclePhase::Start {
         bevy_presentation::spawn_screen_with_right_detail(commands, "", display_version_label())
@@ -1772,9 +1759,14 @@ fn render(
     match lifecycle.phase {
         LifecyclePhase::Start => render_start(commands, panel, lifecycle),
         LifecyclePhase::Load => render_load(commands, root, panel, lifecycle),
-        LifecyclePhase::CreateCharacter => {
-            render_creation(commands, panel, lifecycle, images, portrait_images)
-        }
+        LifecyclePhase::CreateCharacter => render_creation(
+            commands,
+            panel,
+            lifecycle,
+            images,
+            spatial_assets,
+            spatial_cache,
+        ),
         LifecyclePhase::QuitConfirm => render_quit(commands, panel, lifecycle),
         LifecyclePhase::Death => render_death(commands, panel, lifecycle),
         LifecyclePhase::Complete => render_complete(commands, panel, lifecycle),
@@ -2217,19 +2209,27 @@ fn render_creation(
     panel: Entity,
     lifecycle: &LifecycleState,
     images: &mut Assets<Image>,
-    portrait_images: &mut PortraitImageCache,
+    spatial_assets: &bevy_spatial::SpatialRenderAssets,
+    spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
 ) {
     bevy_presentation::spawn_tab_strip(
         commands,
         panel,
-        &["World", "Character", "Appearance", "Start"],
+        &["World", "Identity", "Appearance", "Review"],
         lifecycle.creation_tab,
     );
     let tab_content = bevy_presentation::spawn_tab_content(commands, panel);
     commands
         .entity(tab_content)
         .insert(LifecycleCreationContent);
-    render_creation_content(commands, tab_content, lifecycle, images, portrait_images);
+    render_creation_content(
+        commands,
+        tab_content,
+        lifecycle,
+        images,
+        spatial_assets,
+        spatial_cache,
+    );
 }
 
 fn render_creation_content(
@@ -2237,8 +2237,20 @@ fn render_creation_content(
     tab_content: Entity,
     lifecycle: &LifecycleState,
     images: &mut Assets<Image>,
-    portrait_images: &mut PortraitImageCache,
+    spatial_assets: &bevy_spatial::SpatialRenderAssets,
+    spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
 ) {
+    if lifecycle.creation_tab == 2 {
+        render_creation_appearance(
+            commands,
+            tab_content,
+            lifecycle,
+            images,
+            spatial_assets,
+            spatial_cache,
+        );
+        return;
+    }
     let content = bevy_presentation::spawn_scrollable_list(commands, tab_content);
     match lifecycle.creation_tab {
         0 => {
@@ -2260,7 +2272,7 @@ fn render_creation_content(
             bevy_presentation::spawn_muted_label(
                 commands,
                 content,
-                "Give your traveller a name and an initial title.",
+                "Choose the name and title by which your character will be known.",
             );
             bevy_presentation::spawn_text_input_field(
                 commands,
@@ -2279,89 +2291,53 @@ fn render_creation_content(
                 lifecycle.selected == 2,
             );
         }
-        2 => {
+        3 => {
+            bevy_presentation::spawn_label(commands, content, "WORLD");
             bevy_presentation::spawn_muted_label(
                 commands,
                 content,
-                "Choose the portrait and spatial appearance layers that define your traveller. Arms and legs are spatial-only placeholders and do not alter dialogue portraits; NPC portraits remain independently generated.",
+                lifecycle.effective_world_name(),
             );
-            let preview = commands
-                .spawn(Node {
-                    width: percent(100),
-                    height: px(270),
-                    min_height: px(240),
-                    min_width: px(0),
-                    flex_direction: FlexDirection::Row,
-                    align_items: AlignItems::Center,
-                    justify_content: JustifyContent::Center,
-                    flex_shrink: 0.0,
-                    ..default()
-                })
-                .id();
-            commands.entity(content).add_child(preview);
-            let portrait = creation_appearance_portrait(lifecycle);
-            let character_name = format!(
-                "{} the {}",
-                lifecycle.effective_character_name(),
-                lifecycle.effective_character_title()
-            );
-            let slot_controls = lifecycle
-                .appearance_slots
-                .iter()
-                .enumerate()
-                .map(|(index, slot)| PortraitSlotControl {
-                    name: slot.name.clone(),
-                    selected_part: slot.selected_part,
-                    choice_count: crate::character_appearance::appearance_slot_choice_count(
-                        &slot.name,
-                        slot.parts.len(),
-                    ),
-                    previous_index: 3 + index * 2,
-                    next_index: 4 + index * 2,
-                })
-                .collect::<Vec<_>>();
-            bevy_interactions::render_character_appearance_viewer(
-                commands,
-                preview,
-                &character_name,
-                Some("PLAYER CHARACTER"),
-                &portrait,
-                &slot_controls,
-                lifecycle.selected,
-                Some("No compatible portrait parts are available."),
-                images,
-                portrait_images,
-            );
-        }
-        3 => {
-            bevy_presentation::spawn_label(commands, content, "WORLD");
-            bevy_presentation::spawn_label(commands, content, lifecycle.effective_world_name());
             bevy_presentation::spawn_label(commands, content, "CHARACTER");
-            bevy_presentation::spawn_label(commands, content, lifecycle.effective_character_name());
+            bevy_presentation::spawn_muted_label(
+                commands,
+                content,
+                lifecycle.effective_character_name(),
+            );
             bevy_presentation::spawn_muted_label(
                 commands,
                 content,
                 format!("Title: {}", lifecycle.effective_character_title()),
             );
             bevy_presentation::spawn_label(commands, content, "APPEARANCE");
-            bevy_presentation::spawn_muted_label(
-                commands,
-                content,
-                format!(
-                    "{} portrait layers selected.",
-                    selected_appearance_part_ids(lifecycle).len()
-                ),
-            );
-            bevy_presentation::spawn_label(commands, content, "BACKGROUND");
-            bevy_presentation::spawn_muted_label(commands, content, "Not available yet.");
-            bevy_presentation::spawn_muted_label(
-                commands,
-                content,
-                "Data-driven character backgrounds and their starting circumstances are planned for a later character-creation update.",
-            );
+            for slot in &lifecycle.appearance_slots {
+                bevy_presentation::spawn_muted_label(
+                    commands,
+                    content,
+                    format!(
+                        "{}: {}",
+                        creation_appearance_slot_label(slot),
+                        creation_appearance_choice_label(slot),
+                    ),
+                );
+            }
+            if lifecycle.appearance_slots.is_empty() {
+                bevy_presentation::spawn_muted_label(
+                    commands,
+                    content,
+                    "No player-selectable appearance parts are available.",
+                );
+            }
 
             let footer = bevy_presentation::spawn_option_footer(commands, tab_content);
-            let button = bevy_presentation::spawn_action_button(
+            let cancel =
+                bevy_presentation::spawn_action_button(commands, footer, 8, "back", "Cancel");
+            if lifecycle.selected == 8 {
+                commands
+                    .entity(cancel)
+                    .insert(bevy_presentation::UiSelected);
+            }
+            let begin = bevy_presentation::spawn_action_button(
                 commands,
                 footer,
                 7,
@@ -2369,13 +2345,259 @@ fn render_creation_content(
                 "Begin Life",
             );
             if lifecycle.selected == 7 {
-                commands
-                    .entity(button)
-                    .insert(bevy_presentation::UiSelected);
+                commands.entity(begin).insert(bevy_presentation::UiSelected);
             }
         }
         _ => {}
     }
+}
+
+fn render_creation_appearance(
+    commands: &mut Commands,
+    content: Entity,
+    lifecycle: &LifecycleState,
+    images: &mut Assets<Image>,
+    spatial_assets: &bevy_spatial::SpatialRenderAssets,
+    spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
+) {
+    let stage = commands
+        .spawn(Node {
+            width: percent(100),
+            min_width: px(0),
+            min_height: px(240),
+            flex_grow: 1.0,
+            flex_shrink: 1.0,
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Stretch,
+            column_gap: px(8),
+            ..default()
+        })
+        .id();
+    commands.entity(content).add_child(stage);
+
+    let preview_panel = commands
+        .spawn((
+            Node {
+                width: percent(42),
+                height: percent(100),
+                min_width: px(0),
+                min_height: px(0),
+                padding: UiRect::all(px(8)),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                row_gap: px(6),
+                flex_shrink: 1.0,
+                ..default()
+            },
+            BackgroundColor(bevy_presentation::THEME_PANEL),
+            BorderColor::all(bevy_presentation::THEME_BORDER),
+        ))
+        .id();
+    commands.entity(stage).add_child(preview_panel);
+    bevy_presentation::spawn_label(commands, preview_panel, "CHARACTER PREVIEW");
+
+    let selected_ids = selected_appearance_part_ids(lifecycle);
+    let selected_parts = lifecycle
+        .appearance_slots
+        .iter()
+        .flat_map(|slot| slot.parts.iter().cloned())
+        .collect::<Vec<_>>();
+    let preview = bevy_spatial::compose_character_creation_preview(
+        &selected_parts,
+        &selected_ids,
+        images,
+        spatial_assets,
+        spatial_cache,
+    );
+    if let Some(image) = preview {
+        let sprite = commands
+            .spawn((
+                ImageNode::new(image),
+                Node {
+                    width: Val::Auto,
+                    height: percent(72),
+                    max_width: percent(100),
+                    aspect_ratio: Some(2.0 / 3.0),
+                    flex_shrink: 1.0,
+                    ..default()
+                },
+            ))
+            .id();
+        commands.entity(preview_panel).add_child(sprite);
+    } else {
+        bevy_presentation::spawn_muted_label(
+            commands,
+            preview_panel,
+            "Character preview unavailable.",
+        );
+    }
+    bevy_presentation::spawn_muted_label(
+        commands,
+        preview_panel,
+        format!(
+            "{} the {}",
+            lifecycle.effective_character_name(),
+            lifecycle.effective_character_title()
+        ),
+    );
+
+    let controls = bevy_presentation::spawn_scrollable_list(commands, stage);
+    commands.entity(controls).insert(Node {
+        width: percent(58),
+        height: percent(100),
+        min_width: px(0),
+        min_height: px(0),
+        flex_grow: 1.0,
+        flex_shrink: 1.0,
+        flex_direction: FlexDirection::Column,
+        row_gap: px(4),
+        overflow: Overflow::scroll(),
+        scrollbar_width: bevy_presentation::UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX,
+        ..default()
+    });
+    bevy_presentation::spawn_muted_label(
+        commands,
+        controls,
+        "The preview uses the same modular character composition as gameplay. Changes appear immediately.",
+    );
+
+    let mut previous_category = None::<String>;
+    for (index, slot) in lifecycle.appearance_slots.iter().enumerate() {
+        let category = creation_appearance_category(slot);
+        if previous_category.as_deref() != Some(category.as_str()) {
+            bevy_presentation::spawn_label(commands, controls, category.clone());
+            previous_category = Some(category);
+        }
+
+        let choice_count = crate::character_appearance::player_appearance_choice_count(
+            &slot.name,
+            slot.selection,
+            slot.parts.len(),
+        );
+        if choice_count == 0 {
+            continue;
+        }
+        let row = commands
+            .spawn((
+                Node {
+                    width: percent(100),
+                    min_width: px(0),
+                    min_height: bevy_presentation::touch_target_size(),
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::Center,
+                    column_gap: px(4),
+                    padding: UiRect {
+                        left: px(4),
+                        right: px(4),
+                        ..default()
+                    },
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                BackgroundColor(bevy_presentation::THEME_SURFACE),
+                BorderColor::all(bevy_presentation::THEME_BORDER),
+            ))
+            .id();
+        commands.entity(controls).add_child(row);
+
+        let label = commands
+            .spawn((
+                Text::new(format!(
+                    "{} · {}",
+                    creation_appearance_slot_label(slot),
+                    creation_appearance_choice_label(slot),
+                )),
+                bevy_presentation::TextContent,
+                Node {
+                    min_width: px(0),
+                    flex_grow: 1.0,
+                    flex_shrink: 1.0,
+                    ..default()
+                },
+                TextLayout::new(Justify::Left, LineBreak::WordOrCharacter),
+                TextFont::from_font_size(bevy_presentation::muted_font_size()),
+                TextColor(bevy_presentation::THEME_TEXT),
+            ))
+            .id();
+        commands.entity(row).add_child(label);
+
+        let previous_index = 3 + index * 2;
+        let previous =
+            bevy_presentation::spawn_icon_action_button(commands, row, previous_index, "back");
+        if lifecycle.selected == previous_index {
+            commands
+                .entity(previous)
+                .insert(bevy_presentation::UiSelected);
+        }
+
+        let next_index = previous_index + 1;
+        let next =
+            bevy_presentation::spawn_icon_action_button(commands, row, next_index, "continue");
+        if lifecycle.selected == next_index {
+            commands.entity(next).insert(bevy_presentation::UiSelected);
+        }
+    }
+
+    if lifecycle.appearance_slots.is_empty() {
+        bevy_presentation::spawn_muted_label(
+            commands,
+            controls,
+            "No editable appearance choices are available in this campaign.",
+        );
+    }
+}
+
+fn creation_appearance_category(slot: &CreationAppearanceSlot) -> String {
+    if slot.selection == crate::content::CharacterPartSelection::SpatialAppearance {
+        return "SPATIAL ANATOMY".to_string();
+    }
+    match slot.name.to_ascii_lowercase().as_str() {
+        "headgear" | "hair" | "face" | "accessory" => "HEAD & FACE".to_string(),
+        "body" | "arms" | "legs" => "BODY".to_string(),
+        _ => humanize_appearance_token(&slot.name).to_ascii_uppercase(),
+    }
+}
+
+fn creation_appearance_slot_label(slot: &CreationAppearanceSlot) -> String {
+    let name = humanize_appearance_token(&slot.name);
+    if slot.selection == crate::content::CharacterPartSelection::SpatialAppearance {
+        format!("{name} (spatial)")
+    } else {
+        name
+    }
+}
+
+fn creation_appearance_choice_label(slot: &CreationAppearanceSlot) -> String {
+    if slot.selection == crate::content::CharacterPartSelection::Appearance
+        && slot.selected_part == slot.parts.len()
+        && crate::character_appearance::appearance_slot_has_none_choice(&slot.name)
+    {
+        return "None".to_string();
+    }
+    slot.parts
+        .get(slot.selected_part)
+        .map(|part| humanize_appearance_token(&part.id))
+        .unwrap_or_else(|| "Unavailable".to_string())
+}
+
+fn humanize_appearance_token(value: &str) -> String {
+    let token = value
+        .rsplit(|character| matches!(character, '.' | ':' | '/' | '\\'))
+        .next()
+        .unwrap_or(value);
+    token
+        .split(|character| character == '_' || character == '-')
+        .filter(|word| !word.is_empty())
+        .map(|word| {
+            let mut characters = word.chars();
+            characters
+                .next()
+                .map(|first| first.to_uppercase().collect::<String>() + characters.as_str())
+                .unwrap_or_default()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 #[derive(Debug, Clone, Copy)]

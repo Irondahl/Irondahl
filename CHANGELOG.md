@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.119: Improve player character creation
+
+- Rework character creation into World, Identity, Appearance, and Review sections with clearer identity fields and a concise review of the supported character data.
+- Make the in-world character the focus of Appearance. The preview now uses the same stable-ID spatial resolver, modular atlas compositor, animation frame contract, and missing-asset fallbacks as gameplay.
+- Organize existing appearance slots into readable groups, display the selected part, and preserve independent portrait and spatial selectors even when they share a slot name. Creation options now use the exact eligibility rules accepted by runtime resolution.
+- Keep entered values and selections in lifecycle state across sections. Preserve the existing new-campaign, character, NPC generation, and save contracts; no save-envelope change.
+- Bump Rust and Android metadata to 0.53.119 / 5300119.
+
 ### v0.53.118: Correct start screen spacing and Load Game navigation
 
 - Remove the oversized start-screen emblem so the menu no longer loses vertical space to a fixed 220-pixel image.

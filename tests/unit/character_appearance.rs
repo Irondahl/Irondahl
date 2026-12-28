@@ -533,3 +533,78 @@ fn equipped_spatial_only_layers_keep_stable_ids_and_placeholders_without_mod_ass
         [147, 139, 119, 255]
     );
 }
+
+#[test]
+fn player_creation_keeps_portrait_and_spatial_choices_independent_per_slot() {
+    let portrait_arms = part("portrait.arms.sleeves", "arms", 1, 10, &[], &[]);
+    let mut spatial_arms = part("spatial.arms.base", "arms", 1, 5, &[], &[]);
+    spatial_arms.selection = crate::content::CharacterPartSelection::SpatialAppearance;
+    spatial_arms.asset.clear();
+
+    let tagged = part("portrait.arms.tagged", "arms", 1, 20, &["royal"], &[]);
+    let mut conditioned = part("portrait.arms.wounded", "arms", 1, 30, &[], &[]);
+    conditioned.requires_conditions = vec!["Wounded".into()];
+    let mut zero_weight_spatial = spatial_arms.clone();
+    zero_weight_spatial.id = "spatial.arms.zero".into();
+    zero_weight_spatial.weight = 0;
+
+    let parts = vec![
+        portrait_arms,
+        spatial_arms,
+        tagged,
+        conditioned,
+        zero_weight_spatial,
+    ];
+    let groups = selectable_player_appearance_groups(&parts);
+
+    assert_eq!(groups.len(), 2);
+    assert_eq!(groups[0].0, "arms");
+    assert_eq!(
+        groups[0].1,
+        crate::content::CharacterPartSelection::Appearance
+    );
+    assert_eq!(
+        groups[0]
+            .2
+            .iter()
+            .map(|part| part.id.as_str())
+            .collect::<Vec<_>>(),
+        vec!["portrait.arms.sleeves"]
+    );
+    assert_eq!(
+        groups[1].1,
+        crate::content::CharacterPartSelection::SpatialAppearance
+    );
+    assert_eq!(
+        groups[1]
+            .2
+            .iter()
+            .map(|part| part.id.as_str())
+            .collect::<Vec<_>>(),
+        vec!["spatial.arms.base"]
+    );
+
+    let selected = vec![groups[0].2[0].id.clone(), groups[1].2[0].id.clone()];
+    let resolved = resolve_character_spatial_layers(&parts, &selected, &[]);
+    assert!(resolved
+        .iter()
+        .any(|layer| layer.id == "portrait.arms.sleeves"));
+    assert!(resolved.iter().any(|layer| layer.id == "spatial.arms.base"));
+
+    assert_eq!(
+        player_appearance_choice_count(
+            "headgear",
+            crate::content::CharacterPartSelection::Appearance,
+            1,
+        ),
+        2
+    );
+    assert_eq!(
+        player_appearance_choice_count(
+            "headgear",
+            crate::content::CharacterPartSelection::SpatialAppearance,
+            1,
+        ),
+        1
+    );
+}
