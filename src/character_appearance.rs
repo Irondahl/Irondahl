@@ -110,6 +110,7 @@ pub(crate) struct CharacterPortraitLayer {
     pub asset: String,
     pub layer: i32,
     pub material_masks: BTreeMap<String, String>,
+}
 
 /// Stable, non-random defaults used for new players and saves created before
 /// player appearance selection existed. One valid part is chosen per slot.
@@ -654,6 +655,7 @@ pub(crate) fn generate_character_portrait(
             slot,
             asset: chosen.asset.clone(),
             layer: chosen.layer,
+            material_masks: chosen.material_masks.clone(),
         });
     }
 

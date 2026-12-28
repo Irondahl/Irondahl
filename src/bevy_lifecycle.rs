@@ -675,7 +675,7 @@ fn max_selection(lifecycle: &LifecycleState) -> usize {
             }
         }
         LifecyclePhase::CreateCharacter => {
-            creation_selection_bounds(
+            creation_selection_bounds_with_materials(
                 lifecycle.creation_tab,
                 lifecycle.appearance_slots.len(),
                 creation_material_names(lifecycle).len(),
@@ -696,7 +696,7 @@ fn min_selection(lifecycle: &LifecycleState) -> usize {
             delete_dialog_action_indices(lifecycle).0
         }
         LifecyclePhase::CreateCharacter => {
-            creation_selection_bounds(
+            creation_selection_bounds_with_materials(
                 lifecycle.creation_tab,
                 lifecycle.appearance_slots.len(),
                 creation_material_names(lifecycle).len(),
@@ -706,7 +706,12 @@ fn min_selection(lifecycle: &LifecycleState) -> usize {
     }
 }
 
-fn creation_selection_bounds(
+#[cfg(test)]
+fn creation_selection_bounds(tab: usize, appearance_slot_count: usize) -> (usize, usize) {
+    creation_selection_bounds_with_materials(tab, appearance_slot_count, 0)
+}
+
+fn creation_selection_bounds_with_materials(
     tab: usize,
     appearance_slot_count: usize,
     material_count: usize,
@@ -745,7 +750,7 @@ fn select_creation_tab(
         return;
     }
     lifecycle.creation_tab = tab;
-    lifecycle.selected = creation_selection_bounds(
+    lifecycle.selected = creation_selection_bounds_with_materials(
         tab,
         lifecycle.appearance_slots.len(),
         creation_material_names(lifecycle).len(),
