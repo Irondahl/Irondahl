@@ -11,6 +11,16 @@ This directory contains the detailed design contracts for Irondahl. These docume
 - [Character lives and inheritance](character-lives-and-inheritance.md) — progression, ambitions, permanent life records, retirement, death, and successor continuity.
 - [Livelihoods, preparation, and command](livelihoods-preparation-and-command.md) — focused interconnected pursuits, shared resources, trade, expedition preparation, and tactical command.
 
+## World lore and setting
+
+- [World and Ecology](world-and-ecology.md) — established world identity, primary peoples, ordinary animal and plant life, and regional ecology.
+- [Bestiary and Supernatural Beings](bestiary-and-supernatural-beings.md) — creature classifications, relicts, monsters, intelligent supernatural beings, spirits, undead, demons, and the Old Ones.
+- [Magic and Cosmology](magic-and-cosmology.md) — Chaos, the World, souls, and the principles and limits of magic.
+- [Vampirism](vampirism.md) — the vampiric condition, seven major blood lineages, and vampire societies.
+- [The Order of Irondahl](order-of-irondahl.md) — the institution, its professional identity, the Riven, and the two preparation paths.
+- [The Authored Story](authored-story.md) — the protagonist's origin, the destruction of the Order, Serathiel, and the central authored campaign.
+- [Worldbuilding Open Questions](worldbuilding-open-questions.md) — consolidated unresolved decisions across the setting and authored story.
+
 ## World and simulation
 
 - [Spatial gameplay](spatial-gameplay.md) — spatial exploration, investigation, contextual actions, dynamic encounters, and the intended action-combat transition.
@@ -44,7 +54,8 @@ This directory contains the detailed design contracts for Irondahl. These docume
 
 ## Document boundaries
 
-- Narrative Direction owns the narrative identity and emotional priorities; Game Vision summarizes the overall product promise; Primary Player Experience owns concrete player-facing behavior and consequences.
+- Narrative Direction owns the narrative identity and emotional priorities; Game Vision summarizes the overall product promise; Primary Player Experience owns concrete player-facing behavior and consequences; The Authored Story owns the fixed protagonist and campaign narrative canon.
+- World and Ecology owns the primary peoples and ordinary ecological baseline; Bestiary and Supernatural Beings owns creature and supernatural classifications; Magic and Cosmology owns metaphysical rules; Vampirism owns the distinct vampire condition and lineages; The Order of Irondahl owns the institution and Riven paths; Worldbuilding Open Questions consolidates unresolved decisions without replacing those authorities.
 - Design Principles owns high-level cross-project principles. Detailed specifications may refine them but should not repeat the entire principle catalogue.
 - World Simulation owns simulation goals and gameplay scope; Simulation Domains owns the domain map; World Simulation Architecture owns execution and technical simulation contracts.
 - World Topology and Travel owns connectivity and topology; World Scale and Travel owns physical scale and journey expectations; 3D Spatial World and Presentation owns the authoritative spatial representation and streaming architecture.
