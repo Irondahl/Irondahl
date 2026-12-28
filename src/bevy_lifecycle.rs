@@ -263,20 +263,21 @@ fn complete_pending_quit(
         // A finalized death checkpoint already saved this exact life.
     } else if lifecycle.quit_save_failed {
         lifecycle.skip_exit_save = true;
-    } else if let Some(session) = lifecycle.session.as_ref() {
-        match crate::persistence::save_game(&session.save_path, &session.state) {
-            Ok(()) => lifecycle.exit_save_completed = true,
-            Err(error) => {
+    } else {
+        let save_result = lifecycle.session.as_ref().map(|session| {
+            crate::persistence::save_game(&session.save_path, &session.state)
+        });
+        match save_result {
+            Some(Ok(())) | None => lifecycle.exit_save_completed = true,
+            Some(Err(error)) => {
                 lifecycle.quit_save_failed = true;
                 lifecycle.message = Some(format!(
-                    "Could not save before quitting: {error}. Confirm again to quit without saving, or choose Stay and try again."
+                    "Could not save before quitting: {error}. Confirm again to quit without saving, or stay in the game and try again later."
                 ));
                 lifecycle.mark_dirty();
                 return;
             }
         }
-    } else {
-        lifecycle.exit_save_completed = true;
     }
 
     #[cfg(target_os = "android")]
