@@ -264,9 +264,10 @@ fn complete_pending_quit(
     } else if lifecycle.quit_save_failed {
         lifecycle.skip_exit_save = true;
     } else {
-        let save_result = lifecycle.session.as_ref().map(|session| {
-            crate::persistence::save_game(&session.save_path, &session.state)
-        });
+        let save_result = lifecycle
+            .session
+            .as_ref()
+            .map(|session| crate::persistence::save_game(&session.save_path, &session.state));
         match save_result {
             Some(Ok(())) | None => lifecycle.exit_save_completed = true,
             Some(Err(error)) => {
