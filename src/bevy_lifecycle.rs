@@ -17,11 +17,11 @@ use crate::persistence::{character_save_path, find_save_files, load_game_with_me
 use crate::presentation::{
     CharacterPortraitLayerView, CharacterPortraitView, DeathView, FactionView, ItemView, ScreenView,
 };
-#[cfg(target_os = "android")]
 use bevy::app::OnAppExitSystems;
 use bevy::input_focus::{FocusCause, FocusGained, InputFocus};
 use bevy::prelude::*;
 use bevy::text::EditableText;
+use bevy::window::AppLifecycle;
 #[cfg(any(target_os = "android", test))]
 use bevy::text::TextEdit;
 #[cfg(target_os = "android")]
@@ -129,6 +129,9 @@ pub(crate) struct LifecycleState {
     pub(crate) session: Option<GameSession>,
     pub(crate) message: Option<String>,
     quit_variant: usize,
+    quit_save_failed: bool,
+    exit_save_completed: bool,
+    skip_exit_save: bool,
     dirty: bool,
     #[cfg(target_os = "android")]
     last_storage_poll: f32,
@@ -161,6 +164,9 @@ impl Default for LifecycleState {
             session: None,
             message: None,
             quit_variant: 0,
+            quit_save_failed: false,
+            exit_save_completed: false,
+            skip_exit_save: false,
             dirty: true,
             #[cfg(target_os = "android")]
             last_storage_poll: 0.0,
@@ -189,7 +195,9 @@ pub(crate) fn install(app: &mut App) {
             )
                 .chain(),
         )
-        .add_observer(on_lifecycle_field_focus_gained);
+        .add_observer(on_lifecycle_field_focus_gained)
+        .add_systems(Last, save_on_app_exit.in_set(OnAppExitSystems))
+        .add_systems(Last, save_on_app_suspend);
 
     #[cfg(target_os = "android")]
     app.init_resource::<AndroidLifecycleTextSync>()
@@ -202,6 +210,44 @@ pub(crate) fn install(app: &mut App) {
 
 fn initialize(mut lifecycle: ResMut<LifecycleState>) {
     lifecycle.refresh_saves();
+}
+
+fn save_on_app_exit(
+    mut app_exit: MessageReader<AppExit>,
+    lifecycle: Res<LifecycleState>,
+) {
+    if app_exit.read().next().is_none()
+        || lifecycle.exit_save_completed
+        || lifecycle.skip_exit_save
+    {
+        return;
+    }
+
+    let Some(session) = lifecycle.session.as_ref() else {
+        return;
+    };
+    if let Err(error) = crate::persistence::save_game(&session.save_path, &session.state) {
+        bevy::log::error!("Could not save the active life before application exit: {error}");
+    }
+}
+
+fn save_on_app_suspend(
+    mut app_lifecycle: MessageReader<AppLifecycle>,
+    lifecycle: Res<LifecycleState>,
+) {
+    if !app_lifecycle
+        .read()
+        .any(|event| *event == AppLifecycle::WillSuspend)
+    {
+        return;
+    }
+
+    let Some(session) = lifecycle.session.as_ref() else {
+        return;
+    };
+    if let Err(error) = crate::persistence::save_game(&session.save_path, &session.state) {
+        bevy::log::error!("Could not checkpoint the active life before suspension: {error}");
+    }
 }
 
 #[cfg(target_os = "android")]
@@ -325,6 +371,9 @@ fn lifecycle_input(
                     // a stale text target.
                     input_focus.clear();
                     if let Some(exit) = activate_selection(&mut lifecycle, &mut navigation) {
+                        if exit && !prepare_lifecycle_exit(&mut lifecycle) {
+                            return;
+                        }
                         if exit {
                             #[cfg(target_os = "android")]
                             {
@@ -340,7 +389,10 @@ fn lifecycle_input(
             }
             InputEvent::Confirm => {
                 if let Some(exit) = activate_selection(&mut lifecycle, &mut navigation) {
-                    if exit {
+                    if exit && !prepare_lifecycle_exit(&mut lifecycle) {
+                            return;
+                        }
+                        if exit {
                         #[cfg(target_os = "android")]
                         {
                             crate::bevy_audio_manager::silence_for_shutdown(&audio_controller);
@@ -362,6 +414,33 @@ fn lifecycle_input(
             .is_some_and(|entity| fields.get(entity).is_ok())
     {
         input_focus.clear();
+    }
+}
+
+fn prepare_lifecycle_exit(lifecycle: &mut LifecycleState) -> bool {
+    if lifecycle.quit_save_failed {
+        lifecycle.skip_exit_save = true;
+        return true;
+    }
+
+    let Some(session) = lifecycle.session.as_ref() else {
+        lifecycle.exit_save_completed = true;
+        return true;
+    };
+
+    match crate::persistence::save_game(&session.save_path, &session.state) {
+        Ok(()) => {
+            lifecycle.exit_save_completed = true;
+            true
+        }
+        Err(error) => {
+            lifecycle.quit_save_failed = true;
+            lifecycle.message = Some(format!(
+                "Could not save before quitting: {error}. Confirm again to quit without saving, or choose Stay and try again."
+            ));
+            lifecycle.dirty = true;
+            false
+        }
     }
 }
 
@@ -1182,6 +1261,18 @@ impl LifecycleState {
         self.dirty = true;
     }
 
+    pub(crate) fn record_death(&mut self) {
+        self.phase = LifecyclePhase::Death;
+        self.selected = 0;
+        self.message = self.session.as_ref().map(|session| {
+            match crate::persistence::save_game(&session.save_path, &session.state) {
+                Ok(()) => "Death recorded. The world has been saved.".to_string(),
+                Err(error) => format!("Death recorded, but the save failed: {error}"),
+            }
+        });
+        self.mark_dirty();
+    }
+
     fn refresh_save_catalog(&mut self) {
         self.save_files = available_save_files();
         self.selected = self.selected.min(save_back_action_index(self));
@@ -1201,6 +1292,9 @@ impl LifecycleState {
             creation_appearance_slots(crate::content::load_campaign_content().character_parts);
         self.selected_appearance_slot = 0;
         self.message = None;
+        self.quit_save_failed = false;
+        self.exit_save_completed = false;
+        self.skip_exit_save = false;
         self.pending_state = None;
         navigation.return_screen = None;
         navigation.current_screen = Some(ScreenId::Lifecycle);
@@ -1237,6 +1331,9 @@ impl LifecycleState {
         self.phase = LifecyclePhase::QuitConfirm;
         self.selected = 1;
         self.message = None;
+        self.quit_save_failed = false;
+        self.exit_save_completed = false;
+        self.skip_exit_save = false;
         self.quit_variant = next_quit_variant();
         navigation.return_screen = return_screen;
         navigation.current_screen = Some(ScreenId::Lifecycle);
@@ -1245,6 +1342,9 @@ impl LifecycleState {
     }
 
     pub(crate) fn cancel_quit_confirmation(&mut self, navigation: &mut NavigationState) {
+        self.quit_save_failed = false;
+        self.exit_save_completed = false;
+        self.skip_exit_save = false;
         let return_screen = navigation.return_screen.take();
         if matches!(return_screen, Some(ScreenId::SpatialExploration)) && self.session.is_some() {
             self.phase = LifecyclePhase::Complete;
@@ -1315,6 +1415,9 @@ impl LifecycleState {
         self.phase = LifecyclePhase::Complete;
         self.selected = 0;
         self.message = None;
+        self.quit_save_failed = false;
+        self.exit_save_completed = false;
+        self.skip_exit_save = false;
         self.dirty = true;
     }
 }
@@ -2253,8 +2356,21 @@ fn next_quit_variant() -> usize {
     nanos % QUIT_VARIANTS.len()
 }
 
-fn quit_confirmation_visuals(variant: &QuitVariant) -> [(&'static str, &'static str); 2] {
-    [("quit", variant.leave), ("resume", variant.stay)]
+fn quit_confirmation_visuals(
+    variant: &QuitVariant,
+    save_failed: bool,
+) -> [(&'static str, &'static str); 2] {
+    [
+        (
+            "quit",
+            if save_failed {
+                "Quit without saving"
+            } else {
+                variant.leave
+            },
+        ),
+        ("resume", variant.stay),
+    ]
 }
 
 fn render_quit(commands: &mut Commands, panel: Entity, lifecycle: &LifecycleState) {
@@ -2262,6 +2378,17 @@ fn render_quit(commands: &mut Commands, panel: Entity, lifecycle: &LifecycleStat
         .get(lifecycle.quit_variant % QUIT_VARIANTS.len())
         .expect("quit variant should exist");
     bevy_presentation::spawn_muted_label(commands, panel, variant.question);
+    if lifecycle.quit_save_failed {
+        if let Some(message) = &lifecycle.message {
+            bevy_presentation::spawn_muted_label(commands, panel, message);
+        }
+    } else if lifecycle.session.is_some() {
+        bevy_presentation::spawn_muted_label(
+            commands,
+            panel,
+            "Your current life will be saved before you leave.",
+        );
+    }
     let art = commands
         .spawn((
             Text::new(variant.art),
@@ -2284,7 +2411,7 @@ fn render_quit(commands: &mut Commands, panel: Entity, lifecycle: &LifecycleStat
         panel,
         bevy_presentation::GothicDividerStyle::Plain,
     );
-    for (index, (icon, label)) in quit_confirmation_visuals(variant).into_iter().enumerate() {
+    for (index, (icon, label)) in quit_confirmation_visuals(variant, lifecycle.quit_save_failed).into_iter().enumerate() {
         let button = bevy_presentation::spawn_action_button(commands, panel, index, icon, label);
         if lifecycle.selected == index {
             commands
@@ -2294,9 +2421,14 @@ fn render_quit(commands: &mut Commands, panel: Entity, lifecycle: &LifecycleStat
     }
 }
 
-fn complete_action_visuals(has_pending_load: bool) -> (&'static str, &'static str) {
+fn complete_action_visuals(
+    has_pending_load: bool,
+    save_failed: bool,
+) -> (&'static str, &'static str) {
     if has_pending_load {
         ("explore", "Continue")
+    } else if save_failed {
+        ("quit", "Quit without saving")
     } else {
         ("quit", "Quit")
     }
@@ -2339,7 +2471,7 @@ fn render_complete(commands: &mut Commands, panel: Entity, lifecycle: &Lifecycle
         panel,
         bevy_presentation::GothicDividerStyle::Plain,
     );
-    let (icon, label) = complete_action_visuals(has_pending_load);
+    let (icon, label) = complete_action_visuals(has_pending_load, lifecycle.quit_save_failed);
     let button = bevy_presentation::spawn_action_button(commands, panel, 0, icon, label);
     if lifecycle.selected == 0 {
         commands
@@ -2348,11 +2480,18 @@ fn render_complete(commands: &mut Commands, panel: Entity, lifecycle: &Lifecycle
     }
 }
 
-fn death_action_visuals() -> [(&'static str, &'static str); 3] {
+fn death_action_visuals(save_failed: bool) -> [(&'static str, &'static str); 3] {
     [
         ("new-game", "Create a new world"),
         ("character", "Inherit this world with a new character"),
-        ("quit", "Quit"),
+        (
+            "quit",
+            if save_failed {
+                "Quit without saving"
+            } else {
+                "Quit"
+            },
+        ),
     ]
 }
 
@@ -2369,12 +2508,15 @@ fn render_death(commands: &mut Commands, panel: Entity, lifecycle: &LifecycleSta
         bevy_presentation::spawn_label(commands, panel, line);
     }
     bevy_presentation::spawn_muted_label(commands, panel, view.memory_note);
+    if let Some(message) = &lifecycle.message {
+        bevy_presentation::spawn_muted_label(commands, panel, message);
+    }
     bevy_presentation::spawn_gothic_divider(
         commands,
         panel,
         bevy_presentation::GothicDividerStyle::Ornate,
     );
-    for (index, (icon, label)) in death_action_visuals().into_iter().enumerate() {
+    for (index, (icon, label)) in death_action_visuals(lifecycle.quit_save_failed).into_iter().enumerate() {
         let button = bevy_presentation::spawn_action_button(commands, panel, index, icon, label);
         if lifecycle.selected == index {
             commands
