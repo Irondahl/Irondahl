@@ -134,6 +134,7 @@ pub(crate) struct LifecycleState {
     skip_exit_save: bool,
     pending_exit: bool,
     pending_death_checkpoint: bool,
+    suspend_checkpoint_completed: bool,
     dirty: bool,
     #[cfg(target_os = "android")]
     last_storage_poll: f32,
@@ -171,6 +172,7 @@ impl Default for LifecycleState {
             skip_exit_save: false,
             pending_exit: false,
             pending_death_checkpoint: false,
+            suspend_checkpoint_completed: false,
             dirty: true,
             #[cfg(target_os = "android")]
             last_storage_poll: 0.0,
@@ -203,7 +205,12 @@ pub(crate) fn install(app: &mut App) {
         .add_systems(Last, save_pending_death_checkpoint.before(complete_pending_quit))
         .add_systems(Last, complete_pending_quit.before(OnAppExitSystems))
         .add_systems(Last, save_on_app_exit.in_set(OnAppExitSystems))
-        .add_systems(Last, save_on_app_suspend.after(complete_pending_quit));
+        .add_systems(
+            Last,
+            save_on_app_suspend
+                .after(complete_pending_quit)
+                .before(OnAppExitSystems),
+        );
 
     #[cfg(target_os = "android")]
     app.init_resource::<AndroidLifecycleTextSync>()
@@ -274,7 +281,10 @@ fn complete_pending_quit(
 }
 
 fn save_on_app_exit(mut app_exit: MessageReader<AppExit>, lifecycle: Res<LifecycleState>) {
-    if app_exit.read().next().is_none() || lifecycle.exit_save_completed || lifecycle.skip_exit_save
+    if app_exit.read().next().is_none()
+        || lifecycle.exit_save_completed
+        || lifecycle.skip_exit_save
+        || lifecycle.suspend_checkpoint_completed
     {
         return;
     }
@@ -289,22 +299,51 @@ fn save_on_app_exit(mut app_exit: MessageReader<AppExit>, lifecycle: Res<Lifecyc
 
 fn save_on_app_suspend(
     mut app_lifecycle: MessageReader<AppLifecycle>,
-    lifecycle: Res<LifecycleState>,
+    mut lifecycle: ResMut<LifecycleState>,
 ) {
-    if !app_lifecycle
-        .read()
-        .any(|event| *event == AppLifecycle::WillSuspend)
-        || lifecycle.exit_save_completed
-        || lifecycle.skip_exit_save
-    {
-        return;
-    }
+    for event in app_lifecycle.read() {
+        match event {
+            AppLifecycle::WillResume => lifecycle.suspend_checkpoint_completed = false,
+            AppLifecycle::WillSuspend => {
+                if lifecycle.exit_save_completed
+                    || lifecycle.skip_exit_save
+                    || lifecycle.suspend_checkpoint_completed
+                {
+                    continue;
+                }
 
-    let Some(session) = lifecycle.session.as_ref() else {
-        return;
-    };
-    if let Err(error) = crate::persistence::save_game(&session.save_path, &session.state) {
-        bevy::log::error!("Could not checkpoint the active life before suspension: {error}");
+                let save_result = lifecycle.session.as_ref().map(|session| {
+                    crate::persistence::save_game(&session.save_path, &session.state)
+                });
+                match save_result {
+                    Some(Ok(())) => {
+                        lifecycle.suspend_checkpoint_completed = true;
+                        if lifecycle.quit_save_failed {
+                            lifecycle.quit_save_failed = false;
+                            lifecycle.message = None;
+                            lifecycle.mark_dirty();
+                        } else if lifecycle.phase == LifecyclePhase::Death
+                            && lifecycle
+                                .message
+                                .as_deref()
+                                .is_some_and(|message| message.starts_with("Death recorded, but the save failed:"))
+                        {
+                            lifecycle.exit_save_completed = true;
+                            lifecycle.message =
+                                Some("Death recorded. The world has been saved.".to_string());
+                            lifecycle.mark_dirty();
+                        }
+                    }
+                    Some(Err(error)) => {
+                        bevy::log::error!(
+                            "Could not checkpoint the active life before suspension: {error}"
+                        );
+                    }
+                    None => {}
+                }
+            }
+            AppLifecycle::Idle | AppLifecycle::Running | AppLifecycle::Suspended => {}
+        }
     }
 }
 
