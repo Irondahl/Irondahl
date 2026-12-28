@@ -2696,7 +2696,9 @@ fn sync_ui_button_visuals(
         if let Some(image) = image.as_deref_mut() {
             // The sliced Gothic sprite is the button skin. Keeping the standard
             // widget fill and border visible underneath creates a second frame.
-            commands.entity(entity).remove::<(BorderColor, BackgroundColor)>();
+            if border.is_some() || background.is_some() {
+                commands.entity(entity).remove::<(BorderColor, BackgroundColor)>();
+            }
             let left = if pressed || selected.is_some() {
                 451.0
             } else if hovered.get() || warm {
