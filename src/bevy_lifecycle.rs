@@ -2025,7 +2025,11 @@ fn render_session_action_confirmation(
     let (title, message, confirm_label) = match action {
         PendingSessionAction::NewGame => (
             "BEGIN A NEW GAME?",
-            "Your current life will be replaced. Unsaved progress will be lost; if it has no checkpoint, it cannot be restored.".to_string(),
+            concat!(
+                "Your current life stays at its last saved checkpoint. Any progress since then ",
+                "will be lost; if it has no checkpoint, it cannot be restored."
+            )
+            .to_string(),
             "Begin new game",
         ),
         PendingSessionAction::LoadSave(path) => {
@@ -2041,7 +2045,13 @@ fn render_session_action_confirmation(
                 });
             (
                 "LOAD THIS SAVE?",
-                format!("Load {save_name}? Your current life will be replaced. Unsaved progress will be lost; if it has no checkpoint, it cannot be restored."),
+                format!(
+                    "Load {save_name}? {}",
+                    concat!(
+                        "Your current life stays at its last saved checkpoint. Any progress since then ",
+                        "will be lost; if it has no checkpoint, it cannot be restored."
+                    )
+                ),
                 "Load save",
             )
         }
