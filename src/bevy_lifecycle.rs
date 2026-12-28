@@ -14,7 +14,7 @@ use crate::game_paths::GamePaths;
 use crate::input::InputEvent;
 use crate::model::{create_inherited_state, create_new_state, GameState, WorldMode};
 use crate::persistence::{character_save_path, find_save_files, load_game_with_metadata};
-use crate::presentation::{DeathView, FactionView, ItemView, ScreenView};
+use crate::presentation::{CharacterPortraitLayerView, CharacterPortraitView, DeathView, FactionView, ItemView, ScreenView};
 use bevy::app::OnAppExitSystems;
 use bevy::input_focus::{FocusCause, FocusGained, InputFocus};
 use bevy::prelude::*;
@@ -2403,35 +2403,47 @@ fn render_creation_appearance(
         .iter()
         .flat_map(|slot| slot.parts.iter().cloned())
         .collect::<Vec<_>>();
-    let preview = bevy_spatial::compose_character_creation_preview(
-        &selected_parts,
-        &selected_ids,
+    let portrait = CharacterPortraitView {
+        layers: crate::character_appearance::resolve_character_portrait(
+            &selected_parts,
+            &selected_ids,
+        )
+        .into_iter()
+        .map(|layer| CharacterPortraitLayerView {
+            id: layer.id,
+            slot: layer.slot,
+            asset: layer.asset,
+            layer: layer.layer,
+        })
+        .collect(),
+    };
+    let canvas = commands
+        .spawn((
+            Node {
+                width: Val::Auto,
+                height: percent(72),
+                max_width: percent(100),
+                aspect_ratio: Some(2.0 / 3.0),
+                position_type: PositionType::Relative,
+                overflow: Overflow::clip(),
+                flex_shrink: 1.0,
+                ..default()
+            },
+            BackgroundColor(bevy_presentation::THEME_SURFACE),
+            BorderColor::all(bevy_presentation::THEME_BORDER),
+        ))
+        .id();
+    commands.entity(preview_panel).add_child(canvas);
+    let mut portrait_cache = bevy_interactions::PortraitImageCache::default();
+    bevy_interactions::populate_portrait_canvas(
+        commands,
+        canvas,
+        preview_panel,
+        &portrait,
+        Some("Detailed character artwork is unavailable."),
         images,
-        spatial_assets,
-        spatial_cache,
+        &mut portrait_cache,
     );
-    if let Some(image) = preview {
-        let sprite = commands
-            .spawn((
-                ImageNode::new(image),
-                Node {
-                    width: Val::Auto,
-                    height: percent(72),
-                    max_width: percent(100),
-                    aspect_ratio: Some(2.0 / 3.0),
-                    flex_shrink: 1.0,
-                    ..default()
-                },
-            ))
-            .id();
-        commands.entity(preview_panel).add_child(sprite);
-    } else {
-        bevy_presentation::spawn_muted_label(
-            commands,
-            preview_panel,
-            "Character preview unavailable.",
-        );
-    }
     bevy_presentation::spawn_muted_label(
         commands,
         preview_panel,
