@@ -390,9 +390,9 @@ fn lifecycle_input(
             InputEvent::Confirm => {
                 if let Some(exit) = activate_selection(&mut lifecycle, &mut navigation) {
                     if exit && !prepare_lifecycle_exit(&mut lifecycle) {
-                            return;
-                        }
-                        if exit {
+                        return;
+                    }
+                    if exit {
                         #[cfg(target_os = "android")]
                         {
                             crate::bevy_audio_manager::silence_for_shutdown(&audio_controller);
