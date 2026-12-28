@@ -272,6 +272,14 @@ contracts, contacts, shared knowledge, facilities, and institutional
 reputation. Which of these resources remain available to former members is
 not yet decided.
 
+THE RIVEN
+---------
+Anyone who undergoes the transformed path is known as a **Riven**; the plural
+is **Rivens**. The term describes the identity acquired through transformation,
+not a profession or membership in the Order. It applies equally to those who
+remain with the Order and those who leave and work independently. The
+blood-gifted are not Rivens.
+
 THE TWO DISTINCT PATHS
 ----------------------
 There are two mutually exclusive ways a child can possess the capabilities
@@ -570,7 +578,7 @@ protagonist must leave him behind without knowing his ultimate fate.
 OPEN QUESTIONS — NOT YET DECIDED
 
 --------------------------------
-- The name for the people the Order trains and the vocation they practise.
+- The name for the work the Order trains people to do.
 - The final name of the region currently called the Basalt Highlands and the wider geography.
 - The Order's founding, history, beliefs, customs, and precise purpose.
 - Its exact revenue model, contract procedures, professional rules, and
