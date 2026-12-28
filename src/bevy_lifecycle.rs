@@ -102,6 +102,12 @@ fn delete_dialog_action_indices(lifecycle: &LifecycleState) -> (usize, usize) {
     (confirm, confirm + 1)
 }
 
+#[derive(Debug, Clone)]
+enum PendingSessionAction {
+    NewGame,
+    LoadSave(PathBuf),
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum LifecyclePhase {
     Start,
@@ -118,6 +124,9 @@ pub(crate) struct LifecycleState {
     save_files: Vec<SaveEntry>,
     pending_delete_save: Option<PathBuf>,
     delete_return_selection: usize,
+    pending_session_action: Option<PendingSessionAction>,
+    session_action_return_selection: usize,
+    session_action_return_screen: Option<ScreenId>,
     pub(crate) selected: usize,
     pub(crate) creation_tab: usize,
     pub(crate) world_name: String,
@@ -156,6 +165,9 @@ impl Default for LifecycleState {
             save_files: Vec::new(),
             pending_delete_save: None,
             delete_return_selection: 0,
+            pending_session_action: None,
+            session_action_return_selection: 0,
+            session_action_return_screen: None,
             selected: 0,
             creation_tab: 0,
             world_name: "The Ashen Crown".to_string(),
@@ -616,6 +628,9 @@ fn on_lifecycle_field_focus_gained(
 }
 
 fn max_selection(lifecycle: &LifecycleState) -> usize {
+    if lifecycle.pending_session_action.is_some() {
+        return 1;
+    }
     match lifecycle.phase {
         LifecyclePhase::Start => start_option_count(lifecycle).saturating_sub(1),
         LifecyclePhase::Load => {
@@ -635,6 +650,9 @@ fn max_selection(lifecycle: &LifecycleState) -> usize {
 }
 
 fn min_selection(lifecycle: &LifecycleState) -> usize {
+    if lifecycle.pending_session_action.is_some() {
+        return 0;
+    }
     match lifecycle.phase {
         LifecyclePhase::Load if lifecycle.pending_delete_save.is_some() => {
             delete_dialog_action_indices(lifecycle).0
@@ -896,6 +914,14 @@ fn activate_selection(
     lifecycle: &mut LifecycleState,
     navigation: &mut NavigationState,
 ) -> Option<bool> {
+    if lifecycle.pending_session_action.is_some() {
+        if lifecycle.selected == 0 {
+            lifecycle.confirm_session_action(navigation);
+        } else {
+            lifecycle.cancel_session_action_confirmation(navigation);
+        }
+        return None;
+    }
     match lifecycle.phase {
         LifecyclePhase::Start => {
             if lifecycle.selected == 0 {
@@ -943,6 +969,9 @@ fn activate_selection(
                     let action = lifecycle.selected % SAVE_ACTIONS_PER_ENTRY;
                     if let Some(save) = lifecycle.save_files.get(save_index).cloned() {
                         match action {
+                            0 if lifecycle.session.is_some() => {
+                                lifecycle.request_load_confirmation(navigation, save.path);
+                            }
                             0 => load_save(lifecycle, save.path),
                             1 => export_save(lifecycle, &save.path),
                             2 => {
@@ -1038,6 +1067,10 @@ fn finish_android_activity_on_app_exit(mut app_exit: MessageReader<AppExit>) {
 }
 
 fn handle_cancel(lifecycle: &mut LifecycleState, navigation: &mut NavigationState) {
+    if lifecycle.pending_session_action.is_some() {
+        lifecycle.cancel_session_action_confirmation(navigation);
+        return;
+    }
     if lifecycle.phase == LifecyclePhase::Load && lifecycle.pending_delete_save.is_some() {
         lifecycle.pending_delete_save = None;
         lifecycle.selected = lifecycle.delete_return_selection;
@@ -1323,6 +1356,59 @@ impl LifecycleState {
         self.exit_save_completed = false;
         self.message = None;
         self.mark_dirty();
+    }
+
+    fn request_new_game_confirmation(&mut self, navigation: &mut NavigationState) {
+        self.pending_session_action = Some(PendingSessionAction::NewGame);
+        self.session_action_return_selection = 0;
+        self.session_action_return_screen = Some(ScreenId::SpatialExploration);
+        self.selected = 1;
+        self.message = None;
+        navigation.return_screen = Some(ScreenId::SpatialExploration);
+        navigation.current_screen = Some(ScreenId::Lifecycle);
+        navigation.selected = self.selected;
+        self.dirty = true;
+    }
+
+    fn request_load_confirmation(&mut self, navigation: &mut NavigationState, path: PathBuf) {
+        self.pending_session_action = Some(PendingSessionAction::LoadSave(path));
+        self.session_action_return_selection = self.selected;
+        self.session_action_return_screen = None;
+        self.selected = 1;
+        self.message = None;
+        navigation.return_screen = None;
+        navigation.current_screen = Some(ScreenId::Lifecycle);
+        navigation.selected = self.selected;
+        self.dirty = true;
+    }
+
+    fn cancel_session_action_confirmation(&mut self, navigation: &mut NavigationState) {
+        self.pending_session_action = None;
+        if let Some(return_screen) = self.session_action_return_screen.take() {
+            self.phase = LifecyclePhase::Complete;
+            self.selected = 0;
+            navigation.return_screen = None;
+            navigation.current_screen = Some(return_screen);
+            navigation.selected = 0;
+            self.dirty = false;
+        } else {
+            self.phase = LifecyclePhase::Load;
+            self.selected = self.session_action_return_selection;
+            navigation.current_screen = Some(ScreenId::Lifecycle);
+            navigation.selected = self.selected;
+            self.dirty = true;
+        }
+    }
+
+    fn confirm_session_action(&mut self, navigation: &mut NavigationState) {
+        let Some(action) = self.pending_session_action.take() else {
+            return;
+        };
+        self.session_action_return_screen = None;
+        match action {
+            PendingSessionAction::NewGame => self.start_new_game(navigation),
+            PendingSessionAction::LoadSave(path) => load_save(self, path),
+        }
     }
 
     fn refresh_save_catalog(&mut self) {
@@ -1638,6 +1724,9 @@ fn render(
         LifecyclePhase::Death => render_death(commands, panel, lifecycle),
         LifecyclePhase::Complete => render_complete(commands, panel, lifecycle),
     }
+    if lifecycle.phase != LifecyclePhase::Load {
+        render_session_action_confirmation(commands, root, lifecycle);
+    }
 }
 
 const BEGIN_LIFE_ICON: &str = "new-game";
@@ -1893,6 +1982,52 @@ fn render_load_message(commands: &mut Commands, messages: Entity, lifecycle: &Li
     }
 }
 
+fn render_session_action_confirmation(
+    commands: &mut Commands,
+    root: Entity,
+    lifecycle: &LifecycleState,
+) {
+    let Some(action) = lifecycle.pending_session_action.as_ref() else {
+        return;
+    };
+    let (title, message, confirm_label) = match action {
+        PendingSessionAction::NewGame => (
+            "BEGIN A NEW GAME?",
+            "Your current life will remain at its last checkpoint. Progress since then will be lost.".to_string(),
+            "Begin new game",
+        ),
+        PendingSessionAction::LoadSave(path) => {
+            let save_name = lifecycle
+                .save_files
+                .iter()
+                .find(|save| &save.path == path)
+                .map(save_title)
+                .unwrap_or_else(|| {
+                    path.file_name()
+                        .map(|name| name.to_string_lossy().to_string())
+                        .unwrap_or_else(|| path.display().to_string())
+                });
+            (
+                "LOAD THIS SAVE?",
+                format!("Load {save_name}? Your current life will remain at its last checkpoint; progress since then will be lost."),
+                "Load save",
+            )
+        }
+    };
+    bevy_presentation::spawn_confirmation_dialog(
+        commands,
+        root,
+        bevy_presentation::ConfirmationDialogSpec {
+            title,
+            message: &message,
+            confirm_index: 0,
+            cancel_index: 1,
+            confirm_label,
+            cancel_label: "Cancel",
+        },
+    );
+}
+
 fn render_load_confirmation(commands: &mut Commands, root: Entity, lifecycle: &LifecycleState) {
     let Some(path) = lifecycle.pending_delete_save.as_ref() else {
         return;
@@ -1956,6 +2091,7 @@ fn render_load_content(
     if lifecycle.pending_delete_save.is_some() {
         if existing_dialogs.is_empty() {
             render_load_confirmation(commands, hosts.root, lifecycle);
+    render_session_action_confirmation(commands, hosts.root, lifecycle);
         }
     } else {
         for dialog in existing_dialogs {
