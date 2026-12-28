@@ -40,12 +40,374 @@ everyday background noise, either.
 The user's rough frequency analogy is 7 out of 10: a substantial presence,
 rather than an extremely rare exception.
 
-The world also contains non-human peoples and beings. Non-human does not mean
-monstrous or hostile. Monsters are, by a very large margin, unintelligent.
-There are also rarer intelligent beings that may be dangerous either by their
-nature or under particular conditions. The setting must distinguish between
-non-human peoples, unintelligent monsters, and intelligent but potentially
-dangerous beings; they are not interchangeable categories.
+The world contains several intelligent peoples, ordinary animal and plant
+life, naturally occurring monsters, and supernatural beings. These are
+distinct parts of the setting and should not be collapsed into one category.
+
+The four primary civilised peoples established so far are humans, the Vael,
+the Kharad, and the Nareth. They differ in biology, lifespan, physical
+capabilities, habitats, histories, and cultural traditions. Humans are the
+most widespread and politically diverse. The Vael are long-lived and have
+deep historical ties to forests and woodland settlements. The Kharad are a
+stocky, physically dense people strongly associated with mountains, mining,
+stonework, metallurgy, and underground engineering. The Nareth are amphibious
+people associated with rivers, wetlands, lakes, and coastlines; they can
+breathe both air and water, though prolonged life away from water is
+uncomfortable and potentially dangerous. Their precise regional cultures,
+languages, political structures, and histories remain to be developed.
+
+Intelligence has meaningful consequences. Intelligent beings can use
+language, plan, cooperate, deceive, negotiate, preserve knowledge, establish
+customs and laws, form communities, and make deliberate moral choices.
+Intelligence does not guarantee peacefulness or benevolence. Some intelligent
+beings are hostile, predatory, cruel, territorial, manipulative, or simply
+incompatible with other forms of life. Their conduct should nevertheless be
+distinguished from the largely instinctive behaviour of unintelligent
+animals and monsters.
+
+Most monsters are unintelligent, but intelligent monsters and supernatural
+beings also exist. Some can communicate, organise, maintain traditions,
+negotiate, trade, or build societies of their own. Others are solitary or
+actively hostile and do not form stable civilisations. Threat does not by
+itself establish evil: an animal may defend its territory, a monster may hunt
+for food, and an intelligent being may pursue deliberate aims that place it
+in conflict with others.
+
+Ordinary wildlife and vegetation are essential parts of the world. Animals,
+plants, and fungi exist as functioning populations and ecosystems, not merely
+as resources or encounter content. Supernatural and altered organisms exist
+alongside ordinary life, but unusual appearance or rarity does not
+automatically make an organism supernatural.
+
+
+
+THE WORLD'S PEOPLES, CREATURES, AND NATURAL LIFE
+-------------------------------------------------
+
+INTELLIGENT PEOPLES
+-------------------
+
+The primary civilised peoples of the known world are humans, the Vael, the
+Kharad, and the Nareth. They are not simply variations of one human
+population: their bodies, lifespans, environmental adaptations, and cultural
+histories have shaped different ways of living.
+
+**Humans** are the most widespread people. Their relatively short lives and
+adaptable biology have encouraged migration, rapid generational change, and
+the formation of numerous kingdoms, city-states, principalities, merchant
+networks, guilds, and independent settlements. Human societies are highly
+diverse and can change considerably within a few generations. A typical
+human lifespan is roughly sixty to ninety years, though exceptional
+individuals may live longer.
+
+**The Vael** are a long-lived people with a deep historical relationship
+with forests. Many Vael settlements are integrated into woodland
+environments, using living trees, timber, stone, and carefully managed
+clearings. Their long lives encourage continuity of knowledge, long-term
+planning, and traditions that may persist for centuries. Woodland
+navigation, hunting, herbalism, and forestry are prominent in many Vael
+cultures. Their populations are generally smaller and their societies
+expand more slowly than those of humans. A typical lifespan is roughly two
+hundred to three hundred and fifty years.
+
+**The Kharad** are a stocky, physically dense people historically associated
+with mountains, mining, metalworking, and underground construction. They
+are shorter on average than humans but generally possess considerable
+strength and endurance. Kharad engineering is particularly accomplished in
+stonework, metallurgy, tunnelling, structural supports, and subterranean
+infrastructure. Their societies commonly place importance on craftsmanship,
+reputation, family lines, and the preservation of technical knowledge.
+Mining and metalworking are central to many Kharad economies. A typical
+lifespan is roughly one hundred and twenty to one hundred and eighty years.
+
+**The Nareth** are an amphibious people associated with rivers, wetlands,
+lakes, and coastal waters. They can breathe both air and water, though their
+physiology makes prolonged life away from water uncomfortable and
+potentially dangerous. Their bodies are adapted for swimming and aquatic
+perception. Many Nareth settlements are built around waterways, with
+structures extending above and below the waterline. Navigation, fishing,
+maritime trade, and knowledge of aquatic ecosystems are important to many
+Nareth communities. A typical lifespan is roughly eighty to one hundred
+and thirty years.
+
+These are broad people-level profiles, not a complete catalogue of their
+cultures. The same people may have different customs, political systems,
+religions, economies, and relationships with other peoples in different
+regions. Their populations and influence are not evenly distributed
+throughout the world.
+
+MONSTERS AND THE BESTIARY
+-------------------------
+
+Monsters are not one biological or supernatural category. The term is a
+practical designation for dangerous or unusual creatures, and may include
+natural species, altered organisms, supernatural manifestations, and
+intelligent beings. Their origins and behaviours differ.
+
+The bestiary deliberately incorporates familiar fantasy creature concepts,
+including creatures associated with the Witcher tradition. These are part of
+Irondahl's world rather than references to another world's history or
+institutions. Their presence does not require every creature to have an
+entirely novel name or silhouette. Their specific origins, ecology,
+relationships, and place in Irondahl must nevertheless follow this setting's
+own history and metaphysics.
+
+**Relicts** are ancient and powerful creatures associated with particular
+places, territories, or natural forces. They are uncommon and often
+difficult to understand. Leshens are forest entities able to influence
+woodland life, mark territory, and use animals as extensions of their
+presence. Fiends are enormous, powerful predators with formidable physical
+strength and unusual sensory abilities. Chorts are aggressive, exceptionally
+powerful creatures that are difficult to confront directly. Relicts may be
+instinct-driven or highly intelligent; their age and power do not establish
+a single temperament or level of intelligence.
+
+**Beasts** are dangerous creatures with predominantly biological origins.
+Some are ordinary animals with unusual size or physiology, while others
+possess supernatural adaptations. Griffins are powerful flying predators
+that hunt large animals and defend their nesting grounds. Wyverns are
+reptilian flying predators, generally less intelligent and less formidable
+than true dragons, and favour open country, cliffs, and mountains.
+Basilisks are dangerous reptiles whose venom or other debilitating
+adaptations make them hazardous. Cockatrices, giant spiders, and other
+large predators also occur. These creatures should have plausible habitats,
+diets, territories, and reproductive behaviours.
+
+**Necrophages** feed on corpses, decaying organic matter, or living prey.
+They are often found around battlefields, graveyards, plague sites, and
+places where large numbers of people have died. Ghouls are pack-hunting
+scavengers that gather around fresh corpses. Alghouls are larger and more
+dangerous relatives with stronger defensive adaptations. Graveirs are
+powerful corpse-eaters that favour burial grounds and mass graves.
+Rotfiends are bloated necrophages whose bodies can rupture violently when
+threatened or killed. Other varieties may include devourers and grave-hag
+like creatures. Necrophages are not all created by death or magic: some are
+natural species, while others are attracted to supernatural disturbances or
+altered by them.
+
+**Specters** are supernatural manifestations associated with death, trauma,
+curses, and unresolved events. They are not all the spirits of deceased
+people. Wraiths may retain an individual's memories and identity, or may
+become distorted by the circumstances of their death. Noonwraiths and
+nightwraiths are associated with particular deaths, places, and conditions
+of manifestation. Plague maidens are powerful manifestations associated
+with disease and mass suffering. Other apparitions may be bound to
+graveyards, tombs, buildings, objects, or particular individuals. Some
+specters can be reasoned with; others have lost the capacity for meaningful
+communication.
+
+**Cursed beings** are individuals whose bodies or existence have been
+altered by supernatural conditions. A cursed being may once have been
+human, Vael, Kharad, Nareth, or another creature. Werewolves are people
+transformed into powerful predatory beasts, with the condition arising
+from a curse or inherited supernatural trait. Cursed revenants may be
+unable to remain dead and may be bound to a place, person, or unfinished
+purpose. Other curses can transform nobles, animals, or entire families.
+Some curses can be lifted; others are irreversible or hereditary. Cursed
+beings are not a natural species simply because a condition recurs.
+
+**Hybrids** combine characteristics associated with different animals or
+supernatural organisms. Manticores are dangerous predators with feline and
+insect-like characteristics, often possessing venomous attacks. Harpies are
+flying creatures that nest in cliffs, mountains, and abandoned structures;
+some form aggressive colonies. Sirens are aquatic or coastal creatures
+whose vocalisations can lure prey. Some sirens are intelligent enough to
+communicate and deceive. Ekhidna-like aquatic predators and other hybrid
+creatures also inhabit the world's waterways and remote regions. Some
+hybrids are intelligent; others are purely predatory.
+
+These categories are practical bestiary groupings rather than an assertion
+that every creature has a single universally accepted classification.
+Local names, folklore, and scholarly classifications may differ.
+
+VAMPIRES
+--------
+
+Vampires are a distinct supernatural population and condition, not simply
+another variety of corpse animated by necromancy. They are former living
+beings transformed into blood-dependent, deathless creatures. Their bodies
+no longer function as ordinary living organisms, and ordinary food is
+largely useless to them. Blood sustains their supernatural condition,
+maintaining their bodies, abilities, and continued existence.
+
+Vampires age extremely slowly or cease visibly aging. Their physical
+capabilities exceed those of ordinary people, and their supernatural
+abilities may become more formidable with age and experience. They are not
+merely corpses animated by magic. Their relationship with the soul is
+altered, but not necessarily severed. This distinguishes them from ordinary
+undead and from wraiths. The precise metaphysical relationship between
+vampirism, the soul, and the World remains to be established without
+contradicting the existing rules governing souls and death.
+
+Vampirism is not a single uniform condition. Vampires belong to distinct
+lineages with inherited supernatural traits, appearances, compulsions,
+strengths, vulnerabilities, and histories. These lineages are meaningful
+identities and sources of cultural and political divisions, not merely
+combat specialisations.
+
+The initial recognised lineage concepts include:
+
+- **Brujah:** rebellious and physically formidable vampires with a history
+  of conflict against established authority. Their supernatural nature
+  favours strength, aggression, and forceful expression.
+- **Gangrel:** feral vampires associated with wilderness, animal behaviour,
+  heightened senses, and physical transformation. Many are more
+  comfortable outside organised settlements.
+- **Nosferatu:** physically distorted vampires often excluded from ordinary
+  society. Concealment, surveillance, information gathering, and survival
+  in neglected places are prominent strengths.
+- **Toreador:** vampires associated with beauty, art, influence, and social
+  manipulation. Their understanding of desire and attention can make them
+  formidable in social environments.
+- **Ventrue:** aristocratic and authoritative vampires inclined toward
+  hierarchy, domination, political control, and the maintenance of power.
+- **Tremere:** vampires associated with blood sorcery, ritual knowledge,
+  and the deliberate manipulation of supernatural forces.
+- **Malkavians:** vampires whose perception and mental faculties have been
+  profoundly altered. Their unusual perceptions may provide insight, but
+  their condition can also be debilitating.
+
+These lineage identities are intentionally recognisable integrations of
+established vampire concepts. Their histories, exact abilities, limitations,
+and place in Irondahl must be developed in the context of this world rather
+than importing an external vampire setting wholesale. Additional lineages
+may exist.
+
+There is no single vampire government. Vampires organise into courts,
+houses, covenants, territories, and smaller circles. Some maintain elaborate
+political structures; others remain solitary or hidden. Older vampires may
+control territory, maintain networks of servants, and influence mortal
+institutions over generations. Their relationships with other peoples vary:
+some regard humans as prey, some maintain discreet arrangements with
+communities, some manipulate political and religious institutions, and
+others form genuine attachments or alliances. Vampires are intelligent
+beings capable of relationships, moral understanding, political agreements,
+and deliberate atrocities.
+
+Vampires are powerful but not invulnerable. Sunlight is dangerous and may
+be fatal, with the exact severity varying by lineage and age. Fire is
+particularly destructive. Blood deprivation weakens them. Severe physical
+destruction can kill them, and supernatural abilities have limitations and
+costs. Lineages may have different vulnerabilities and compulsions. The
+precise mechanics of vampire creation, lineage inheritance, feeding,
+reproduction, and final death remain open.
+
+OTHER SUPERNATURAL BEINGS
+-------------------------
+
+**Spirits** are supernatural entities that exist independently of ordinary
+physical life. They include echoes of deceased individuals, spirits bound
+to locations or objects, independent entities associated with natural
+places, and beings that were never mortal. Some are harmless or
+communicative; others are dangerous manifestations with little remaining
+identity. A spirit is not automatically the soul of a dead person.
+
+**Undead** are dead bodies or remains animated through supernatural means.
+They include skeletons, zombies, revenants, and other animated corpses.
+Their origins may include necromancy, curses, supernatural contamination,
+or other forms of magical interference. They are distinct from vampires,
+whose condition is a specific supernatural transformation. Serathiel's
+resurrection is an especially unusual form of necromancy, not the universal
+explanation for all undead.
+
+**Demons** are intelligent supernatural beings capable of independent
+thought, negotiation, and deliberate action. They are not simply monsters
+with unusual anatomy. Their nature is fundamentally different from mortal
+biology, and their motivations may be difficult for mortals to understand.
+They may interact with the physical world through bargains, possession,
+manipulation, or direct manifestation. A demon can lie, negotiate, honour
+an agreement, betray someone, or pursue a goal over centuries. Their
+intelligence and ability to pursue long-term aims make them particularly
+dangerous.
+
+**Old Ones** are ancient entities whose existence predates much of the
+world's recorded history. They are not demons, gods, or ordinary monsters.
+Their origins, nature, and relationship with the fundamental forces of
+reality are poorly understood. Some are associated with particular places
+or natural phenomena; others appear to exist independently of the physical
+world. They are uncommon but recognised and recurring parts of the world's
+reality. Their motivations may be incomprehensible, indifferent, or
+actively hostile; they should not all be treated as enemies.
+
+ORDINARY ANIMAL LIFE
+--------------------
+
+The world contains ordinary animal populations independently of its
+monsters and supernatural inhabitants. Forests, mountains, plains, wetlands,
+rivers, lakes, and coastlines each support their own wildlife.
+
+Examples include deer, boars, foxes, wolves, bears, rabbits, owls, and
+smaller birds in forests; goats, ibex, eagles, mountain cats, marmots, and
+bears in highlands; horses, cattle, wild dogs, hares, and rodents in
+grasslands; frogs, otters, waterfowl, snakes, fish, and insects in wetlands;
+and fish, crustaceans, seals, and seabirds along coasts. Rivers and lakes
+support their own fish and aquatic animals. The precise species present
+depend on regional climate and geography.
+
+Domesticated animals are equally important to ordinary life. Horses,
+mules, cattle, sheep, goats, pigs, chickens, and dogs are part of
+settlements, agriculture, transport, trade, and daily work.
+
+Wildlife behaves as wildlife: animals hunt, flee, migrate, defend
+territory, reproduce, and compete for resources. Some can be domesticated,
+hunted, traded, or used for labour. Others are dangerous and should be
+avoided. Not every animal needs an individual lore entry or special
+mechanic.
+
+PLANT LIFE AND FUNGI
+--------------------
+
+The world contains forests, grasslands, shrubs, flowers, mosses, reeds,
+aquatic vegetation, medicinal herbs, poisonous plants, and fungi. Their
+distribution follows regional climate, soil, elevation, and water
+availability.
+
+Plant life has practical importance. Plants and fungi provide food,
+medicine, alchemical ingredients, poisons, timber, fibres, dyes, resins,
+oils, and materials used in ritual and craft traditions. Some are rare and
+valuable; many are common enough to be gathered and used by ordinary
+people. Medicinal and alchemical properties should arise from the
+organism's actual qualities within the setting rather than making every
+useful plant supernatural.
+
+Supernatural flora and altered organisms exist alongside ordinary life.
+Some vegetation may have been changed by Chaos, by prolonged exposure to
+supernatural sites, or by other unusual conditions. Unusual appearance or
+rarity alone does not make a plant magical.
+
+ECOLOGY AND REGIONAL CHARACTER
+------------------------------
+
+Creatures and plants belong to functioning ecosystems. Organisms have
+habitats, diets, territories, reproductive cycles, and behavioural
+patterns. Their presence affects other organisms and the environment.
+A griffin may reduce local populations of large prey; ghouls may gather
+around battlefields; a Leshen may influence wildlife within its territory;
+and a vampire court may cause disappearances around a trading settlement.
+These are different forms of pressure and should have different
+consequences.
+
+Threat does not automatically mean evil. A territorial animal may attack
+because its nest is threatened. A monster may hunt because it needs food.
+An intelligent being may deliberately prey on others, manipulate them, or
+pursue aims that bring it into conflict with other peoples. These
+distinctions should be reflected in folklore, local responses, and the
+possibility of investigation, avoidance, negotiation, or confrontation.
+
+Regional identity emerges from geography, climate, resources, history, and
+inhabitants. A mountainous region might contain Kharad holds, mining
+settlements, griffin nesting grounds, and isolated human villages. An
+ancient woodland might contain Vael settlements, Leshens, unusual wildlife,
+and ruins from earlier civilisations. A coastal region might contain
+Nareth communities, maritime human cities, siren territories, and vampire
+activity around trading ports. A war-torn region might contain abandoned
+settlements, necrophages, restless spirits, and opportunistic factions.
+
+The same creature may have different reputations in different regions. A
+species regarded as a pest in one place may be protected or respected
+elsewhere. Local folklore and scholarly classifications may be accurate,
+distorted, incomplete, or mistaken. Detailed kingdoms, languages, religions,
+regional histories, and geographic distributions remain to be developed.
 
 THE PROTAGONIST AND INTRODUCTION
 -------------------------------
@@ -690,8 +1052,21 @@ OPEN QUESTIONS — NOT YET DECIDED
 - The exact outcome of the protagonist's encounter at the second crypt.
   The possibility of a surviving apostle completing the seal-breaking act
   remains unconfirmed.
-- The wider mythology, the Old Ones, and the cultures and conflicts of the
-  setting.
+- The detailed histories, languages, religions, political structures, and
+  regional cultures of the Vael, Kharad, Nareth, and human populations.
+- The geographic distribution, ecology, variants, and local classifications
+  of individual monster species, including the full bestiary.
+- The origins, exact abilities, vulnerabilities, and history of relicts,
+  spirits, demons, and the Old Ones.
+- The precise metaphysical nature of vampirism; how vampires are created,
+  how lineages are inherited or changed, and the limits of feeding and
+  supernatural abilities.
+- The histories, territories, internal politics, and relationships of
+  individual vampire lineages, courts, houses, and covenants.
+- The detailed regional distribution of ordinary wildlife, plants, and
+  fungi, including species used in medicine, alchemy, food, and industry.
+- The detailed ecology and origins of supernatural flora and altered
+  organisms.
 
 - The merchant's daughter's fate, and the precise means by which her
   father funds and gathers support for the final resistance.
