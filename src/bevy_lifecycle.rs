@@ -210,7 +210,9 @@ pub(crate) fn install(app: &mut App) {
         .add_systems(Update, sync_android_lifecycle_text_input)
         .add_systems(
             Last,
-            finish_android_activity_on_app_exit.in_set(OnAppExitSystems),
+            finish_android_activity_on_app_exit
+                .after(save_on_app_exit)
+                .in_set(OnAppExitSystems),
         );
 }
 
