@@ -6,7 +6,7 @@ This file records completed work in the current unreleased development line. Old
 
 ### v0.53.116: Confirm active-session replacement
 
-- Require confirmation before starting a new game or loading a different save from an active session. Explain that progress since the last checkpoint will be lost; cancellation preserves the current life. Keep title-screen flows direct.
+- Require confirmation before starting a new game or loading a different save from an active session. Explain that unsaved progress will be lost and that a life without a checkpoint cannot be restored; cancellation preserves the current life. Keep flows direct when no active session is being replaced.
 
 ### v0.53.115: Add deliberate persistence checkpoints
 
