@@ -568,7 +568,7 @@ Creatures and plants belong to functioning ecosystems. Organisms have
 habitats, diets, territories, reproductive cycles, and behavioural
 patterns. Their presence affects other organisms and the environment.
 A griffin may reduce local populations of large prey; ghouls may gather
-around battlefields; a Leshen may influence wildlife within its territory;
+around battlefields; a Raukhen may influence wildlife within its territory;
 and a vampire court may cause disappearances around a trading settlement.
 These are different forms of pressure and should have different
 consequences.
@@ -583,7 +583,7 @@ possibility of investigation, avoidance, negotiation, or confrontation.
 Regional identity emerges from geography, climate, resources, history, and
 inhabitants. A mountainous region might contain Kharad holds, mining
 settlements, griffin nesting grounds, and isolated human villages. An
-ancient woodland might contain Vael settlements, Leshens, unusual wildlife,
+ancient woodland might contain Vael settlements, Raukhen, unusual wildlife,
 and ruins from earlier civilisations. A coastal region might contain
 Nareth communities, maritime human cities, siren territories, and vampire
 activity around trading ports. A war-torn region might contain abandoned
