@@ -4,6 +4,12 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.118: Correct start screen spacing and Load Game navigation
+
+- Remove the oversized start-screen emblem so the menu no longer loses vertical space to a fixed 220-pixel image.
+- Preserve the Load Game entry context. Back and Cancel return to the start screen when opened there, or restore the paused gameplay menu when opened from an active session. A successful save load keeps its existing continuation flow.
+- Bump Rust and Android metadata to 0.53.118 / 5300118.
+
 ### v0.53.117: Correct Gothic button and scrollbar rendering
 
 - Remove standard button and scrollbar fills/borders when their custom Gothic skins load, preventing duplicate UI layers while retaining themed fallback geometry when assets are unavailable.
