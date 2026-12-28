@@ -21,13 +21,13 @@ The Review section presents only information backed by existing state and provid
 
 ## Character preview
 
-The character preview is the primary visual element of the Appearance section. It must show the character produced by the same stable-ID resolver, spatial layer compositor, animation manifest, and asset fallback path used by spatial gameplay.
+The character preview is the primary visual element of the Appearance section and uses detailed portrait artwork as the canonical visual reference for the character's identity. It composes selected transparent portrait layers in authored draw order through the same stable-ID portrait resolver used by dialogue.
 
-The UI may display a static idle frame; it must not introduce a second character renderer or a separate appearance catalogue. The preview updates immediately when a selection changes and uses nearest-neighbour sampling to preserve pixel-art edges.
+The creator must not enlarge a low-resolution gameplay sprite to stand in for detailed character artwork. It updates immediately when a portrait selection changes and preserves authored portrait proportions and pixel-art edges.
 
-Portrait appearance and spatial-only anatomy remain independent selection modes, even if content reuses the same slot name. Both may contribute to the final character. The preview must resolve their combined stable IDs through the gameplay compositor so it reflects the in-world character rather than only the dialogue portrait.
+Spatial gameplay is a distinct presentation of the same character identity. It uses the directional animation profile and authored `spatial_asset` layers selected by the same stable IDs. Directional animation frames remain purpose-authored assets; the detailed portrait cannot be mechanically converted into missing side, back, or movement frames. Until matching spatial layers are authored, the existing directional whole-character sprite and clearly provisional slot-shaped placeholders remain compatibility fallbacks rather than competing appearance definitions.
 
-Missing or incompatible spatial atlases use the existing slot-shaped geometric fallback. If no usable modular composition is available, retain the existing whole-character sprite fallback. A missing portrait PNG must not invalidate a spatial atlas, and a missing spatial atlas must not invalidate a portrait asset.
+Portrait appearance and spatial-only anatomy remain independent selection modes, even if content reuses the same slot name. Portrait layers appear in dialogue and creation; spatial-only anatomy appears only in spatial actors. Both are resolved from stable selected IDs, but each renderer consumes only assets authored for its representation. A missing portrait PNG must not invalidate a spatial asset, and a missing spatial asset must not invalidate a portrait layer.
 
 ## Appearance choices
 
