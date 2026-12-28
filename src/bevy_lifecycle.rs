@@ -1381,6 +1381,9 @@ impl LifecycleState {
         self.phase = LifecyclePhase::Complete;
         self.selected = 0;
         self.message = None;
+        self.quit_save_failed = false;
+        self.exit_save_completed = false;
+        self.skip_exit_save = false;
         self.dirty = true;
     }
 
