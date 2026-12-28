@@ -10,6 +10,10 @@ The CI/CD workflow supports artifact-only publication of an existing tag to GitH
 
 ## Artwork production backlog — non-blocking
 
+The character-art pipeline now has a documented layered-asset contract and a Pillow workbench prototype for extraction, recolouring, masking, and composition. Remaining work: validate the format against authored face/body layers, normalize the clothing reference artwork to the game's pixel density and anchors, author true gameplay directions/animation clips, and decide how validated manifests enter the runtime content pipeline. These are asset-production and integration tasks; do not treat the generated clothing reference sheet as production-ready directional animation.
+
+## Artwork production backlog — non-blocking
+
 Authored visual asset production is deliberately separate from functional development. Missing final artwork does not block gameplay systems, architecture, integration, or release readiness. Systems must establish and validate their contracts using flat-colour, labelled, geometric, procedural, or generic placeholders. See [the visual asset production backlog](https://github.com/Irondahl/Irondahl/issues/561) for deferred environmental, character, equipment, condition, and aftermath artwork. Replace placeholders incrementally when assets are ready; do not make their completion a prerequisite for a functional milestone.
 
 ## Current development line — v0.53.x: world topology and spatial-world expansion
