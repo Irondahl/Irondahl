@@ -108,6 +108,13 @@ enum PendingSessionAction {
     LoadSave(PathBuf),
 }
 
+#[derive(Debug, Clone, Copy)]
+enum SessionActionReturn {
+    Gameplay,
+    Start,
+    Load,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum LifecyclePhase {
     Start,
@@ -126,7 +133,7 @@ pub(crate) struct LifecycleState {
     delete_return_selection: usize,
     pending_session_action: Option<PendingSessionAction>,
     session_action_return_selection: usize,
-    session_action_return_screen: Option<ScreenId>,
+    session_action_return: SessionActionReturn,
     pub(crate) selected: usize,
     pub(crate) creation_tab: usize,
     pub(crate) world_name: String,
@@ -167,7 +174,7 @@ impl Default for LifecycleState {
             delete_return_selection: 0,
             pending_session_action: None,
             session_action_return_selection: 0,
-            session_action_return_screen: None,
+            session_action_return: SessionActionReturn::Load,
             selected: 0,
             creation_tab: 0,
             world_name: "The Ashen Crown".to_string(),
@@ -925,7 +932,11 @@ fn activate_selection(
     match lifecycle.phase {
         LifecyclePhase::Start => {
             if lifecycle.selected == 0 {
-                lifecycle.start_new_game(navigation);
+                if lifecycle.session.is_some() {
+                    lifecycle.request_new_game_confirmation(navigation, false);
+                } else {
+                    lifecycle.start_new_game(navigation);
+                }
             } else if start_has_load(lifecycle) && lifecycle.selected == 1 {
                 lifecycle.start_load_game(navigation);
             } else if lifecycle.selected == start_developer_tools_index(lifecycle) {
@@ -1358,13 +1369,21 @@ impl LifecycleState {
         self.mark_dirty();
     }
 
-    pub(crate) fn request_new_game_confirmation(&mut self, navigation: &mut NavigationState) {
+    pub(crate) fn request_new_game_confirmation(
+        &mut self,
+        navigation: &mut NavigationState,
+        return_to_gameplay: bool,
+    ) {
         self.pending_session_action = Some(PendingSessionAction::NewGame);
         self.session_action_return_selection = 0;
-        self.session_action_return_screen = Some(ScreenId::SpatialExploration);
+        self.session_action_return = if return_to_gameplay {
+            SessionActionReturn::Gameplay
+        } else {
+            SessionActionReturn::Start
+        };
         self.selected = 1;
         self.message = None;
-        navigation.return_screen = Some(ScreenId::SpatialExploration);
+        navigation.return_screen = return_to_gameplay.then_some(ScreenId::SpatialExploration);
         navigation.current_screen = Some(ScreenId::Lifecycle);
         navigation.selected = self.selected;
         self.dirty = true;
@@ -1373,7 +1392,7 @@ impl LifecycleState {
     fn request_load_confirmation(&mut self, navigation: &mut NavigationState, path: PathBuf) {
         self.pending_session_action = Some(PendingSessionAction::LoadSave(path));
         self.session_action_return_selection = self.selected;
-        self.session_action_return_screen = None;
+        self.session_action_return = SessionActionReturn::Load;
         self.selected = 1;
         self.message = None;
         navigation.return_screen = None;
@@ -1384,19 +1403,29 @@ impl LifecycleState {
 
     fn cancel_session_action_confirmation(&mut self, navigation: &mut NavigationState) {
         self.pending_session_action = None;
-        if let Some(return_screen) = self.session_action_return_screen.take() {
-            self.phase = LifecyclePhase::Complete;
-            self.selected = 0;
-            navigation.return_screen = None;
-            navigation.current_screen = Some(return_screen);
-            navigation.selected = 0;
-            self.dirty = false;
-        } else {
-            self.phase = LifecyclePhase::Load;
-            self.selected = self.session_action_return_selection;
-            navigation.current_screen = Some(ScreenId::Lifecycle);
-            navigation.selected = self.selected;
-            self.dirty = true;
+        navigation.return_screen = None;
+        match self.session_action_return {
+            SessionActionReturn::Gameplay => {
+                self.phase = LifecyclePhase::Complete;
+                self.selected = 0;
+                navigation.current_screen = Some(ScreenId::SpatialExploration);
+                navigation.selected = 0;
+                self.dirty = false;
+            }
+            SessionActionReturn::Start => {
+                self.phase = LifecyclePhase::Start;
+                self.selected = 0;
+                navigation.current_screen = Some(ScreenId::Lifecycle);
+                navigation.selected = 0;
+                self.dirty = true;
+            }
+            SessionActionReturn::Load => {
+                self.phase = LifecyclePhase::Load;
+                self.selected = self.session_action_return_selection;
+                navigation.current_screen = Some(ScreenId::Lifecycle);
+                navigation.selected = self.selected;
+                self.dirty = true;
+            }
         }
     }
 
@@ -1404,7 +1433,7 @@ impl LifecycleState {
         let Some(action) = self.pending_session_action.take() else {
             return;
         };
-        self.session_action_return_screen = None;
+        self.session_action_return = SessionActionReturn::Load;
         match action {
             PendingSessionAction::NewGame => self.start_new_game(navigation),
             PendingSessionAction::LoadSave(path) => {
@@ -1996,7 +2025,7 @@ fn render_session_action_confirmation(
     let (title, message, confirm_label) = match action {
         PendingSessionAction::NewGame => (
             "BEGIN A NEW GAME?",
-            "Your current life will remain at its last checkpoint. Progress since then will be lost.".to_string(),
+            "Your current life will be replaced. Unsaved progress will be lost; if it has no checkpoint, it cannot be restored.".to_string(),
             "Begin new game",
         ),
         PendingSessionAction::LoadSave(path) => {
@@ -2012,7 +2041,7 @@ fn render_session_action_confirmation(
                 });
             (
                 "LOAD THIS SAVE?",
-                format!("Load {save_name}? Your current life will remain at its last checkpoint; progress since then will be lost."),
+                format!("Load {save_name}? Your current life will be replaced. Unsaved progress will be lost; if it has no checkpoint, it cannot be restored."),
                 "Load save",
             )
         }
