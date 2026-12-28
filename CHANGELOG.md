@@ -4,6 +4,17 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.116: Confirm active-session replacement
+
+- Require confirmation before starting a new game or loading a different save from an active session. Explain that unsaved progress will be lost and that a life without a checkpoint cannot be restored; cancellation preserves the current life. Keep flows direct when no active session is being replaced.
+
+### v0.53.115: Add deliberate persistence checkpoints
+
+- Save the active life after safe meditation, finalized character death, confirmed quit, application exit, and Android/application suspension. Do not autosave routine movement, combat actions, interactions, or every state mutation.
+- Checkpoint death after corpse and world-persistent consequences are applied, before the death screen offers a new life or inheritance.
+- Save before a confirmed quit; if the write fails, keep the game open and offer retry or an explicit quit-without-saving choice. Save failures during backgrounding or OS-driven exit are logged, and atomic writes preserve the previous valid save.
+- Update the persistence system reference and bump Rust/Android metadata to 0.53.115 / 5300115. No save-envelope or world-generator version change.
+
 ### v0.53.114: Integrate authored environmental artwork
 
 - Replace procedural outdoor ground textures with the extracted terrain atlas, selected deterministically by sampled biome and terrain. Keep the established underground geology tiles and indoor fallbacks.
