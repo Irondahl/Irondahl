@@ -4,6 +4,13 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.125: Mark intentional application exits cleanly for Crashview
+
+- Clear Crashview's running sentinel when Bevy emits an application-exit event, after the application-exit save system has run and before Android finishes the Activity.
+- Preserve Crashview's startup sentinel and healthy-startup detection, so a genuine startup failure or forced process termination before the game becomes healthy remains diagnosable.
+- Document the startup diagnostic and Android shutdown ordering.
+- Bump Rust and Android metadata to 0.53.125 / 5300125.
+
 ### v0.53.124: Generate and integrate starter portrait material masks
 
 - Generate 17 aligned RGBA material masks from exact source-palette selections across all 15 bundled portrait parts.

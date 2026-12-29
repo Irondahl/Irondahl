@@ -244,6 +244,14 @@ pub(crate) fn install(app: &mut App) {
         )
         .add_systems(Last, complete_pending_quit.before(OnAppExitSystems))
         .add_systems(Last, save_on_app_exit.in_set(OnAppExitSystems))
+        // Remove Crashview's sentinel after the exit checkpoint and before Android
+        // finishes the Activity and deliberately terminates this process.
+        .add_systems(
+            Last,
+            mark_crashview_clean_exit_on_app_exit
+                .after(save_on_app_exit)
+                .in_set(OnAppExitSystems),
+        )
         .add_systems(
             Last,
             save_on_app_suspend
@@ -257,7 +265,7 @@ pub(crate) fn install(app: &mut App) {
         .add_systems(
             Last,
             finish_android_activity_on_app_exit
-                .after(save_on_app_exit)
+                .after(mark_crashview_clean_exit_on_app_exit)
                 .in_set(OnAppExitSystems),
         );
 }
@@ -336,6 +344,15 @@ fn save_on_app_exit(mut app_exit: MessageReader<AppExit>, lifecycle: Res<Lifecyc
     };
     if let Err(error) = crate::persistence::save_game(&session.save_path, &session.state) {
         bevy::log::error!("Could not save the active life before application exit: {error}");
+    }
+}
+
+// Android intentionally terminates the process after its Activity finishes.
+// Remove Crashview's sentinel only for an explicit Bevy application exit, after
+// the exit-save system has run and before the Android Activity is torn down.
+fn mark_crashview_clean_exit_on_app_exit(mut app_exit: MessageReader<AppExit>) {
+    if app_exit.read().next().is_some() {
+        crashview::mark_clean_exit();
     }
 }
 
