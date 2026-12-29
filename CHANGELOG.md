@@ -4,6 +4,15 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.126: Clarify appearance choices and repair cropped-hair recolouring
+
+- Present bundled hair choices by cut/length rather than baked-in colour names; keep colour selection in the hair palette.
+- Label outfit layers as clothing, distinct from spatial anatomy, and clarify common bundled clothing/accessory labels.
+- Regenerate the malformed russet-cropped hair mask as a valid aligned RGBA PNG so its material palette can recolour the hair.
+- Preserve stable appearance IDs and save compatibility.
+- Bump Rust and Android metadata to 0.53.126 / 5300126.
+
+
 ### v0.53.125: Mark intentional application exits cleanly for Crashview
 
 - Clear Crashview's running sentinel when Bevy emits an application-exit event, after the application-exit save system has run and before Android finishes the Activity.
