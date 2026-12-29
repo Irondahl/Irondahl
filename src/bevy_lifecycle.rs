@@ -937,10 +937,12 @@ fn move_selection(
         if visible.is_empty() {
             return;
         }
-        let current = visible.iter().position(|index| *index == lifecycle.selected);
+        let current = visible
+            .iter()
+            .position(|index| *index == lifecycle.selected);
         let current = current.unwrap_or(if direction < 0 { visible.len() - 1 } else { 0 });
-        let next = (current as isize + direction)
-            .clamp(0, visible.len().saturating_sub(1) as isize) as usize;
+        let next = (current as isize + direction).clamp(0, visible.len().saturating_sub(1) as isize)
+            as usize;
         set_selection(lifecycle, navigation, visible[next]);
         return;
     }
