@@ -507,7 +507,11 @@ fn lifecycle_input(
                 if tab < 4 {
                     select_creation_tab(&mut lifecycle, &mut navigation, tab);
                 } else {
-                    select_creation_appearance_category(&mut lifecycle, tab.saturating_sub(4));
+                    select_creation_appearance_category(
+                        &mut lifecycle,
+                        &mut navigation,
+                        tab.saturating_sub(4),
+                    );
                 }
             }
             InputEvent::Cancel => handle_cancel(&mut lifecycle, &mut navigation),
@@ -773,12 +777,20 @@ fn select_creation_tab(
         return;
     }
     lifecycle.creation_tab = tab;
-    lifecycle.selected = creation_selection_bounds_with_materials(
+    let default_selection = creation_selection_bounds_with_materials(
         tab,
         lifecycle.appearance_slots.len(),
         creation_material_names(lifecycle).len(),
     )
     .0;
+    lifecycle.selected = if tab == 2 {
+        visible_creation_selection_indices(lifecycle)
+            .first()
+            .copied()
+            .unwrap_or(default_selection)
+    } else {
+        default_selection
+    };
     navigation.selected = lifecycle.selected;
     lifecycle.dirty = true;
 }
@@ -920,6 +932,19 @@ fn move_selection(
     navigation: &mut NavigationState,
     direction: isize,
 ) {
+    if lifecycle.phase == LifecyclePhase::CreateCharacter && lifecycle.creation_tab == 2 {
+        let visible = visible_creation_selection_indices(lifecycle);
+        if visible.is_empty() {
+            return;
+        }
+        let current = visible.iter().position(|index| *index == lifecycle.selected);
+        let current = current.unwrap_or(if direction < 0 { visible.len() - 1 } else { 0 });
+        let next = (current as isize + direction)
+            .clamp(0, visible.len().saturating_sub(1) as isize) as usize;
+        set_selection(lifecycle, navigation, visible[next]);
+        return;
+    }
+
     let min = min_selection(lifecycle);
     let max = max_selection(lifecycle);
     let selected =
@@ -2664,6 +2689,40 @@ fn render_creation_appearance(
     }
 }
 
+fn visible_creation_selection_indices(lifecycle: &LifecycleState) -> Vec<usize> {
+    let categories = creation_appearance_categories(lifecycle);
+    let Some(category) = categories.get(lifecycle.selected_appearance_category) else {
+        return Vec::new();
+    };
+    let mut indices = Vec::new();
+    if category.as_str() == "MATERIAL COLOURS" {
+        let material_offset = lifecycle.appearance_slots.len().saturating_mul(2);
+        for material_index in 0..creation_material_names(lifecycle).len() {
+            let previous_index = 3 + material_offset + material_index * 2;
+            indices.push(previous_index);
+            indices.push(previous_index + 1);
+        }
+    } else {
+        for (slot_index, slot) in lifecycle.appearance_slots.iter().enumerate() {
+            if creation_appearance_category(slot) != category.as_str() {
+                continue;
+            }
+            let choice_count = crate::character_appearance::player_appearance_choice_count(
+                &slot.name,
+                slot.selection,
+                slot.parts.len(),
+            );
+            if choice_count == 0 {
+                continue;
+            }
+            let previous_index = 3 + slot_index * 2;
+            indices.push(previous_index);
+            indices.push(previous_index + 1);
+        }
+    }
+    indices
+}
+
 fn creation_appearance_categories(lifecycle: &LifecycleState) -> Vec<String> {
     let mut categories = Vec::new();
     for slot in &lifecycle.appearance_slots {
@@ -2681,12 +2740,30 @@ fn creation_appearance_categories(lifecycle: &LifecycleState) -> Vec<String> {
     categories
 }
 
-fn select_creation_appearance_category(lifecycle: &mut LifecycleState, category: usize) {
+fn select_creation_appearance_category(
+    lifecycle: &mut LifecycleState,
+    navigation: &mut NavigationState,
+    category: usize,
+) {
     let categories = creation_appearance_categories(lifecycle);
     if category >= categories.len() {
         return;
     }
     lifecycle.selected_appearance_category = category;
+    if categories[category].as_str() != "MATERIAL COLOURS" {
+        if let Some(slot_index) = lifecycle
+            .appearance_slots
+            .iter()
+            .position(|slot| creation_appearance_category(slot) == categories[category])
+        {
+            lifecycle.selected_appearance_slot = slot_index;
+        }
+    }
+    lifecycle.selected = visible_creation_selection_indices(lifecycle)
+        .first()
+        .copied()
+        .unwrap_or(3);
+    navigation.selected = lifecycle.selected;
     lifecycle.dirty = true;
 }
 
