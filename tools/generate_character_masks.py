@@ -74,7 +74,7 @@ def generate(source_root: Path, output_root: Path, check: bool = False) -> int:
             if selected == 0:
                 raise ValueError(f"{part}/{material}: empty mask")
 
-            destination = output_root / f"{Path(part).name}_{material}.png"
+            destination = output_root / f"{part.replace('/', '_')}_{material}.png"
             if check:
                 if not destination.is_file():
                     raise FileNotFoundError(f"missing generated mask: {destination}")
