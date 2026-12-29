@@ -39,9 +39,9 @@ The merged campaign catalogue remains the only source of choices. The creator ex
 - Explicit parts remain controlled by authoritative equipment or other existing selection sources.
 - Optional headgear/accessory none-choices continue to use their stable slot-specific markers.
 
-The selected part is identifiable by a style-focused display label and selection position; hair labels describe cut/length, while the separate material palette controls colour. Clothing choices are grouped and labelled as clothing rather than anatomy. Previous/next controls retain touch-friendly targets. Appearance-part selections are stored as stable IDs in `Character.appearance_parts`.
+The selected part is identifiable by a style-focused display label and selection position; hair labels describe cut/length, while the separate material palette controls colour. Clothing choices are grouped and labelled as clothing rather than anatomy. Appearance choices are organised into semantic category tabs, and only the active category's text-based inline selectors are shown. The player is not required to scroll through every slot and material at once; visual thumbnails are not required. Shared previous/next controls retain touch-friendly targets. Appearance-part selections are stored as stable IDs in `Character.appearance_parts`.
 
-Portrait parts may declare one or more named `material_masks`. The Appearance section exposes a palette row for each material ID used by eligible portrait parts, with previous/next controls and a live label for the selected colour. Palette selection updates the same preview composer used by dialogue. RGB choices are stored in `Character.appearance_materials`, and the player's dialogue portrait uses those saved values. NPC portraits use stable defaults. The creator does not guess regions in existing artwork: no colour controls are shown for parts until authored masks are provided.
+Portrait parts may declare one or more named `material_masks`. The Appearance section exposes a dedicated material-colours category with a compact inline selector for each material ID used by eligible portrait parts. Each selector provides previous/next controls and a live text label for the selected colour. Palette selection updates the same preview composer used by dialogue. RGB choices are stored in `Character.appearance_materials`, and the player's dialogue portrait uses those saved values. NPC portraits use stable defaults. The creator does not guess regions in existing artwork: no colour controls are shown for parts until authored masks are provided.
 
 Only stable appearance IDs and RGB material choices are saved. Renderer handles, asset paths, mask pixels, and composed image data are never persisted. The new material map is defaulted during deserialization so older character saves keep the material defaults. Death appearance snapshots retain material choices as part of the former character's visual identity.
 
@@ -57,7 +57,7 @@ Campaign generation, character defaults, world bootstrap, save-path selection, a
 
 Use the established onyx `#070707` background, dark Gothic stone surfaces, restrained bronze/gold accents, and Alegreya typography. Keep ornament subordinate to the character preview and readable controls.
 
-The layout must adapt to Android landscape and desktop. Preserve keyboard/mouse navigation, Android touch interaction, and the shared touch-target contract. Appearance choices scroll independently while the preview remains visible. Other content may scroll when the available height is limited; the preview must remain proportionate and must not be compressed into an unreadable strip.
+The layout must adapt to Android landscape and desktop through the shared workspace primitive. The detailed portrait remains in the primary region while the active category's controls occupy a contextual inspector. On narrower viewports the regions stack without losing the portrait or controls. Preserve keyboard/mouse navigation, Android touch interaction, and the shared touch-target contract. Scrolling is confined to the inspector when the active category genuinely requires it; the entire creation screen must not become a long list.
 
 ## Acceptance criteria
 
@@ -69,3 +69,4 @@ The layout must adapt to Android landscape and desktop. Preserve keyboard/mouse 
 6. Appearance-part IDs and RGB material choices survive save/load; older saves resolve with default palettes.
 7. Keyboard, pointer, Android touch, Back/Cancel, and modal-confirmation behavior remain coherent.
 8. Missing material masks preserve the original portrait layer and do not prevent the game from running.
+9. Appearance categories use the shared workspace and inline selector primitives; the preview remains visible while category-specific controls are changed.

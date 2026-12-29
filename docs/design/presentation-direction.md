@@ -20,6 +20,11 @@ These references are not instructions to copy layouts, icons, typography, or exa
 
 The following layouts describe intended information hierarchy, not a claim that every element already exists in the current build. Exact labels, numbers, icons, and key bindings may change as systems and usability tests mature.
 
+## Task-focused workspaces
+
+Complex creative and editing tasks should use a shared workspace composition rather than a long menu of unrelated actions. Keep the primary subject or canvas visible, place contextual properties in a focused inspector, and reserve a compact action area for high-level operations. Reflow the same regions for narrow touchscreens instead of shrinking a desktop layout or creating a separate mobile screen. Use direct, text-based selectors for discrete values when artwork adds no information; thumbnails are not a universal requirement. Keep controls relevant to the current category or selection visible without burying them in nested menus. This pattern should be implemented once in the shared presentation layer and reused by character creation, world editing, and future tools.
+
+
 ## Exploration HUD
 
 - Keep essential character status visible without covering the view: a portrait or clear character marker with health and other currently relevant vitals.

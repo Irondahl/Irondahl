@@ -155,6 +155,7 @@ pub(crate) struct LifecycleState {
     appearance_slots: Vec<CreationAppearanceSlot>,
     appearance_materials: BTreeMap<String, [u8; 3]>,
     selected_appearance_slot: usize,
+    selected_appearance_category: usize,
     pub(crate) pending_state: Option<(GameState, PathBuf)>,
     pub(crate) session: Option<GameSession>,
     pub(crate) message: Option<String>,
@@ -199,6 +200,7 @@ impl Default for LifecycleState {
             appearance_slots: Vec::new(),
             appearance_materials: BTreeMap::new(),
             selected_appearance_slot: 0,
+            selected_appearance_category: 0,
             pending_state: None,
             session: None,
             message: None,
@@ -500,11 +502,13 @@ fn lifecycle_input(
                 input_focus.clear();
                 select_creation_tab(&mut lifecycle, &mut navigation, next_tab);
             }
-            InputEvent::SelectTab(tab)
-                if lifecycle.phase == LifecyclePhase::CreateCharacter && tab < 4 =>
-            {
+            InputEvent::SelectTab(tab) if lifecycle.phase == LifecyclePhase::CreateCharacter => {
                 input_focus.clear();
-                select_creation_tab(&mut lifecycle, &mut navigation, tab);
+                if tab < 4 {
+                    select_creation_tab(&mut lifecycle, &mut navigation, tab);
+                } else {
+                    select_creation_appearance_category(&mut lifecycle, tab.saturating_sub(4));
+                }
             }
             InputEvent::Cancel => handle_cancel(&mut lifecycle, &mut navigation),
             InputEvent::Confirm if lifecycle.phase == LifecyclePhase::CreateCharacter => {
@@ -1595,6 +1599,7 @@ impl LifecycleState {
             creation_appearance_slots(crate::content::load_campaign_content().character_parts);
         self.appearance_materials = default_appearance_materials(self);
         self.selected_appearance_slot = 0;
+        self.selected_appearance_category = 0;
         self.message = None;
         self.quit_save_failed = false;
         self.exit_save_completed = false;
@@ -2424,26 +2429,55 @@ fn render_creation_content(
                 format!("Title: {}", lifecycle.effective_character_title()),
             );
             bevy_presentation::spawn_label(commands, content, "APPEARANCE");
-            for slot in &lifecycle.appearance_slots {
-                bevy_presentation::spawn_muted_label(
-                    commands,
-                    content,
-                    format!(
-                        "{}: {}",
-                        creation_appearance_slot_label(slot),
-                        creation_appearance_choice_label(slot),
-                    ),
-                );
+            let categories = creation_appearance_categories(lifecycle);
+            for category in categories
+                .iter()
+                .filter(|category| category.as_str() != "MATERIAL COLOURS")
+            {
+                let choices = lifecycle
+                    .appearance_slots
+                    .iter()
+                    .filter(|slot| creation_appearance_category(slot) == category.as_str())
+                    .map(|slot| {
+                        format!(
+                            "{}: {}",
+                            creation_appearance_slot_label(slot),
+                            creation_appearance_choice_label(slot)
+                        )
+                    })
+                    .collect::<Vec<_>>();
+                if !choices.is_empty() {
+                    bevy_presentation::spawn_muted_label(
+                        commands,
+                        content,
+                        format!("{category}: {}", choices.join(" · ")),
+                    );
+                }
             }
-            for (material, colour) in &lifecycle.appearance_materials {
+            let materials = creation_material_names(lifecycle);
+            if !materials.is_empty() {
+                let palette_summary = materials
+                    .iter()
+                    .map(|material| {
+                        let colour = lifecycle
+                            .appearance_materials
+                            .get(material)
+                            .copied()
+                            .unwrap_or_else(|| {
+                                crate::character_appearance::default_material_colour(material)
+                            });
+                        format!(
+                            "{}: {}",
+                            humanize_appearance_token(material),
+                            material_colour_label(material, colour)
+                        )
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" · ");
                 bevy_presentation::spawn_muted_label(
                     commands,
                     content,
-                    format!(
-                        "{}: {}",
-                        humanize_appearance_token(material),
-                        material_colour_label(material, *colour)
-                    ),
+                    format!("Material colours: {palette_summary}"),
                 );
             }
             if lifecycle.appearance_slots.is_empty() {
@@ -2485,41 +2519,17 @@ fn render_creation_appearance(
     _spatial_assets: &bevy_spatial::SpatialRenderAssets,
     _spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
 ) {
-    let stage = commands
-        .spawn(Node {
-            width: percent(100),
-            min_width: px(0),
-            min_height: px(240),
-            flex_grow: 1.0,
-            flex_shrink: 1.0,
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Stretch,
-            column_gap: px(8),
-            ..default()
-        })
-        .id();
-    commands.entity(content).add_child(stage);
-
-    let preview_panel = commands
-        .spawn((
-            Node {
-                width: percent(42),
-                height: percent(100),
-                min_width: px(0),
-                min_height: px(0),
-                padding: UiRect::all(px(8)),
-                flex_direction: FlexDirection::Column,
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                row_gap: px(6),
-                flex_shrink: 1.0,
-                ..default()
-            },
-            BackgroundColor(bevy_presentation::THEME_PANEL),
-            BorderColor::all(bevy_presentation::THEME_BORDER),
-        ))
-        .id();
-    commands.entity(stage).add_child(preview_panel);
+    let categories = creation_appearance_categories(lifecycle);
+    let category_labels = categories.iter().map(String::as_str).collect::<Vec<_>>();
+    bevy_presentation::spawn_tab_strip_with_offset(
+        commands,
+        content,
+        &category_labels,
+        lifecycle.selected_appearance_category.min(categories.len().saturating_sub(1)),
+        4,
+    );
+    let workspace = bevy_presentation::spawn_workspace(commands, content);
+    let preview_panel = workspace.primary;
     bevy_presentation::spawn_label(commands, preview_panel, "CHARACTER PREVIEW");
 
     let selected_ids = selected_appearance_part_ids(lifecycle);
@@ -2550,6 +2560,7 @@ fn render_creation_appearance(
                 width: Val::Auto,
                 height: percent(72),
                 max_width: percent(100),
+                align_self: AlignSelf::Center,
                 aspect_ratio: Some(2.0 / 3.0),
                 position_type: PositionType::Relative,
                 overflow: Overflow::clip(),
@@ -2581,181 +2592,100 @@ fn render_creation_appearance(
         ),
     );
 
-    let controls = bevy_presentation::spawn_scrollable_list(commands, stage);
-    commands.entity(controls).insert(Node {
-        width: percent(58),
-        height: percent(100),
-        min_width: px(0),
-        min_height: px(0),
-        flex_grow: 1.0,
-        flex_shrink: 1.0,
-        flex_direction: FlexDirection::Column,
-        row_gap: px(4),
-        overflow: Overflow::scroll(),
-        scrollbar_width: bevy_presentation::UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX,
-        ..default()
-    });
-    bevy_presentation::spawn_muted_label(
-        commands,
-        controls,
-        "Detailed portrait layers are shared with dialogue. Directional gameplay artwork is authored separately.",
-    );
+    let controls = workspace.inspector;
+    let selected_category = categories
+        .get(lifecycle.selected_appearance_category)
+        .map(String::as_str)
+        .unwrap_or("APPEARANCE");
+    bevy_presentation::spawn_label(commands, controls, selected_category);
 
-    let mut previous_category = None::<String>;
-    for (index, slot) in lifecycle.appearance_slots.iter().enumerate() {
+    if selected_category == "MATERIAL COLOURS" {
+        let materials = creation_material_names(lifecycle);
+        let material_offset = lifecycle.appearance_slots.len().saturating_mul(2);
+        for (index, material) in materials.iter().enumerate() {
+            let colour = lifecycle
+                .appearance_materials
+                .get(material)
+                .copied()
+                .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+            let previous_index = 3 + material_offset + index * 2;
+            bevy_presentation::spawn_inline_selector(
+                commands,
+                controls,
+                humanize_appearance_token(material),
+                material_colour_label(material, colour),
+                previous_index,
+                previous_index + 1,
+                lifecycle.selected,
+            );
+        }
+        if materials.is_empty() {
+            bevy_presentation::spawn_muted_label(
+                commands,
+                controls,
+                "No recolourable materials are available for the selected appearance.",
+            );
+        }
+    } else {
+        let mut visible_choices = 0usize;
+        for (index, slot) in lifecycle.appearance_slots.iter().enumerate() {
+            if creation_appearance_category(slot) != selected_category {
+                continue;
+            }
+            let choice_count = crate::character_appearance::player_appearance_choice_count(
+                &slot.name,
+                slot.selection,
+                slot.parts.len(),
+            );
+            if choice_count == 0 {
+                continue;
+            }
+            visible_choices += 1;
+            let previous_index = 3 + index * 2;
+            bevy_presentation::spawn_inline_selector(
+                commands,
+                controls,
+                creation_appearance_slot_label(slot),
+                creation_appearance_choice_label(slot),
+                previous_index,
+                previous_index + 1,
+                lifecycle.selected,
+            );
+        }
+        if visible_choices == 0 {
+            bevy_presentation::spawn_muted_label(
+                commands,
+                controls,
+                "No editable appearance choices are available in this category.",
+            );
+        }
+    }
+}
+
+fn creation_appearance_categories(lifecycle: &LifecycleState) -> Vec<String> {
+    let mut categories = Vec::new();
+    for slot in &lifecycle.appearance_slots {
         let category = creation_appearance_category(slot);
-        if previous_category.as_deref() != Some(category.as_str()) {
-            bevy_presentation::spawn_label(commands, controls, category.clone());
-            previous_category = Some(category);
-        }
-
-        let choice_count = crate::character_appearance::player_appearance_choice_count(
-            &slot.name,
-            slot.selection,
-            slot.parts.len(),
-        );
-        if choice_count == 0 {
-            continue;
-        }
-        let row = commands
-            .spawn((
-                Node {
-                    width: percent(100),
-                    min_width: px(0),
-                    min_height: bevy_presentation::touch_target_size(),
-                    flex_direction: FlexDirection::Row,
-                    align_items: AlignItems::Center,
-                    column_gap: px(4),
-                    padding: UiRect {
-                        left: px(4),
-                        right: px(4),
-                        ..default()
-                    },
-                    flex_shrink: 0.0,
-                    ..default()
-                },
-                BackgroundColor(bevy_presentation::THEME_SURFACE),
-                BorderColor::all(bevy_presentation::THEME_BORDER),
-            ))
-            .id();
-        commands.entity(controls).add_child(row);
-
-        let label = commands
-            .spawn((
-                Text::new(format!(
-                    "{} · {}",
-                    creation_appearance_slot_label(slot),
-                    creation_appearance_choice_label(slot),
-                )),
-                bevy_presentation::TextContent,
-                Node {
-                    min_width: px(0),
-                    flex_grow: 1.0,
-                    flex_shrink: 1.0,
-                    ..default()
-                },
-                TextLayout::new(Justify::Left, LineBreak::WordOrCharacter),
-                TextFont::from_font_size(bevy_presentation::muted_font_size()),
-                TextColor(bevy_presentation::THEME_TEXT),
-            ))
-            .id();
-        commands.entity(row).add_child(label);
-
-        let previous_index = 3 + index * 2;
-        let previous =
-            bevy_presentation::spawn_icon_action_button(commands, row, previous_index, "back");
-        if lifecycle.selected == previous_index {
-            commands
-                .entity(previous)
-                .insert(bevy_presentation::UiSelected);
-        }
-
-        let next_index = previous_index + 1;
-        let next =
-            bevy_presentation::spawn_icon_action_button(commands, row, next_index, "continue");
-        if lifecycle.selected == next_index {
-            commands.entity(next).insert(bevy_presentation::UiSelected);
+        if !categories.contains(&category) {
+            categories.push(category);
         }
     }
-
-    let materials = creation_material_names(lifecycle);
-    if !materials.is_empty() {
-        bevy_presentation::spawn_label(commands, controls, "MATERIAL COLOURS");
+    if !creation_material_names(lifecycle).is_empty() {
+        categories.push("MATERIAL COLOURS".to_string());
     }
-    let material_offset = lifecycle.appearance_slots.len().saturating_mul(2);
-    for (index, material) in materials.iter().enumerate() {
-        let colour = lifecycle
-            .appearance_materials
-            .get(material)
-            .copied()
-            .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
-        let row = commands
-            .spawn((
-                Node {
-                    width: percent(100),
-                    min_width: px(0),
-                    min_height: bevy_presentation::touch_target_size(),
-                    flex_direction: FlexDirection::Row,
-                    align_items: AlignItems::Center,
-                    column_gap: px(4),
-                    padding: UiRect {
-                        left: px(4),
-                        right: px(4),
-                        ..default()
-                    },
-                    flex_shrink: 0.0,
-                    ..default()
-                },
-                BackgroundColor(bevy_presentation::THEME_SURFACE),
-                BorderColor::all(bevy_presentation::THEME_BORDER),
-            ))
-            .id();
-        commands.entity(controls).add_child(row);
-
-        let label = commands
-            .spawn((
-                Text::new(format!(
-                    "{} · {}",
-                    humanize_appearance_token(material),
-                    material_colour_label(material, colour),
-                )),
-                bevy_presentation::TextContent,
-                Node {
-                    min_width: px(0),
-                    flex_grow: 1.0,
-                    flex_shrink: 1.0,
-                    ..default()
-                },
-                TextLayout::new(Justify::Left, LineBreak::WordOrCharacter),
-                TextFont::from_font_size(bevy_presentation::muted_font_size()),
-                TextColor(bevy_presentation::THEME_TEXT),
-            ))
-            .id();
-        commands.entity(row).add_child(label);
-
-        let previous_index = 3 + material_offset + index * 2;
-        let previous =
-            bevy_presentation::spawn_icon_action_button(commands, row, previous_index, "back");
-        if lifecycle.selected == previous_index {
-            commands
-                .entity(previous)
-                .insert(bevy_presentation::UiSelected);
-        }
-        let next_index = previous_index + 1;
-        let next =
-            bevy_presentation::spawn_icon_action_button(commands, row, next_index, "continue");
-        if lifecycle.selected == next_index {
-            commands.entity(next).insert(bevy_presentation::UiSelected);
-        }
+    if categories.is_empty() {
+        categories.push("APPEARANCE".to_string());
     }
+    categories
+}
 
-    if lifecycle.appearance_slots.is_empty() {
-        bevy_presentation::spawn_muted_label(
-            commands,
-            controls,
-            "No editable appearance choices are available in this campaign.",
-        );
+fn select_creation_appearance_category(lifecycle: &mut LifecycleState, category: usize) {
+    let categories = creation_appearance_categories(lifecycle);
+    if category >= categories.len() {
+        return;
     }
+    lifecycle.selected_appearance_category = category;
+    lifecycle.dirty = true;
 }
 
 fn creation_appearance_category(slot: &CreationAppearanceSlot) -> String {

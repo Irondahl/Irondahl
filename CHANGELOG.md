@@ -4,6 +4,17 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.128: Introduce shared adaptive workspaces
+
+- Add reusable responsive workspace composition with a persistent primary region, contextual inspector, and wrapping action bar.
+- Add shared inline text selectors and offset tab strips so nested categories reuse the existing semantic input and styling pipeline.
+- Reorganize New Game appearance editing into category-specific text selectors while keeping the detailed portrait visible; no thumbnail gallery is required.
+- Rework World Lab generation, editing, and fixture browsing around the shared map-preview/inspector workspace and fixed action area; expose cell movement as a grouped directional pad and keep terrain/tool/value controls contextual.
+- Migrate Character Lab to the same adaptive workspace foundation.
+- Preserve gameplay, generation, fixture, appearance-ID, material-colour, and save contracts.
+- Update the UI architecture and character-creation specifications.
+- Bump Rust and Android metadata to 0.53.128 / 5300128.
+
 ### v0.53.127: Repair the fur-collar portrait asset
 
 - Replace the truncated fur-collar PNG, whose IDAT chunk ended before the declared image data and caused Bevy's decoder to report an unexpected end of file.
