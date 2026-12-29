@@ -865,6 +865,7 @@ fn apply_selected_character_appearance(lifecycle: &LifecycleState, state: &mut G
         state.character.appearance_parts = selected_parts;
     }
     state.character.appearance_materials = lifecycle.appearance_materials.clone();
+}
 
 fn selected_appearance_part_ids(lifecycle: &LifecycleState) -> Vec<String> {
     lifecycle
