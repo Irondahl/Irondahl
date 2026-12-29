@@ -2764,13 +2764,19 @@ fn creation_appearance_category(slot: &CreationAppearanceSlot) -> String {
     }
     match slot.name.to_ascii_lowercase().as_str() {
         "headgear" | "hair" | "face" | "accessory" => "HEAD & FACE".to_string(),
-        "body" | "arms" | "legs" => "BODY".to_string(),
+        "body" => "CLOTHING".to_string(),
+        "arms" | "legs" => "BODY".to_string(),
         _ => humanize_appearance_token(&slot.name).to_ascii_uppercase(),
     }
 }
 
 fn creation_appearance_slot_label(slot: &CreationAppearanceSlot) -> String {
-    let name = humanize_appearance_token(&slot.name);
+    let name = match slot.name.as_str() {
+        "body" => "Clothing".to_string(),
+        "headgear" => "Headgear".to_string(),
+        "accessory" => "Accessories".to_string(),
+        _ => humanize_appearance_token(&slot.name),
+    };
     if slot.selection == crate::content::CharacterPartSelection::SpatialAppearance {
         format!("{name} (spatial)")
     } else {
@@ -2787,7 +2793,16 @@ fn creation_appearance_choice_label(slot: &CreationAppearanceSlot) -> String {
     }
     slot.parts
         .get(slot.selected_part)
-        .map(|part| humanize_appearance_token(&part.id))
+        .map(|part| match part.id.as_str() {
+            "portrait.hair.charcoal_short" => "Short hair".to_string(),
+            "portrait.hair.silver_long" => "Long hair".to_string(),
+            "portrait.hair.russet_cropped" => "Cropped hair".to_string(),
+            "portrait.body.warden" => "Warden garb".to_string(),
+            "portrait.body.traveler" => "Traveler garb".to_string(),
+            "portrait.body.shroud" => "Shroud".to_string(),
+            "portrait.accessory.fur_collar" => "Fur collar".to_string(),
+            _ => humanize_appearance_token(&part.id),
+        })
         .unwrap_or_else(|| "Unavailable".to_string())
 }
 
