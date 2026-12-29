@@ -302,6 +302,7 @@ fn build_talk_view(state: &GameState) -> TalkView {
 
 fn portrait_view(
     layers: Vec<crate::character_appearance::CharacterPortraitLayer>,
+    material_colors: &std::collections::BTreeMap<String, [u8; 3]>,
 ) -> CharacterPortraitView {
     CharacterPortraitView {
         layers: layers
@@ -311,8 +312,10 @@ fn portrait_view(
                 slot: layer.slot,
                 asset: layer.asset,
                 layer: layer.layer,
+                material_masks: layer.material_masks,
             })
             .collect(),
+        material_colors: material_colors.clone(),
     }
 }
 
@@ -399,9 +402,9 @@ fn build_conversation_view(state: &GameState, npc_index: usize) -> ConversationV
 
     ConversationView {
         player,
-        player_portrait: portrait_view(player_layers),
+        player_portrait: portrait_view(player_layers, &state.character.appearance_materials),
         npc: npc_view,
-        npc_portrait: portrait_view(npc_layers),
+        npc_portrait: portrait_view(npc_layers, &std::collections::BTreeMap::new()),
         portrait,
         memory,
         options,

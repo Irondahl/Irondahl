@@ -1,0 +1,53 @@
+# Character Asset Pipeline
+
+## Goal
+
+Build character appearance from independently authored layers and independently recolourable material regions. Stable appearance-part IDs and material IDs are shared across the game, while each renderer retains its own authored image representation.
+
+## Representation boundary
+
+- **Portrait:** detailed close-up layers for creation, dialogue, and character records.
+- **Spatial:** authored directional sprite layers and animation atlases for gameplay.
+- **UI:** compact icons and illustrations where required.
+
+These representations share stable appearance identity and material palette semantics, not necessarily image files, dimensions, or canvas layouts. Portrait art is never stretched or mechanically rotated to invent gameplay directions. Portrait material masks are currently applied by the portrait renderer; spatial atlases remain independently authored and are not silently recoloured using portrait masks.
+
+## Runtime part contract
+
+Campaign and mod content defines `character_parts`. Every part has a stable `id`, `slot`, `selection` mode, portrait `asset` when applicable, integer `layer`, and optional `material_masks` object. The object maps each stable material ID (for example `skin`, `hair`, `fabric`, `leather`, `metal`, `wood`, or `accent`) to a grayscale PNG coverage mask. White recolours fully, black leaves source pixels unchanged, and intermediate values blend between them. Multiple masks on one part allow a face, garment, or accessory to expose separately controllable regions.
+
+Mask references use the same relative asset-path and mod override rules as portrait images. Content validation rejects empty material IDs, unsafe paths, and masks attached to portrait-less spatial parts. Runtime loads both source and mask images through the mod-aware asset loader, checks matching dimensions and RGBA8 sRGB data, and skips an invalid mask without losing the original portrait layer.
+
+## Material colours and persistence
+
+A character stores its chosen RGB values in `appearance_materials`, keyed by material ID. Missing entries in older saves use the stable default palette. The character-creation Appearance tab exposes previous/next palette selection for each material used by its eligible portrait parts, and its live preview uses the same composer as dialogue. The player's dialogue portrait uses the saved palette; NPC portraits use the material defaults. Death snapshots also retain the former character's material choices. Bevy handles, source paths, masks, and composed pixels are never stored in saves.
+
+The built-in palettes are deliberately restrained and can be replaced per material in code as the art direction develops. The renderer preserves source alpha and luminance, retains highlights, and tints only mask-covered pixels. A mask must be aligned pixel-for-pixel with its source art and should exclude outlines, eyes, scars, metal fittings, and other regions that need separate treatment.
+
+## Authoring workbench
+
+`tools/character_assets.py` provides deterministic grid extraction, luminance-preserving recolouring, multiple independent material masks, validation, and manifest-driven composition. `tools/generate_character_masks.py` builds the bundled starter masks from exact source-palette selections and verifies them with `--check`. The example manifest uses a per-part `material_masks` map. Legacy `material` / `colour_mask` entries remain readable by the workbench.
+
+Validate a manifest with:
+
+```sh
+python tools/generate_character_masks.py --check
+python tools/character_assets.py validate <manifest.json> <asset-root> [--palette <palette.json>]
+```
+
+Export it into runtime `character_parts` content with:
+
+```sh
+python tools/character_assets.py export-content <manifest.json> <asset-root> <content-snippet.json> \
+  --asset-prefix characters
+```
+
+For a mod package, pass `--mod-id <mod-id>`; exported references then use the explicit `mod:<id>/...` form. Copy authored PNGs under the matching `assets/characters/` directory in the mod package. The exporter validates the source and mask files before writing JSON. It does not install assets or modify campaign content automatically: review the output, merge the `character_parts` array into the mod's content file, and include source art, masks, provenance, and licence information in the package.
+
+## Source-art acceptance
+
+Each asset and mask must have documented provenance and a compatible licence. Workbench manifests should retain source attribution, intended representation, dimensions, anchor, and other authoring metadata even where the runtime content schema does not consume it. Face masks should separate skin from eyes, brows, facial hair, scars, and makeup. Clothing should separate fabric, leather, metal, and trim. No actual mask is considered production-ready until inspected against its source art. True gameplay directions and animation clips must be authored explicitly.
+
+## Current content boundary
+
+The bundled 64×96 starter portrait layers now ship with 17 generated RGBA material masks across 15 parts. The masks are derived from each source image's exact authored palette: skin, hair, fabric, leather, metal, and accent regions are selected independently, while dark outlines and excluded facial details remain untouched. `tools/generate_character_masks.py` regenerates the masks deterministically and supports `--check` to detect stale outputs. The runtime manifest and `data/base_content.json` reference these files directly. These are palette-segmented masks for the current artwork, not semantic segmentation; inspect the results in-game before treating every region as final. Spatial directional art remains separately authored.

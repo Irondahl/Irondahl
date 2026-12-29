@@ -764,6 +764,8 @@ fn creation_appearance_slots_follow_the_portrait_view_order() {
             asset: format!("{slot}.png"),
             spatial_asset: None,
             spatial_placeholder_color: None,
+
+            material_masks: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,
@@ -794,6 +796,8 @@ fn character_creation_exposes_spatial_anatomy_without_adding_portrait_layers() {
         asset: String::new(),
         spatial_asset: None,
         spatial_placeholder_color: Some([166, 119, 91, 255]),
+
+        material_masks: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight: 1,
@@ -958,4 +962,29 @@ fn load_refresh_keeps_the_scroll_shell_and_host_entities_mounted() {
     assert_eq!(find_load_row(&mut world, &second), second_entity);
     assert_ne!(find_load_row(&mut world, &third), first_entity);
     assert!(world.get::<super::LoadSaveRow>(first_entity).is_none());
+}
+
+#[test]
+fn character_creation_review_has_begin_and_cancel_actions() {
+    assert_eq!(creation_selection_bounds(2, 0), (3, 3));
+    assert_eq!(creation_selection_bounds(2, 3), (3, 8));
+    assert_eq!(creation_selection_bounds(3, 0), (7, 8));
+
+    let mut lifecycle = LifecycleState {
+        phase: LifecyclePhase::CreateCharacter,
+        creation_tab: 3,
+        selected: 8,
+        ..LifecycleState::default()
+    };
+    let mut navigation = NavigationState {
+        current_screen: Some(ScreenId::Lifecycle),
+        ..NavigationState::default()
+    };
+
+    activate_selection(&mut lifecycle, &mut navigation);
+
+    assert_eq!(lifecycle.phase, LifecyclePhase::Start);
+    assert_eq!(lifecycle.selected, 0);
+    assert!(lifecycle.dirty);
+    assert_eq!(navigation.current_screen, Some(ScreenId::Lifecycle));
 }

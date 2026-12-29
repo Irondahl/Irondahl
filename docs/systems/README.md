@@ -2,6 +2,10 @@
 
 These documents describe current implementation behavior, data ownership, runtime contracts, and operational details. They are not future design proposals or progress trackers. For intended future behavior, use the [design specification index](../design/README.md); for unfinished work and sequencing, use the root [roadmap](../../ROADMAP.md).
 
+## Startup and application lifecycle
+
+- [Startup diagnostics and shutdown](startup-diagnostics.md) — Crashview sentinel ownership, healthy-startup detection, clean application exit, and Android process termination.
+
 ## Runtime systems
 
 - [Spatial exploration](spatial-exploration.md) — current local spatial model, movement, interactions, encounters, camera, HUD, character presentation, and migration details.

@@ -100,6 +100,46 @@ pub(crate) struct RgbaLayer {
     pub pixels: Vec<u8>,
 }
 
+/// Extract one row-major RGBA frame from a tightly packed atlas.
+pub(crate) fn extract_rgba_atlas_frame(
+    sheet_width: u32,
+    sheet_height: u32,
+    frame_width: u32,
+    frame_height: u32,
+    columns: u32,
+    frame_index: usize,
+    pixels: &[u8],
+) -> Option<Vec<u8>> {
+    if sheet_width == 0
+        || sheet_height == 0
+        || frame_width == 0
+        || frame_height == 0
+        || columns == 0
+        || frame_width.checked_mul(columns)? != sheet_width
+        || !sheet_height.is_multiple_of(frame_height)
+    {
+        return None;
+    }
+    let rows = sheet_height / frame_height;
+    if frame_index >= columns.checked_mul(rows)? as usize {
+        return None;
+    }
+    let expected_bytes = sheet_width.checked_mul(sheet_height)?.checked_mul(4)? as usize;
+    if pixels.len() != expected_bytes {
+        return None;
+    }
+
+    let frame_x = (frame_index as u32 % columns) * frame_width;
+    let frame_y = (frame_index as u32 / columns) * frame_height;
+    let row_bytes = frame_width.checked_mul(4)? as usize;
+    let mut frame = Vec::with_capacity(row_bytes * frame_height as usize);
+    for row in 0..frame_height {
+        let start = (((frame_y + row) * sheet_width + frame_x) * 4) as usize;
+        frame.extend_from_slice(&pixels[start..start + row_bytes]);
+    }
+    Some(frame)
+}
+
 /// Composite aligned straight-alpha RGBA layers in deterministic draw order.
 pub(crate) fn compose_rgba_layers(
     width: u32,

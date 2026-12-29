@@ -71,6 +71,10 @@ Exact master-palette values, colour-count limits, outline policy, and per-biome 
 - Animation should communicate direction, weight, intent, and state. Movement must remain legible at normal gameplay scale and should not rely on excessive frame count or visual effects.
 - Keep frame layouts, clip definitions, and asset metadata explicit and data-driven. Preserve stable asset contracts where they already exist; do not silently change the player atlas contract as part of unrelated art work.
 
+## Character asset production
+
+Character artwork should be authored as reusable components wherever practical. Keep portrait, spatial-directional, and UI representations explicit while sharing stable appearance identity and material semantics. Use grayscale source art and independent masks for recolourable skin, hair, cloth, leather, metal, and accents. Preserve source luminance, highlights, shadows, outlines, and alpha during recolouring. Complex faces must separate skin from eyes, brows, hair, facial hair, scars, and other details. Each component needs a stable identifier, canvas size, anchor, draw order, material class, provenance, and representation-specific variants. See the [Character Asset Pipeline](character-asset-pipeline.md) for the production contract.
+
 ## Asset scope and integration
 
 Pixel art should eventually cover relevant categories such as:
