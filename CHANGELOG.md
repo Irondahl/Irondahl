@@ -4,6 +4,15 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.124: Generate and integrate starter portrait material masks
+
+- Generate 17 aligned RGBA material masks from exact source-palette selections across all 15 bundled portrait parts.
+- Preserve dark outlines and excluded facial details; expose skin, hair, fabric, leather, metal, and accent regions without modifying source artwork.
+- Wire the generated masks into base campaign content and expand the example authoring manifest to cover every bundled portrait part.
+- Add `tools/generate_character_masks.py` for deterministic regeneration and stale-mask verification.
+- Bump Rust and Android metadata to 0.53.124 / 5300124.
+
+
 ### v0.53.123: Integrate runtime character material masks and palettes
 
 - Add named per-material mask references to character-part content and validate their IDs and safe paths.
