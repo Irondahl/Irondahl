@@ -116,7 +116,7 @@ pub(crate) fn extract_rgba_atlas_frame(
         || frame_height == 0
         || columns == 0
         || frame_width.checked_mul(columns)? != sheet_width
-        || sheet_height % frame_height != 0
+        || !sheet_height.is_multiple_of(frame_height)
     {
         return None;
     }
