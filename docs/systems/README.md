@@ -16,6 +16,7 @@ These documents describe current implementation behavior, data ownership, runtim
 - [Content](content.md) — base content, modules, mods, schema validation, authored spatial content, and asset contracts.
 - [Persistence](persistence.md) — save storage, schema versions, load behavior, compatibility, and world/character boundaries.
 - [Audio](audio.md) — Bevy audio adapter, Verdandi ownership, music context, effects, ambience, shutdown, and preferences.
+- [Android lifecycle](android-lifecycle.md) — Bevy AppExit, Java Activity teardown, process termination, and the Android relaunch constraint.
 - [UI](ui.md) — current screen flow, navigation, contextual overlays, menus, and presentation ownership.
 - [UI presentation](ui-presentation.md) — renderer-facing UI composition and presentation implementation details.
 

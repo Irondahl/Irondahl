@@ -4,7 +4,9 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Looper;
+import android.system.OsConstants;
 import android.util.Log;
 import android.text.Editable;
 import android.text.InputType;
@@ -37,12 +39,14 @@ public class MainActivity extends GameActivity {
     private static final int REQUEST_CODE_IMPORT_DOCUMENT = 1001;
     private static final int REQUEST_CODE_EXPORT_DOCUMENT = 1002;
     private static final int ANDROID_TEXT_INPUT_TARGET_NONE = -1;
+    private static final long PROCESS_TERMINATION_FALLBACK_DELAY_MS = 750L;
 
     private AndroidTextInputEditText androidTextInput;
     private int androidTextInputTarget = ANDROID_TEXT_INPUT_TARGET_NONE;
     private boolean suppressAndroidTextInputCallbacks;
     private String pendingImportKind;
     private String pendingExportPath;
+    private boolean processTerminationRequested;
 
     static {
         System.loadLibrary("irondahl");
@@ -334,6 +338,13 @@ public class MainActivity extends GameActivity {
     }
 
     public void requestGameExit() {
+        if (processTerminationRequested) {
+            return;
+        }
+
+        // Only the confirmed Bevy AppExit path may request process termination.
+        // Android can destroy a finishing Activity for other lifecycle reasons.
+        processTerminationRequested = true;
         if (!isFinishing()) {
             finishAndRemoveTask();
         }
@@ -341,15 +352,36 @@ public class MainActivity extends GameActivity {
 
     @Override
     protected void onDestroy() {
-        boolean finishing = isFinishing();
+        boolean terminateProcess = processTerminationRequested && isFinishing();
         super.onDestroy();
 
-        if (finishing) {
-            // Defer process termination until the GameActivity destroy callback
-            // and the current Android lifecycle callback have fully unwound.
-            new android.os.Handler(android.os.Looper.getMainLooper())
-                    .post(() -> android.os.Process.killProcess(android.os.Process.myPid()));
+        if (terminateProcess) {
+            // Run after GameActivity and this Activity's destroy callback return.
+            requestProcessTerminationAfterActivityDestroyed();
         }
+    }
+
+    private void requestProcessTerminationAfterActivityDestroyed() {
+        Handler mainHandler = new Handler(Looper.getMainLooper());
+        int processId = android.os.Process.myPid();
+
+        mainHandler.post(() -> {
+            // Keep a bounded forceful fallback in case SIGTERM is handled or ignored.
+            mainHandler.postDelayed(() -> {
+                Log.w(TAG, "SIGTERM did not terminate the process within "
+                        + PROCESS_TERMINATION_FALLBACK_DELAY_MS
+                        + " ms; forcing process termination.");
+                android.os.Process.killProcess(processId);
+            }, PROCESS_TERMINATION_FALLBACK_DELAY_MS);
+
+            try {
+                Log.i(TAG, "Requesting process termination with SIGTERM after Activity teardown.");
+                android.os.Process.sendSignal(processId, OsConstants.SIGTERM);
+            } catch (RuntimeException exception) {
+                Log.w(TAG, "Could not send SIGTERM; forcing process termination.", exception);
+                android.os.Process.killProcess(processId);
+            }
+        });
     }
 
     @Override
