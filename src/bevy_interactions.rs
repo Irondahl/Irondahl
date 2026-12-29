@@ -971,11 +971,7 @@ fn load_portrait_reference_image(
     }
 }
 
-fn recolour_portrait_material(
-    source: &mut [u8],
-    mask: &[u8],
-    colour: [u8; 3],
-) {
+fn recolour_portrait_material(source: &mut [u8], mask: &[u8], colour: [u8; 3]) {
     for (pixel, mask_pixel) in source.chunks_exact_mut(4).zip(mask.chunks_exact(4)) {
         let mask_luminance = (u16::from(mask_pixel[0]) * 54
             + u16::from(mask_pixel[1]) * 183
@@ -986,10 +982,8 @@ fn recolour_portrait_material(
             continue;
         }
 
-        let luminance = (u32::from(pixel[0]) * 54
-            + u32::from(pixel[1]) * 183
-            + u32::from(pixel[2]) * 19)
-            / 256;
+        let luminance =
+            (u32::from(pixel[0]) * 54 + u32::from(pixel[1]) * 183 + u32::from(pixel[2]) * 19) / 256;
         let highlight = luminance.saturating_sub(160).min(95) * 35 / 95;
         for channel in 0..3 {
             let original = u32::from(pixel[channel]);
@@ -1017,7 +1011,10 @@ fn load_portrait_layer_image(
             .get(material)
             .copied()
             .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
-        cache_key.push_str(&format!("|{material}:{mask_reference}:{}-{}-{}", colour[0], colour[1], colour[2]));
+        cache_key.push_str(&format!(
+            "|{material}:{mask_reference}:{}-{}-{}",
+            colour[0], colour[1], colour[2]
+        ));
     }
     if let Some(image) = cache.composed_images.get(&cache_key) {
         return Some(image.clone());
@@ -1029,9 +1026,19 @@ fn load_portrait_layer_image(
         .checked_mul(size.height as usize)?
         .checked_mul(4)?;
     if source_image.texture_descriptor.format != TextureFormat::Rgba8UnormSrgb
-        || source_image.data.as_ref().is_none_or(|data| data.len() != expected_bytes)
+        || source_image
+            .data
+            .as_ref()
+            .is_none_or(|data| data.len() != expected_bytes)
     {
-        if cache.failures.insert(layer.asset.clone(), "portrait source is not RGBA8 sRGB".into()).is_none() {
+        if cache
+            .failures
+            .insert(
+                layer.asset.clone(),
+                "portrait source is not RGBA8 sRGB".into(),
+            )
+            .is_none()
+        {
             warn!("Portrait layer {} ({}) is not a CPU-readable RGBA8 sRGB image; leaving it untinted", layer.id, layer.asset);
         }
         return Some(source_handle);
@@ -1050,11 +1057,24 @@ fn load_portrait_layer_image(
         };
         if mask_image.texture_descriptor.size != size
             || mask_image.texture_descriptor.format != TextureFormat::Rgba8UnormSrgb
-            || mask_image.data.as_ref().is_none_or(|data| data.len() != expected_bytes)
+            || mask_image
+                .data
+                .as_ref()
+                .is_none_or(|data| data.len() != expected_bytes)
         {
-            let message = format!("material mask dimensions or format do not match {}", layer.asset);
-            if cache.failures.insert(mask_reference.clone(), message.clone()).is_none() {
-                warn!("Character material mask {} for layer {} is invalid: {}", mask_reference, layer.id, message);
+            let message = format!(
+                "material mask dimensions or format do not match {}",
+                layer.asset
+            );
+            if cache
+                .failures
+                .insert(mask_reference.clone(), message.clone())
+                .is_none()
+            {
+                warn!(
+                    "Character material mask {} for layer {} is invalid: {}",
+                    mask_reference, layer.id, message
+                );
             }
             continue;
         }
@@ -1090,7 +1110,9 @@ pub(crate) fn populate_portrait_canvas(
 ) {
     let mut rendered = 0usize;
     for layer in ordered_portrait_layers(portrait) {
-        let Some(image) = load_portrait_layer_image(images, cache, layer, &portrait.material_colors) else {
+        let Some(image) =
+            load_portrait_layer_image(images, cache, layer, &portrait.material_colors)
+        else {
             continue;
         };
         let node = commands

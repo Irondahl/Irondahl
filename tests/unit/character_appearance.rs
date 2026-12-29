@@ -475,14 +475,13 @@ fn equipped_spatial_only_layers_keep_stable_ids_and_placeholders_without_mod_ass
             "equipment.layer.stagebound_mask"
         ]
     );
-    let snapshot =
-        snapshot_character_appearance(
-            &parts,
-            &["body.one".into()],
-            &equipped,
-            &["Wounded".into()],
-            &std::collections::BTreeMap::new(),
-        );
+    let snapshot = snapshot_character_appearance(
+        &parts,
+        &["body.one".into()],
+        &equipped,
+        &["Wounded".into()],
+        &std::collections::BTreeMap::new(),
+    );
     assert_eq!(snapshot.part_ids, part_ids);
     assert_eq!(snapshot.condition_names, vec!["Wounded"]);
     assert_eq!(

@@ -38,38 +38,53 @@ pub(crate) fn appearance_slot_choice_count(slot: &str, part_count: usize) -> usi
 /// Ordered, stable colour choices for a material. The first entry is its safe default.
 pub(crate) fn material_palette(material: &str) -> &'static [(&'static str, [u8; 3])] {
     const SKIN: &[(&str, [u8; 3])] = &[
-        ("Pale", [230, 199, 174]), ("Olive", [185, 138, 101]),
-        ("Umber", [131, 86, 63]), ("Deep", [84, 55, 46]),
+        ("Pale", [230, 199, 174]),
+        ("Olive", [185, 138, 101]),
+        ("Umber", [131, 86, 63]),
+        ("Deep", [84, 55, 46]),
     ];
     const HAIR: &[(&str, [u8; 3])] = &[
-        ("Charcoal", [41, 38, 39]), ("Ash", [117, 111, 105]),
-        ("Russet", [153, 86, 60]), ("Flaxen", [192, 160, 107]),
+        ("Charcoal", [41, 38, 39]),
+        ("Ash", [117, 111, 105]),
+        ("Russet", [153, 86, 60]),
+        ("Flaxen", [192, 160, 107]),
         ("Silver", [184, 181, 178]),
     ];
     const FABRIC: &[(&str, [u8; 3])] = &[
-        ("Charcoal", [57, 56, 59]), ("Slate", [52, 64, 74]),
-        ("Forest", [55, 74, 59]), ("Wine", [87, 56, 56]),
+        ("Charcoal", [57, 56, 59]),
+        ("Slate", [52, 64, 74]),
+        ("Forest", [55, 74, 59]),
+        ("Wine", [87, 56, 56]),
         ("Linen", [180, 167, 138]),
     ];
     const LEATHER: &[(&str, [u8; 3])] = &[
-        ("Black", [40, 39, 42]), ("Umber", [81, 59, 48]),
-        ("Russet", [128, 82, 59]), ("Weathered", [128, 112, 90]),
+        ("Black", [40, 39, 42]),
+        ("Umber", [81, 59, 48]),
+        ("Russet", [128, 82, 59]),
+        ("Weathered", [128, 112, 90]),
     ];
     const METAL: &[(&str, [u8; 3])] = &[
-        ("Iron", [119, 129, 138]), ("Dark steel", [76, 83, 91]),
-        ("Bronze", [152, 115, 75]), ("Silver", [181, 183, 181]),
+        ("Iron", [119, 129, 138]),
+        ("Dark steel", [76, 83, 91]),
+        ("Bronze", [152, 115, 75]),
+        ("Silver", [181, 183, 181]),
     ];
     const WOOD: &[(&str, [u8; 3])] = &[
-        ("Dark", [73, 55, 44]), ("Oak", [128, 96, 71]),
+        ("Dark", [73, 55, 44]),
+        ("Oak", [128, 96, 71]),
         ("Pale", [170, 138, 96]),
     ];
     const ACCENT: &[(&str, [u8; 3])] = &[
-        ("Gold", [165, 130, 75]), ("Crimson", [120, 59, 59]),
-        ("Verdigris", [57, 94, 84]), ("Bone", [194, 181, 148]),
+        ("Gold", [165, 130, 75]),
+        ("Crimson", [120, 59, 59]),
+        ("Verdigris", [57, 94, 84]),
+        ("Bone", [194, 181, 148]),
     ];
     const NEUTRAL: &[(&str, [u8; 3])] = &[
-        ("Charcoal", [48, 47, 49]), ("Slate", [91, 101, 112]),
-        ("Warm grey", [139, 128, 116]), ("Bone", [194, 181, 148]),
+        ("Charcoal", [48, 47, 49]),
+        ("Slate", [91, 101, 112]),
+        ("Warm grey", [139, 128, 116]),
+        ("Bone", [194, 181, 148]),
     ];
     match material.to_ascii_lowercase().as_str() {
         "skin" | "flesh" => SKIN,
