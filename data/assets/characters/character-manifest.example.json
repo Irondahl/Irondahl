@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "canvas_size": [
+    64,
+    96
+  ],
+  "parts": [
+    {
+      "id": "portrait.body.warden",
+      "slot": "body",
+      "asset": "parts/body/warden.png",
+      "layer": 10,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "fabric": "masks/body_warden_fabric.png",
+        "accent": "masks/body_warden_accent.png"
+      }
+    },
+    {
+      "id": "portrait.body.traveler",
+      "slot": "body",
+      "asset": "parts/body/traveler.png",
+      "layer": 10,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "fabric": "masks/body_traveler_fabric.png",
+        "leather": "masks/body_traveler_leather.png"
+      }
+    },
+    {
+      "id": "portrait.body.shroud",
+      "slot": "body",
+      "asset": "parts/body/shroud.png",
+      "layer": 10,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "fabric": "masks/body_shroud_fabric.png"
+      }
+    },
+    {
+      "id": "portrait.face.ashen",
+      "slot": "face",
+      "asset": "parts/face/ashen.png",
+      "layer": 20,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "skin": "masks/face_ashen_skin.png"
+      }
+    },
+    {
+      "id": "portrait.face.olive",
+      "slot": "face",
+      "asset": "parts/face/olive.png",
+      "layer": 20,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "skin": "masks/face_olive_skin.png"
+      }
+    },
+    {
+      "id": "portrait.face.pale",
+      "slot": "face",
+      "asset": "parts/face/pale.png",
+      "layer": 20,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "skin": "masks/face_pale_skin.png"
+      }
+    },
+    {
+      "id": "portrait.hair.charcoal_short",
+      "slot": "hair",
+      "asset": "parts/hair/charcoal_short.png",
+      "layer": 30,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "hair": "masks/hair_charcoal_hair.png"
+      }
+    },
+    {
+      "id": "portrait.hair.silver_long",
+      "slot": "hair",
+      "asset": "parts/hair/silver_long.png",
+      "layer": 30,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "hair": "masks/hair_silver_hair.png"
+      }
+    },
+    {
+      "id": "portrait.hair.russet_cropped",
+      "slot": "hair",
+      "asset": "parts/hair/russet_cropped.png",
+      "layer": 30,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "hair": "masks/hair_russet_hair.png"
+      }
+    },
+    {
+      "id": "portrait.headgear.hood",
+      "slot": "headgear",
+      "asset": "parts/headgear/hood.png",
+      "layer": 40,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "fabric": "masks/hood_fabric.png"
+      }
+    },
+    {
+      "id": "portrait.headgear.circlet",
+      "slot": "headgear",
+      "asset": "parts/headgear/circlet.png",
+      "layer": 40,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "metal": "masks/circlet_metal.png"
+      }
+    },
+    {
+      "id": "portrait.headgear.cap",
+      "slot": "headgear",
+      "asset": "parts/headgear/cap.png",
+      "layer": 40,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "leather": "masks/cap_leather.png"
+      }
+    },
+    {
+      "id": "portrait.accessory.scarf",
+      "slot": "accessory",
+      "asset": "parts/accessory/scarf.png",
+      "layer": 15,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "fabric": "masks/scarf_fabric.png"
+      }
+    },
+    {
+      "id": "portrait.accessory.pendant",
+      "slot": "accessory",
+      "asset": "parts/accessory/pendant.png",
+      "layer": 15,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "metal": "masks/pendant_metal.png"
+      }
+    },
+    {
+      "id": "portrait.accessory.fur_collar",
+      "slot": "accessory",
+      "asset": "parts/accessory/fur_collar.png",
+      "layer": 15,
+      "anchor": [
+        0,
+        0
+      ],
+      "canvas_size": [
+        64,
+        96
+      ],
+      "material_masks": {
+        "fabric": "masks/fur_collar_fabric.png"
+      }
+    }
+  ]
+}

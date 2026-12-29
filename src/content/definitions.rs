@@ -1,6 +1,6 @@
 use crate::model::{KnowledgeClaim, KnowledgeClaimBasis};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CampaignContent {
@@ -261,6 +261,9 @@ pub struct CharacterPartContent {
     /// The renderer can also derive a restrained default colour from the slot.
     #[serde(default)]
     pub spatial_placeholder_color: Option<[u8; 4]>,
+    /// Independent mod-aware grayscale coverage masks keyed by material ID.
+    #[serde(default)]
+    pub material_masks: BTreeMap<String, String>,
     /// Exact authoritative character-condition names that enable this spatial overlay.
     #[serde(default)]
     pub requires_conditions: Vec<String>,
@@ -884,6 +887,23 @@ impl CampaignContent {
                     "character part {} has an invalid portrait PNG asset reference",
                     part.id
                 ));
+            }
+            if !part.material_masks.is_empty()
+                && (part.asset.trim().is_empty()
+                    || part.selection == CharacterPartSelection::SpatialAppearance)
+            {
+                issues.push(format!(
+                    "character part {} defines material masks without a portrait asset",
+                    part.id
+                ));
+            }
+            for (material, mask_asset) in &part.material_masks {
+                if material.trim().is_empty() || !is_valid_character_part_asset(mask_asset) {
+                    issues.push(format!(
+                        "character part {} has an invalid material mask reference for {}",
+                        part.id, material
+                    ));
+                }
             }
             if part
                 .spatial_asset

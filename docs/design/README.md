@@ -37,8 +37,10 @@ This directory contains the detailed design contracts for Irondahl. These docume
 ## Presentation and content
 
 - [Presentation direction](presentation-direction.md) — visual language, HUD hierarchy, character hub, map presentation, feedback, and desktop/Android adaptation.
+- [Player Character Creation](character-creation.md) — the player-facing World, Identity, Appearance, and Review flow, preview fidelity, stable appearance selections, and interaction boundaries.
 - [World Map and Exploration Map](world-map-and-exploration-map.md) — complete cartographic world/region view, separate fogged player-navigation map, discovery boundaries, and shared geography.
 - [Pixel-art direction](pixel-art-direction.md) — artistic identity, perspective, composition, asset consistency, and production constraints.
+- [Character Asset Pipeline](character-asset-pipeline.md) — layered character assets, recolourable materials, masks, representation boundaries, and authoring metadata.
 - [Audio system](audio-system.md) — audio responsibilities, Verdandi integration, music/ambience/effects, sourcing, and provenance.
 - [Startup recovery and safe mode](startup-recovery-and-safe-mode.md) — startup diagnostics, failure reports, safe-mode entry, and recovery limits.
 - [Content system](../systems/content.md) — current content and mod-loading implementation, validation, and asset contracts.

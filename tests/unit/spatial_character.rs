@@ -186,3 +186,32 @@ fn anatomical_placeholder_slots_have_independent_footprints() {
     assert_eq!(alpha(&legs, 14, 40), 255);
     assert_eq!(alpha(&legs, 8, 25), 0);
 }
+
+#[test]
+fn preview_frame_extraction_uses_the_requested_row_major_atlas_cell() {
+    let mut atlas = vec![0; 4 * 4 * 4];
+    for y in 0..4usize {
+        for x in 0..4usize {
+            let offset = (y * 4 + x) * 4;
+            atlas[offset..offset + 4].copy_from_slice(&[(y * 4 + x) as u8, 0, 0, 255]);
+        }
+    }
+
+    let frame = extract_rgba_atlas_frame(4, 4, 2, 2, 2, 2, &atlas).unwrap();
+    assert_eq!(frame.len(), 2 * 2 * 4);
+    assert_eq!(
+        frame
+            .chunks_exact(4)
+            .map(|pixel| pixel[0])
+            .collect::<Vec<_>>(),
+        vec![8, 9, 12, 13]
+    );
+}
+
+#[test]
+fn preview_frame_extraction_rejects_invalid_atlas_contracts() {
+    let atlas = vec![0; 4 * 4 * 4];
+    assert!(extract_rgba_atlas_frame(4, 4, 2, 2, 2, 4, &atlas).is_none());
+    assert!(extract_rgba_atlas_frame(5, 4, 2, 2, 2, 0, &atlas).is_none());
+    assert!(extract_rgba_atlas_frame(4, 4, 2, 2, 2, 0, &atlas[..8]).is_none());
+}

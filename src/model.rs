@@ -535,6 +535,10 @@ pub struct Character {
     /// Stable modular portrait-part IDs selected during character creation.
     #[serde(default)]
     pub appearance_parts: Vec<String>,
+    /// Per-character RGB choices for materials used by layered portrait assets.
+    /// Missing entries use the material's stable default palette colour.
+    #[serde(default)]
+    pub appearance_materials: BTreeMap<String, [u8; 3]>,
     /// Evidence this character has personally examined and understood.
     /// World maps retain physical discoveries separately across lives.
     #[serde(default)]
@@ -654,6 +658,8 @@ pub struct CharacterAppearanceSnapshot {
     pub condition_names: Vec<String>,
     #[serde(default)]
     pub layers: Vec<CharacterAppearanceLayerSnapshot>,
+    #[serde(default)]
+    pub material_colors: BTreeMap<String, [u8; 3]>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
@@ -2160,6 +2166,7 @@ impl Character {
             name,
             title,
             appearance_parts: Vec::new(),
+            appearance_materials: BTreeMap::new(),
             known_evidence_ids: Vec::new(),
             known_conclusion_ids: Vec::new(),
             known_witness_reports: Vec::new(),

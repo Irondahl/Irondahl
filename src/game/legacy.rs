@@ -236,6 +236,7 @@ fn create_corpse(state: &mut GameState, epitaph: String) -> Corpse {
         &state.character.appearance_parts,
         &state.character.equipped_items,
         &condition_names,
+        &state.character.appearance_materials,
     );
     let equipped_items = mem::take(&mut state.character.equipped_items);
     let inventory = mem::take(&mut state.character.inventory);

@@ -286,11 +286,13 @@ pub(crate) struct CharacterPortraitLayerView {
     pub slot: String,
     pub asset: String,
     pub layer: i32,
+    pub material_masks: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct CharacterPortraitView {
     pub layers: Vec<CharacterPortraitLayerView>,
+    pub material_colors: std::collections::BTreeMap<String, [u8; 3]>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

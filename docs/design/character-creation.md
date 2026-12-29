@@ -1,0 +1,71 @@
+# Player Character Creation
+
+## Purpose
+
+Character creation is the player's first direct expression of a new life. It should feel like one coherent, character-centred process rather than a collection of disconnected controls. The creator is a player-facing lifecycle screen; Character Lab remains a developer tool.
+
+This specification improves presentation and interaction around the existing character, appearance, and campaign systems. It does not define a new character model.
+
+## Flow
+
+The creation flow has four navigable sections:
+
+1. **World** — name the world.
+2. **Identity** — enter the character's name and title.
+3. **Appearance** — inspect the character and choose supported appearance parts.
+4. **Review** — review the world, identity, and selected appearance before beginning the life.
+
+Changing sections must preserve all entered values and appearance selections. The player can navigate directly through the section tabs, use the existing keyboard controls, or use Android touch controls. Existing lifecycle Back/Cancel and new-campaign confirmation behavior remain authoritative. Confirmation must not activate controls beneath a modal dialog.
+
+The Review section presents only information backed by existing state and provides explicit Cancel and Begin Life actions. No biography, personality, background-selection, attribute-allocation, or other unsupported character system is implied. If a future background system is implemented, its presentation requires a separate design and gameplay contract.
+
+## Character preview
+
+The character preview is the primary visual element of the Appearance section and uses detailed portrait artwork as the canonical visual reference for the character's identity. It composes selected transparent portrait layers in authored draw order through the same stable-ID portrait resolver used by dialogue.
+
+The creator must not enlarge a low-resolution gameplay sprite to stand in for detailed character artwork. It updates immediately when a portrait selection changes and preserves authored portrait proportions and pixel-art edges.
+
+Spatial gameplay is a distinct presentation of the same character identity. It uses the directional animation profile and authored `spatial_asset` layers selected by the same stable IDs. Directional animation frames remain purpose-authored assets; the detailed portrait cannot be mechanically converted into missing side, back, or movement frames. Until matching spatial layers are authored, gameplay continues to use the existing four-direction whole-character atlas, with the static south-facing sprite as its fallback; modular slot placeholders remain provisional rather than competing appearance definitions.
+
+Portrait appearance and spatial-only anatomy remain independent selection modes, even if content reuses the same slot name. Portrait layers appear in dialogue and creation; spatial-only anatomy appears only in spatial actors. Both are resolved from stable selected IDs, but each renderer consumes only assets authored for its representation. A missing portrait PNG must not invalidate a spatial asset, and a missing spatial asset must not invalidate a portrait layer.
+
+## Appearance choices
+
+The merged campaign catalogue remains the only source of choices. The creator exposes the same player-selectable parts that the runtime resolver accepts:
+
+- Portrait appearance choices use the existing `appearance` selection mode and current tag/condition eligibility rules.
+- Spatial-only anatomy uses `spatial_appearance` and remains a separate selector from portrait appearance.
+- Condition overlays remain automatic and are not player appearance choices.
+- Explicit parts remain controlled by authoritative equipment or other existing selection sources.
+- Optional headgear/accessory none-choices continue to use their stable slot-specific markers.
+
+The selected part is identifiable by its current display label and selection position. Previous/next controls retain touch-friendly targets. Appearance-part selections are stored as stable IDs in `Character.appearance_parts`.
+
+Portrait parts may declare one or more named `material_masks`. The Appearance section exposes a palette row for each material ID used by eligible portrait parts, with previous/next controls and a live label for the selected colour. Palette selection updates the same preview composer used by dialogue. RGB choices are stored in `Character.appearance_materials`, and the player's dialogue portrait uses those saved values. NPC portraits use stable defaults. The creator does not guess regions in existing artwork: no colour controls are shown for parts until authored masks are provided.
+
+Only stable appearance IDs and RGB material choices are saved. Renderer handles, asset paths, mask pixels, and composed image data are never persisted. The new material map is defaulted during deserialization so older character saves keep the material defaults. Death appearance snapshots retain material choices as part of the former character's visual identity.
+
+The creation catalogue must use the same eligibility rules as runtime resolution. A choice that the runtime resolver would discard must never be offered as selectable. Distinct portrait and spatial selectors must not be merged merely because they share a slot name.
+
+## Identity and campaign initialization
+
+World name, character name, and character title are the supported creation fields. Empty values continue to use the established lifecycle defaults. The final Begin Life action passes those values, selected stable appearance IDs, and chosen material colours into the existing new-campaign initialization path.
+
+Campaign generation, character defaults, world bootstrap, save-path selection, and subsequent gameplay state ownership remain unchanged. The creator does not introduce biography, personality, background, or attribute-allocation systems. Existing saves remain readable through defaulted appearance material data.
+
+## Visual and platform direction
+
+Use the established onyx `#070707` background, dark Gothic stone surfaces, restrained bronze/gold accents, and Alegreya typography. Keep ornament subordinate to the character preview and readable controls.
+
+The layout must adapt to Android landscape and desktop. Preserve keyboard/mouse navigation, Android touch interaction, and the shared touch-target contract. Appearance choices scroll independently while the preview remains visible. Other content may scroll when the available height is limited; the preview must remain proportionate and must not be compressed into an unreadable strip.
+
+## Acceptance criteria
+
+1. Creation reads as one coherent World → Identity → Appearance → Review flow.
+2. The detailed portrait composition is prominent and updates immediately when portrait selections or material colours change.
+3. Preview output matches the portrait renderer used by dialogue.
+4. Spatial directional artwork remains independent and is never fabricated from portrait images.
+5. All choices are backed by existing content definitions and runtime eligibility rules.
+6. Appearance-part IDs and RGB material choices survive save/load; older saves resolve with default palettes.
+7. Keyboard, pointer, Android touch, Back/Cancel, and modal-confirmation behavior remain coherent.
+8. Missing material masks preserve the original portrait layer and do not prevent the game from running.

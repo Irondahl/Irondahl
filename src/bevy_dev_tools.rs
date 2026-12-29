@@ -424,6 +424,7 @@ fn build_preview_portrait(slots: &[CharacterLabSlot]) -> CharacterPortraitView {
             slot: part.slot.clone(),
             asset: part.asset.clone(),
             layer: part.layer,
+            material_masks: part.material_masks.clone(),
         })
         .collect::<Vec<_>>();
 
@@ -433,7 +434,10 @@ fn build_preview_portrait(slots: &[CharacterLabSlot]) -> CharacterPortraitView {
             .then_with(|| left.slot.cmp(&right.slot))
             .then_with(|| left.id.cmp(&right.id))
     });
-    CharacterPortraitView { layers }
+    CharacterPortraitView {
+        layers,
+        material_colors: std::collections::BTreeMap::new(),
+    }
 }
 
 fn cycle_index(current: usize, len: usize, direction: isize) -> usize {

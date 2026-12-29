@@ -60,6 +60,8 @@ fn death_moves_equipment_and_captures_a_renderer_neutral_corpse_snapshot() {
             asset: String::new(),
             spatial_asset: None,
             spatial_placeholder_color: Some([147, 139, 119, 255]),
+
+            material_masks: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,
@@ -171,6 +173,7 @@ fn recovered_corpse_gear_does_not_auto_equip_and_legacy_fields_default_empty() {
             character_part_ids: vec!["equipment.layer.ashen_pick".into()],
         }],
         appearance: crate::model::CharacterAppearanceSnapshot {
+            material_colors: std::collections::BTreeMap::new(),
             part_ids: vec!["equipment.layer.ashen_pick".into()],
             condition_names: vec!["Wounded".into()],
             layers: vec![crate::model::CharacterAppearanceLayerSnapshot {

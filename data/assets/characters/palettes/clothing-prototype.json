@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "materials": {
+    "skin": [
+      188,
+      150,
+      128
+    ],
+    "hair": [
+      72,
+      61,
+      54
+    ],
+    "wool": [
+      61,
+      79,
+      58
+    ],
+    "leather": [
+      83,
+      57,
+      42
+    ],
+    "metal": [
+      118,
+      119,
+      112
+    ],
+    "accent": [
+      104,
+      48,
+      55
+    ]
+  },
+  "notes": "Prototype palette values only; each entry is an RGB tint for the matching material class, not canonical production palette tokens."
+}

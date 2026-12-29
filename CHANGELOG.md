@@ -4,11 +4,61 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
-### v0.53.119: Bound Android process shutdown
+### v0.53.125: Mark intentional application exits cleanly for Crashview
 
-- Restrict post-destroy process termination to the explicit Bevy AppExit request; ordinary Activity destruction no longer schedules a process kill.
-- Send SIGTERM only after GameActivity and Activity teardown have unwound, retaining a bounded 750 ms forceful fallback for the stale process-global Bevy Android activity handle that prevents safe same-process relaunch.
-- Document the Android Activity, Bevy AppExit, save, audio, and process-termination ownership sequence. Bump Rust and Android metadata to 0.53.119 / 5300119.
+- Clear Crashview's running sentinel when Bevy emits an application-exit event, after the application-exit save system has run and before Android finishes the Activity.
+- Preserve Crashview's startup sentinel and healthy-startup detection, so a genuine startup failure or forced process termination before the game becomes healthy remains diagnosable.
+- Document the startup diagnostic and Android shutdown ordering.
+- Bump Rust and Android metadata to 0.53.125 / 5300125.
+
+### v0.53.124: Generate and integrate starter portrait material masks
+
+- Generate 17 aligned RGBA material masks from exact source-palette selections across all 15 bundled portrait parts.
+- Preserve dark outlines and excluded facial details; expose skin, hair, fabric, leather, metal, and accent regions without modifying source artwork.
+- Wire the generated masks into base campaign content and expand the example authoring manifest to cover every bundled portrait part.
+- Add `tools/generate_character_masks.py` for deterministic regeneration and stale-mask verification.
+- Bump Rust and Android metadata to 0.53.124 / 5300124.
+
+
+### v0.53.123: Integrate runtime character material masks and palettes
+
+- Add named per-material mask references to character-part content and validate their IDs and safe paths.
+- Apply mod-aware, dimension-checked RGBA8 sRGB masks in portrait composition while preserving source alpha, luminance, and highlights.
+- Persist per-character RGB material choices, expose supported palettes in the creator, and use the selected palette for the player's dialogue portrait; NPCs retain stable defaults.
+- Preserve palette values in death snapshots and keep older character/corpse saves compatible through defaulted fields.
+- Extend the authoring workbench to compose multiple independently masked materials and export validated manifests into runtime character-part content, including explicit mod asset references.
+- Keep portrait recolouring separate from spatial directional assets. The bundled portraits still require authored and visually reviewed mask files.
+- Bump Rust and Android metadata to 0.53.123 / 5300123.
+
+### v0.53.122: Make character material masks operational
+
+- Add manifest validation for unique stable IDs, required fields, safe asset paths, source/mask dimensions, and RGB palette values.
+- Apply per-material grayscale masks during layer composition while preserving source alpha; retain whole-layer recolouring for unmasked parts.
+- Correct luminance recolouring so shadows remain dark and source highlights are progressively retained instead of being artificially lifted.
+- Add a `validate` CLI command and reject duplicate slot selections.
+- Bump Rust and Android metadata to 0.53.122 / 5300122. No runtime renderer or save-schema changes.
+
+### v0.53.121: Establish modular character asset tooling
+
+- Add a Pillow-based workbench for deterministic sprite-grid extraction, luminance-preserving palette recolouring, mask-based material tinting, and manifest-driven layer composition.
+- Define a versioned example manifest for stable part IDs, slots, anchors, draw order, material classes, masks, and canvas dimensions. Keep it explicitly separate from the existing runtime content schema until runtime integration is designed.
+- Establish authoring rules for recolourable skin, hair, fabric, leather, and metal, with separate masks for facial features and other independently coloured regions.
+- Bump Rust and Android metadata to 0.53.121 / 5300121. No save schema or runtime renderer changes.
+
+### v0.53.120: Unify character presentation around canonical portrait identity
+
+- Make detailed portrait artwork the visual reference for character creation and dialogue. The creator now composites selected transparent portrait layers through the shared stable-ID portrait resolver instead of extracting a low-resolution gameplay sprite or showing geometric spatial placeholders.
+- Keep spatial gameplay as a distinct directional representation driven by the same selected appearance IDs and the existing four-direction whole-character atlas. Authored `spatial_asset` layers are representation-specific; portrait artwork is not treated as if it could generate missing directional frames. The static south-facing sprite remains only the fallback when the directional atlas is unavailable.
+- Document the fallback boundary: the generic south-facing sprite is not a competing character identity, and missing directional layer artwork remains a known asset-production gap.
+- Bump Rust and Android metadata to 0.53.120 / 5300120. No save schema change.
+
+### v0.53.119: Improve player character creation
+
+- Rework character creation into World, Identity, Appearance, and Review sections with clearer identity fields and a concise review of the supported character data.
+- Make the in-world character the focus of Appearance. The preview now uses the same stable-ID spatial resolver, modular atlas compositor, animation frame contract, and missing-asset fallbacks as gameplay.
+- Organize existing appearance slots into readable groups, display the selected part, and preserve independent portrait and spatial selectors even when they share a slot name. Creation options now use the exact eligibility rules accepted by runtime resolution.
+- Keep entered values and selections in lifecycle state across sections. Preserve the existing new-campaign, character, NPC generation, and save contracts; no save-envelope change.
+- Bump Rust and Android metadata to 0.53.119 / 5300119.
 
 ### v0.53.118: Correct start screen spacing and Load Game navigation
 

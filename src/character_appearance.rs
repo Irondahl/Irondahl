@@ -35,12 +35,96 @@ pub(crate) fn appearance_slot_choice_count(slot: &str, part_count: usize) -> usi
     }
 }
 
+/// Ordered, stable colour choices for a material. The first entry is its safe default.
+pub(crate) fn material_palette(material: &str) -> &'static [(&'static str, [u8; 3])] {
+    const SKIN: &[(&str, [u8; 3])] = &[
+        ("Pale", [230, 199, 174]),
+        ("Olive", [185, 138, 101]),
+        ("Umber", [131, 86, 63]),
+        ("Deep", [84, 55, 46]),
+    ];
+    const HAIR: &[(&str, [u8; 3])] = &[
+        ("Charcoal", [41, 38, 39]),
+        ("Ash", [117, 111, 105]),
+        ("Russet", [153, 86, 60]),
+        ("Flaxen", [192, 160, 107]),
+        ("Silver", [184, 181, 178]),
+    ];
+    const FABRIC: &[(&str, [u8; 3])] = &[
+        ("Charcoal", [57, 56, 59]),
+        ("Slate", [52, 64, 74]),
+        ("Forest", [55, 74, 59]),
+        ("Wine", [87, 56, 56]),
+        ("Linen", [180, 167, 138]),
+    ];
+    const LEATHER: &[(&str, [u8; 3])] = &[
+        ("Black", [40, 39, 42]),
+        ("Umber", [81, 59, 48]),
+        ("Russet", [128, 82, 59]),
+        ("Weathered", [128, 112, 90]),
+    ];
+    const METAL: &[(&str, [u8; 3])] = &[
+        ("Iron", [119, 129, 138]),
+        ("Dark steel", [76, 83, 91]),
+        ("Bronze", [152, 115, 75]),
+        ("Silver", [181, 183, 181]),
+    ];
+    const WOOD: &[(&str, [u8; 3])] = &[
+        ("Dark", [73, 55, 44]),
+        ("Oak", [128, 96, 71]),
+        ("Pale", [170, 138, 96]),
+    ];
+    const ACCENT: &[(&str, [u8; 3])] = &[
+        ("Gold", [165, 130, 75]),
+        ("Crimson", [120, 59, 59]),
+        ("Verdigris", [57, 94, 84]),
+        ("Bone", [194, 181, 148]),
+    ];
+    const NEUTRAL: &[(&str, [u8; 3])] = &[
+        ("Charcoal", [48, 47, 49]),
+        ("Slate", [91, 101, 112]),
+        ("Warm grey", [139, 128, 116]),
+        ("Bone", [194, 181, 148]),
+    ];
+    match material.to_ascii_lowercase().as_str() {
+        "skin" | "flesh" => SKIN,
+        "hair" | "fur" => HAIR,
+        "cloth" | "fabric" | "wool" | "linen" => FABRIC,
+        "leather" => LEATHER,
+        "metal" | "iron" | "steel" | "bronze" | "silver" => METAL,
+        "wood" => WOOD,
+        "accent" | "trim" => ACCENT,
+        _ => NEUTRAL,
+    }
+}
+
+pub(crate) fn default_material_colour(material: &str) -> [u8; 3] {
+    material_palette(material)[0].1
+}
+
+/// Materials offered in character creation, derived from eligible portrait parts.
+pub(crate) fn selectable_material_ids(parts: &[CharacterPartContent]) -> Vec<String> {
+    let mut materials = std::collections::BTreeSet::new();
+    for part in parts.iter().filter(|part| {
+        part.selection == crate::content::CharacterPartSelection::Appearance
+            && !part.asset.trim().is_empty()
+            && part.requires_tags.is_empty()
+            && part.excludes_tags.is_empty()
+            && part.requires_conditions.is_empty()
+            && part.excludes_conditions.is_empty()
+    }) {
+        materials.extend(part.material_masks.keys().cloned());
+    }
+    materials.into_iter().collect()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct CharacterPortraitLayer {
     pub id: String,
     pub slot: String,
     pub asset: String,
     pub layer: i32,
+    pub material_masks: BTreeMap<String, String>,
 }
 
 /// Stable, non-random defaults used for new players and saves created before
@@ -56,6 +140,56 @@ pub(crate) fn default_character_appearance_ids(parts: &[CharacterPartContent]) -
             .filter_map(|candidates| candidates.first().map(|part| part.id.clone())),
     );
     selected
+}
+
+/// Return independent player-selectable groups from the shared catalogue.
+/// Portrait and spatial selectors remain separate even when a mod reuses a slot,
+/// because both can contribute layers to the final in-world composition.
+pub(crate) fn selectable_player_appearance_groups(
+    parts: &[CharacterPartContent],
+) -> Vec<(
+    String,
+    crate::content::CharacterPartSelection,
+    Vec<CharacterPartContent>,
+)> {
+    let mut groups = Vec::new();
+    for (slot, candidates) in selectable_player_parts(parts) {
+        groups.push((
+            slot,
+            crate::content::CharacterPartSelection::Appearance,
+            candidates.into_iter().cloned().collect(),
+        ));
+    }
+    for (slot, candidates) in selectable_spatial_appearance_parts(parts) {
+        groups.push((
+            slot,
+            crate::content::CharacterPartSelection::SpatialAppearance,
+            candidates.into_iter().cloned().collect(),
+        ));
+    }
+    groups.sort_by(|left, right| {
+        left.0.cmp(&right.0).then_with(|| {
+            let rank = |selection| match selection {
+                crate::content::CharacterPartSelection::Appearance => 0,
+                crate::content::CharacterPartSelection::SpatialAppearance => 1,
+                _ => 2,
+            };
+            rank(left.1).cmp(&rank(right.1))
+        })
+    });
+    groups
+}
+
+pub(crate) fn player_appearance_choice_count(
+    slot: &str,
+    selection: crate::content::CharacterPartSelection,
+    part_count: usize,
+) -> usize {
+    if selection == crate::content::CharacterPartSelection::Appearance {
+        appearance_slot_choice_count(slot, part_count)
+    } else {
+        part_count
+    }
 }
 
 /// Resolve a player's explicitly selected part IDs without invoking NPC portrait
@@ -94,6 +228,7 @@ pub(crate) fn resolve_character_portrait(
             slot,
             asset: chosen.asset.clone(),
             layer: chosen.layer,
+            material_masks: chosen.material_masks.clone(),
         });
     }
     for part in parts.iter().filter(|part| {
@@ -107,6 +242,7 @@ pub(crate) fn resolve_character_portrait(
             slot: part.slot.clone(),
             asset: part.asset.clone(),
             layer: part.layer,
+            material_masks: part.material_masks.clone(),
         });
     }
     selected.sort_by(|left, right| {
@@ -198,6 +334,7 @@ fn resolve_explicit_spatial_parts(
             slot: part.slot.clone(),
             asset: String::new(),
             layer: part.layer,
+            material_masks: BTreeMap::new(),
         })
         .collect()
 }
@@ -245,6 +382,7 @@ fn resolve_spatial_appearance(
                 slot,
                 asset: String::new(),
                 layer: chosen.layer,
+                material_masks: BTreeMap::new(),
             })
         })
         .collect()
@@ -273,6 +411,7 @@ fn generate_spatial_appearance(
                         slot,
                         asset: String::new(),
                         layer: candidate.layer,
+                        material_masks: BTreeMap::new(),
                     });
                 }
                 draw -= weight;
@@ -325,6 +464,7 @@ fn resolve_condition_overlays(
                 slot: part.slot.clone(),
                 asset: part.asset.clone(),
                 layer: part.layer,
+                material_masks: part.material_masks.clone(),
             });
     }
     let mut overlays = overlays.into_values().collect::<Vec<_>>();
@@ -405,6 +545,7 @@ pub(crate) fn snapshot_character_appearance(
     appearance_part_ids: &[String],
     equipped_items: &[EquippedItem],
     condition_names: &[String],
+    material_colors: &BTreeMap<String, [u8; 3]>,
 ) -> CharacterAppearanceSnapshot {
     let part_ids = character_spatial_part_ids(appearance_part_ids, equipped_items);
     let layers = resolve_character_spatial_layers(parts, &part_ids, condition_names)
@@ -420,6 +561,7 @@ pub(crate) fn snapshot_character_appearance(
         part_ids,
         condition_names: condition_names.to_vec(),
         layers,
+        material_colors: material_colors.clone(),
     }
 }
 
@@ -528,6 +670,7 @@ pub(crate) fn generate_character_portrait(
             slot,
             asset: chosen.asset.clone(),
             layer: chosen.layer,
+            material_masks: chosen.material_masks.clone(),
         });
     }
 
