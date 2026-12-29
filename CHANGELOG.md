@@ -4,6 +4,12 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.127: Repair the fur-collar portrait asset
+
+- Replace the truncated fur-collar PNG, whose IDAT chunk ended before the declared image data and caused Bevy's decoder to report an unexpected end of file.
+- Rebuild the 64×96 RGBA collar using the existing authored fabric-mask silhouette, preserving the stable appearance ID and recolourable fabric region.
+- Bump Rust and Android metadata to 0.53.127 / 5300127.
+
 ### v0.53.126: Clarify appearance choices and repair cropped-hair recolouring
 
 - Present bundled hair choices by cut/length rather than baked-in colour names; keep colour selection in the hair palette.

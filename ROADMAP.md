@@ -16,6 +16,8 @@ Authored visual asset production is deliberately separate from functional develo
 
 ## Current development line — v0.53.x: world topology and spatial-world expansion
 
+**Added in v0.53.127:** repaired the truncated fur-collar portrait PNG using its existing fabric-mask silhouette, so Character Lab and runtime portrait composition can decode the accessory. Preserved its stable appearance ID and recolourable fabric region.
+
 **Added in v0.53.126:** clarified character-creation choice labels so hair choices describe cut/length and clothing is distinguished from spatial anatomy. Repaired the bundled cropped-hair material mask so the selected hair palette actually recolours it, without changing stable appearance IDs.
 
 **Added in v0.53.125:** explicitly mark Bevy application exits clean for Crashview after the exit-save system and before Android Activity teardown schedules its deliberate process kill. Keep the startup sentinel active until healthy startup or a clean application exit; genuine startup failures remain diagnosable.
