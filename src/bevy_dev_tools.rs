@@ -115,7 +115,6 @@ fn benchmark_asset_references(scale: u8) -> &'static [&'static str] {
     }
 }
 
-
 #[cfg(test)]
 fn lab_workspace_node() -> Node {
     Node {
@@ -2486,9 +2485,15 @@ fn render_character_lab(
             "Temporary portrait sandbox. Changes never touch campaign characters or content files.",
         );
         let workspace = bevy_presentation::spawn_workspace(commands, root);
-        commands.entity(workspace.root).insert(CharacterLabWorkspace);
-        commands.entity(workspace.primary).insert(CharacterLabViewerHost);
-        commands.entity(workspace.inspector).insert(CharacterLabControlsHost);
+        commands
+            .entity(workspace.root)
+            .insert(CharacterLabWorkspace);
+        commands
+            .entity(workspace.primary)
+            .insert(CharacterLabViewerHost);
+        commands
+            .entity(workspace.inspector)
+            .insert(CharacterLabControlsHost);
         (root, workspace.root, workspace.primary, workspace.inspector)
     };
 
@@ -3626,7 +3631,11 @@ fn render_world_lab(
         commands,
         controls,
         "Spatial layout",
-        if state.world_lab.shrine_layout { "Old Shrine chamber" } else { "Procedural" },
+        if state.world_lab.shrine_layout {
+            "Old Shrine chamber"
+        } else {
+            "Procedural"
+        },
         3,
         "choice",
         navigation.selected,
@@ -3715,7 +3724,9 @@ fn render_world_lab(
             WORLD_LAB_ACTIONS[index].1,
         );
         if navigation.selected == index {
-            commands.entity(button).insert(bevy_presentation::UiSelected);
+            commands
+                .entity(button)
+                .insert(bevy_presentation::UiSelected);
         }
     }
 
@@ -3727,7 +3738,9 @@ fn render_world_lab(
             WORLD_LAB_ACTIONS[index].1,
         );
         if navigation.selected == index {
-            commands.entity(button).insert(bevy_presentation::UiSelected);
+            commands
+                .entity(button)
+                .insert(bevy_presentation::UiSelected);
         }
     }
 }
@@ -3756,10 +3769,10 @@ fn render_world_lab_editor(
             .map(world_lab_terrain_name)
             .unwrap_or("Outside map");
         let selected_value = match state.world_lab_editor_tool {
-            WorldLabEditorTool::Prop => world_lab_prop_name(
-                state.world_lab_prop_kind.unwrap_or(SpatialPropKind::Pillar),
-            )
-            .to_string(),
+            WorldLabEditorTool::Prop => {
+                world_lab_prop_name(state.world_lab_prop_kind.unwrap_or(SpatialPropKind::Pillar))
+                    .to_string()
+            }
             WorldLabEditorTool::PointOfInterest => "Point of interest".to_string(),
             WorldLabEditorTool::Passage => selected_world_lab_destination(state)
                 .map(|(_, name)| name.to_string())
@@ -3939,11 +3952,7 @@ fn render_world_lab_editor(
             None,
             "Generate a map first.",
         );
-        bevy_presentation::spawn_muted_label(
-            commands,
-            controls,
-            "No temporary map is available.",
-        );
+        bevy_presentation::spawn_muted_label(commands, controls, "No temporary map is available.");
     }
     if let Some(status) = state.world_lab_status.as_deref() {
         bevy_presentation::spawn_muted_label(commands, controls, status);
@@ -3958,7 +3967,6 @@ fn render_world_lab_editor(
         }
     }
 }
-
 
 fn render_world_lab_fixtures(
     commands: &mut Commands,
@@ -3992,21 +4000,29 @@ fn render_world_lab_fixtures(
         }
     } else if state.world_lab_fixtures.is_empty() {
         bevy_presentation::spawn_muted_label(
-            commands, preview_panel,
+            commands,
+            preview_panel,
             "No fixtures are available yet. Save a generated map or import a .json fixture.",
         );
     }
     if state.world_lab_fixtures.is_empty() {
         bevy_presentation::spawn_muted_label(
-            commands, controls, "No fixtures found. Save the current map or import a .json fixture.",
+            commands,
+            controls,
+            "No fixtures found. Save the current map or import a .json fixture.",
         );
     }
     for (index, fixture) in state.world_lab_fixtures.iter().enumerate() {
         let button = bevy_presentation::spawn_compact_action_button(
-            commands, controls, index, &fixture.name,
+            commands,
+            controls,
+            index,
+            &fixture.name,
         );
         if navigation.selected == index {
-            commands.entity(button).insert(bevy_presentation::UiSelected);
+            commands
+                .entity(button)
+                .insert(bevy_presentation::UiSelected);
         }
         if fixture.error.is_some() {
             bevy_presentation::spawn_muted_label(commands, controls, &fixture.details);
@@ -4044,9 +4060,7 @@ fn render_world_lab_fixtures(
         "Back to World Lab",
     );
     if navigation.selected == back_index {
-        commands
-            .entity(back)
-            .insert(bevy_presentation::UiSelected);
+        commands.entity(back).insert(bevy_presentation::UiSelected);
     }
     if let Some(status) = state.world_lab_status.as_deref() {
         bevy_presentation::spawn_muted_label(commands, controls, status);

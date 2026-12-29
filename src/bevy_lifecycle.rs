@@ -2525,7 +2525,9 @@ fn render_creation_appearance(
         commands,
         content,
         &category_labels,
-        lifecycle.selected_appearance_category.min(categories.len().saturating_sub(1)),
+        lifecycle
+            .selected_appearance_category
+            .min(categories.len().saturating_sub(1)),
         4,
     );
     let workspace = bevy_presentation::spawn_workspace(commands, content);

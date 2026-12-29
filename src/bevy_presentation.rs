@@ -1156,8 +1156,8 @@ fn adapt_workspace_layout(
     const COMPACT_WIDTH: f32 = 440.0;
     const WIDE_INSPECTOR_BREAKPOINT: f32 = 760.0;
     const LANDSCAPE_RATIO: f32 = 1.25;
-    let compact = window.width() < COMPACT_WIDTH
-        || window.width() < window.height() * LANDSCAPE_RATIO;
+    let compact =
+        window.width() < COMPACT_WIDTH || window.width() < window.height() * LANDSCAPE_RATIO;
     let narrow_landscape = !compact && window.width() < WIDE_INSPECTOR_BREAKPOINT;
 
     for (mut node, region) in &mut nodes {
