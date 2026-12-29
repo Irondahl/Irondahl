@@ -39,7 +39,7 @@ The merged campaign catalogue remains the only source of choices. The creator ex
 - Explicit parts remain controlled by authoritative equipment or other existing selection sources.
 - Optional headgear/accessory none-choices continue to use their stable slot-specific markers.
 
-The selected part is identifiable by its current display label and selection position. Previous/next controls retain touch-friendly targets. Appearance-part selections are stored as stable IDs in `Character.appearance_parts`.
+The selected part is identifiable by a style-focused display label and selection position; hair labels describe cut/length, while the separate material palette controls colour. Clothing choices are grouped and labelled as clothing rather than anatomy. Previous/next controls retain touch-friendly targets. Appearance-part selections are stored as stable IDs in `Character.appearance_parts`.
 
 Portrait parts may declare one or more named `material_masks`. The Appearance section exposes a palette row for each material ID used by eligible portrait parts, with previous/next controls and a live label for the selected colour. Palette selection updates the same preview composer used by dialogue. RGB choices are stored in `Character.appearance_materials`, and the player's dialogue portrait uses those saved values. NPC portraits use stable defaults. The creator does not guess regions in existing artwork: no colour controls are shown for parts until authored masks are provided.
 
