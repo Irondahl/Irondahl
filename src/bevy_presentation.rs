@@ -66,12 +66,12 @@ pub(crate) const UI_START_MENU_ACTION_MIN_WIDTH_PX: f32 = 240.0;
 #[derive(Component)]
 pub struct UiSurface;
 
-#[derive(Component)]
-pub(crate) struct UiWorkspaceSplit;
-#[derive(Component)]
-pub(crate) struct UiWorkspacePrimary;
-#[derive(Component)]
-pub(crate) struct UiWorkspaceInspector;
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+enum UiWorkspaceRegion {
+    Split,
+    Primary,
+    Inspector,
+}
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct UiWorkspaceParts {
@@ -1044,7 +1044,7 @@ pub(crate) fn spawn_workspace(commands: &mut Commands, parent: Entity) -> UiWork
         .id();
     let split = commands
         .spawn((
-            UiWorkspaceSplit,
+            UiWorkspaceRegion::Split,
             Node {
                 width: percent(100),
                 min_width: px(0),
@@ -1060,7 +1060,7 @@ pub(crate) fn spawn_workspace(commands: &mut Commands, parent: Entity) -> UiWork
         .id();
     let primary = commands
         .spawn((
-            UiWorkspacePrimary,
+            UiWorkspaceRegion::Primary,
             UiSurface,
             TouchScrollablePanel,
             Node {
@@ -1086,7 +1086,7 @@ pub(crate) fn spawn_workspace(commands: &mut Commands, parent: Entity) -> UiWork
         .id();
     let inspector = commands
         .spawn((
-            UiWorkspaceInspector,
+            UiWorkspaceRegion::Inspector,
             UiSurface,
             TouchScrollablePanel,
             Node {
@@ -1151,81 +1151,94 @@ pub(crate) fn spawn_workspace_action_bar(commands: &mut Commands, parent: Entity
 
 fn adapt_workspace_layout(
     window: Single<&Window, With<PrimaryWindow>>,
-    mut nodes: Query<
-        (
-            &mut Node,
-            Option<&UiWorkspaceSplit>,
-            Option<&UiWorkspacePrimary>,
-            Option<&UiWorkspaceInspector>,
-        ),
-        Or<(
-            With<UiWorkspaceSplit>,
-            With<UiWorkspacePrimary>,
-            With<UiWorkspaceInspector>,
-        )>,
-    >,
+    mut nodes: Query<(&mut Node, &UiWorkspaceRegion)>,
 ) {
-    const COMPACT_WIDTH: f32 = 760.0;
-    const LANDSCAPE_RATIO: f32 = 1.2;
+    const COMPACT_WIDTH: f32 = 440.0;
+    const WIDE_INSPECTOR_BREAKPOINT: f32 = 760.0;
+    const LANDSCAPE_RATIO: f32 = 1.25;
     let compact = window.width() < COMPACT_WIDTH
         || window.width() < window.height() * LANDSCAPE_RATIO;
-    for (mut node, split, primary, inspector) in &mut nodes {
-        if split.is_some() {
-            let direction = if compact {
-                FlexDirection::Column
-            } else {
-                FlexDirection::Row
-            };
-            if node.flex_direction != direction {
-                node.flex_direction = direction;
+    let narrow_landscape = !compact && window.width() < WIDE_INSPECTOR_BREAKPOINT;
+
+    for (mut node, region) in &mut nodes {
+        match region {
+            UiWorkspaceRegion::Split => {
+                let direction = if compact {
+                    FlexDirection::Column
+                } else {
+                    FlexDirection::Row
+                };
+                if node.flex_direction != direction {
+                    node.flex_direction = direction;
+                }
             }
-        } else if primary.is_some() {
-            let width = if compact { percent(100) } else { percent(0) };
-            let height = if compact { percent(56) } else { percent(100) };
-            if node.width != width {
-                node.width = width;
+            UiWorkspaceRegion::Primary => {
+                let width = if compact { percent(100) } else { percent(0) };
+                let height = if compact { percent(56) } else { percent(100) };
+                if node.width != width {
+                    node.width = width;
+                }
+                if node.height != height {
+                    node.height = height;
+                }
+                if node.flex_basis != px(0) {
+                    node.flex_basis = px(0);
+                }
+                if node.flex_grow != 1.0 {
+                    node.flex_grow = 1.0;
+                }
+                if node.flex_shrink != 1.0 {
+                    node.flex_shrink = 1.0;
+                }
             }
-            if node.height != height {
-                node.height = height;
-            }
-            if node.flex_basis != px(0) {
-                node.flex_basis = px(0);
-            }
-            if node.flex_grow != 1.0 {
-                node.flex_grow = 1.0;
-            }
-            if node.flex_shrink != 1.0 {
-                node.flex_shrink = 1.0;
-            }
-        } else if inspector.is_some() {
-            let width = if compact { percent(100) } else { percent(36) };
-            let height = if compact { percent(44) } else { percent(100) };
-            let min_width = if compact { px(0) } else { px(220) };
-            let max_width = if compact { percent(100) } else { px(420) };
-            let min_height = if compact { px(144) } else { px(0) };
-            if node.width != width {
-                node.width = width;
-            }
-            if node.height != height {
-                node.height = height;
-            }
-            if node.min_width != min_width {
-                node.min_width = min_width;
-            }
-            if node.max_width != max_width {
-                node.max_width = max_width;
-            }
-            if node.min_height != min_height {
-                node.min_height = min_height;
-            }
-            if node.flex_basis != px(0) {
-                node.flex_basis = px(0);
-            }
-            if node.flex_grow != 0.0 {
-                node.flex_grow = 0.0;
-            }
-            if node.flex_shrink != 0.0 {
-                node.flex_shrink = 0.0;
+            UiWorkspaceRegion::Inspector => {
+                let width = if compact {
+                    percent(100)
+                } else if narrow_landscape {
+                    percent(48)
+                } else {
+                    percent(36)
+                };
+                let height = if compact { percent(44) } else { percent(100) };
+                let min_width = if compact {
+                    px(0)
+                } else if narrow_landscape {
+                    px(200)
+                } else {
+                    px(220)
+                };
+                let max_width = if compact {
+                    percent(100)
+                } else if narrow_landscape {
+                    px(340)
+                } else {
+                    px(420)
+                };
+                let min_height = if compact { px(144) } else { px(0) };
+                if node.width != width {
+                    node.width = width;
+                }
+                if node.height != height {
+                    node.height = height;
+                }
+                if node.min_width != min_width {
+                    node.min_width = min_width;
+                }
+                if node.max_width != max_width {
+                    node.max_width = max_width;
+                }
+                if node.min_height != min_height {
+                    node.min_height = min_height;
+                }
+                if node.flex_basis != px(0) {
+                    node.flex_basis = px(0);
+                }
+                if node.flex_grow != 0.0 {
+                    node.flex_grow = 0.0;
+                }
+                if node.flex_shrink != 0.0 {
+                    node.flex_shrink = 0.0;
+                }
             }
         }
     }
@@ -1824,8 +1837,6 @@ fn option_value_node() -> Node {
     }
 }
 
-/// Creates the shared landscape option row: the option name stays on the left
-/// and its controls stay together on the right.
 /// Creates a grouped four-way cursor control without presenting movement as a menu list.
 pub(crate) fn spawn_directional_pad(
     commands: &mut Commands,
@@ -1891,8 +1902,6 @@ pub(crate) fn spawn_directional_pad(
     pad
 }
 
-pub fn spawn_option_row(commands: &mut Commands, parent: Entity) -> OptionRowSlots {
-
 /// Creates a text-based choice row with shared touch-sized previous/next actions.
 pub(crate) fn spawn_inline_selector(
     commands: &mut Commands,
@@ -1937,6 +1946,8 @@ pub(crate) fn spawn_inline_value_control(
     slots.row
 }
 
+/// Creates the shared landscape option row: the option name stays on the left
+/// and its controls stay together on the right.
 pub fn spawn_option_row(commands: &mut Commands, parent: Entity) -> OptionRowSlots {
     let row = commands
         .spawn((

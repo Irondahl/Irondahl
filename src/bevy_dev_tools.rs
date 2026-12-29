@@ -3705,12 +3705,26 @@ fn render_world_lab(
         bevy_presentation::spawn_muted_label(commands, controls, status);
     }
 
-    for (index, (_, label)) in WORLD_LAB_ACTIONS.iter().enumerate().skip(5) {
+    bevy_presentation::spawn_label(commands, controls, "OTHER TOOLS");
+    let utility_bar = bevy_presentation::spawn_option_footer(commands, controls);
+    for index in [8, 9, 10] {
+        let button = bevy_presentation::spawn_compact_action_button(
+            commands,
+            utility_bar,
+            index,
+            WORLD_LAB_ACTIONS[index].1,
+        );
+        if navigation.selected == index {
+            commands.entity(button).insert(bevy_presentation::UiSelected);
+        }
+    }
+
+    for index in [5, 6, 7, 11] {
         let button = bevy_presentation::spawn_compact_action_button(
             commands,
             action_bar,
             index,
-            *label,
+            WORLD_LAB_ACTIONS[index].1,
         );
         if navigation.selected == index {
             commands.entity(button).insert(bevy_presentation::UiSelected);
