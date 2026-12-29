@@ -26,11 +26,12 @@ The built-in palettes are deliberately restrained and can be replaced per materi
 
 ## Authoring workbench
 
-`tools/character_assets.py` provides deterministic grid extraction, luminance-preserving recolouring, multiple independent material masks, validation, and manifest-driven composition. The example manifest uses a per-part `material_masks` map. Legacy `material` / `colour_mask` entries remain readable by the workbench.
+`tools/character_assets.py` provides deterministic grid extraction, luminance-preserving recolouring, multiple independent material masks, validation, and manifest-driven composition. `tools/generate_character_masks.py` builds the bundled starter masks from exact source-palette selections and verifies them with `--check`. The example manifest uses a per-part `material_masks` map. Legacy `material` / `colour_mask` entries remain readable by the workbench.
 
 Validate a manifest with:
 
 ```sh
+python tools/generate_character_masks.py --check
 python tools/character_assets.py validate <manifest.json> <asset-root> [--palette <palette.json>]
 ```
 
@@ -49,4 +50,4 @@ Each asset and mask must have documented provenance and a compatible licence. Wo
 
 ## Current content boundary
 
-The runtime now supports material masks and per-character portrait palettes, but the bundled starter portraits do not yet ship authored mask files. Therefore the new colour controls appear when content supplies masks; the feature does not recolour existing bundled artwork by guessing regions. Producing and visually reviewing the initial face, hair, and clothing masks remains a content-authoring task, not a runtime integration blocker.
+The bundled 64×96 starter portrait layers now ship with 17 generated RGBA material masks across 15 parts. The masks are derived from each source image's exact authored palette: skin, hair, fabric, leather, metal, and accent regions are selected independently, while dark outlines and excluded facial details remain untouched. `tools/generate_character_masks.py` regenerates the masks deterministically and supports `--check` to detect stale outputs. The runtime manifest and `data/base_content.json` reference these files directly. These are palette-segmented masks for the current artwork, not semantic segmentation; inspect the results in-game before treating every region as final. Spatial directional art remains separately authored.
