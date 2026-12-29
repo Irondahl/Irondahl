@@ -972,7 +972,9 @@ fn load_portrait_reference_image(
 }
 
 fn recolour_portrait_material(source: &mut [u8], mask: &[u8], colour: [u8; 3]) {
-    for (pixel, mask_pixel) in source.chunks_exact_mut(4).zip(mask.chunks_exact(4)) {
+    let (source_pixels, _) = source.as_chunks_mut::<4>();
+    let (mask_pixels, _) = mask.as_chunks::<4>();
+    for (pixel, mask_pixel) in source_pixels.iter_mut().zip(mask_pixels.iter()) {
         let mask_luminance = (u16::from(mask_pixel[0]) * 54
             + u16::from(mask_pixel[1]) * 183
             + u16::from(mask_pixel[2]) * 19)
