@@ -51,7 +51,7 @@ For authored audio in the future, the host remains responsible for loading/decod
 
 ## Application shutdown
 
-Android's Quit action first pauses Verdandi's music transport and mutes the music, effects, and ambience output paths. It then emits Bevy's normal `AppExit` message. The Android Activity is finished only after a follow-up lifecycle system observes that message, allowing Bevy's application runner to stop and release Verdandi's endless `AudioPlayer` source instead of leaving playback active after the task disappears. Keep platform Activity teardown downstream of `AppExit`; gameplay input must not finish the Activity directly.
+Android's Quit action first pauses Verdandi's music transport and mutes the music, effects, and ambience output paths. It then emits Bevy's normal `AppExit` message. The Android Activity is finished only after a follow-up lifecycle system observes that message, allowing Bevy's application runner to stop and release Verdandi's endless `AudioPlayer` source instead of leaving playback active after the task disappears. Keep platform Activity teardown downstream of `AppExit`; gameplay input must not finish the Activity directly. The subsequent Activity and process teardown sequence, including the SIGTERM request and bounded forceful fallback, is specified in [Android Lifecycle](android-lifecycle.md).
 
 ## Preferences and persistence
 

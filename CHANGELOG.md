@@ -4,6 +4,12 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.119: Bound Android process shutdown
+
+- Restrict post-destroy process termination to the explicit Bevy AppExit request; ordinary Activity destruction no longer schedules a process kill.
+- Send SIGTERM only after GameActivity and Activity teardown have unwound, retaining a bounded 750 ms forceful fallback for the stale process-global Bevy Android activity handle that prevents safe same-process relaunch.
+- Document the Android Activity, Bevy AppExit, save, audio, and process-termination ownership sequence. Bump Rust and Android metadata to 0.53.119 / 5300119.
+
 ### v0.53.118: Correct start screen spacing and Load Game navigation
 
 - Remove the oversized start-screen emblem so the menu no longer loses vertical space to a fixed 220-pixel image.
