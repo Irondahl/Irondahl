@@ -40,6 +40,13 @@ MASK_RULES: dict[str, dict[str, set[tuple[int, int, int]]]] = {
 }
 
 
+MASK_FILE_STEMS = {
+    "hair/charcoal_short": "hair_charcoal",
+    "hair/silver_long": "hair_silver",
+    "hair/russet_cropped": "hair_russet",
+}
+
+
 def generate(source_root: Path, output_root: Path, check: bool = False) -> int:
     count_written = 0
     for part, materials in MASK_RULES.items():
@@ -74,7 +81,7 @@ def generate(source_root: Path, output_root: Path, check: bool = False) -> int:
             if selected == 0:
                 raise ValueError(f"{part}/{material}: empty mask")
 
-            destination = output_root / f"{part.replace('/', '_')}_{material}.png"
+            destination = output_root / f"{MASK_FILE_STEMS.get(part, part.replace('/', '_'))}_{material}.png"
             if check:
                 if not destination.is_file():
                     raise FileNotFoundError(f"missing generated mask: {destination}")
