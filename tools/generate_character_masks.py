@@ -44,6 +44,12 @@ MASK_FILE_STEMS = {
     "hair/charcoal_short": "hair_charcoal",
     "hair/silver_long": "hair_silver",
     "hair/russet_cropped": "hair_russet",
+    "headgear/hood": "hood",
+    "headgear/circlet": "circlet",
+    "headgear/cap": "cap",
+    "accessory/scarf": "scarf",
+    "accessory/pendant": "pendant",
+    "accessory/fur_collar": "fur_collar",
 }
 
 
