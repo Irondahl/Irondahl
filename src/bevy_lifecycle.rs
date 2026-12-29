@@ -2780,7 +2780,7 @@ fn humanize_appearance_token(value: &str) -> String {
         .next()
         .unwrap_or(value);
     token
-        .split(|character| character == '_' || character == '-')
+        .split(['_', '-'])
         .filter(|word| !word.is_empty())
         .map(|word| {
             let mut characters = word.chars();
