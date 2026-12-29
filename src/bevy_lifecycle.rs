@@ -2775,10 +2775,7 @@ fn creation_appearance_choice_label(slot: &CreationAppearanceSlot) -> String {
 }
 
 fn humanize_appearance_token(value: &str) -> String {
-    let token = value
-        .rsplit(['.', ':', '/', '\\'])
-        .next()
-        .unwrap_or(value);
+    let token = value.rsplit(['.', ':', '/', '\\']).next().unwrap_or(value);
     token
         .split(['_', '-'])
         .filter(|word| !word.is_empty())
