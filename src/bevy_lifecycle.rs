@@ -2370,6 +2370,20 @@ fn render_creation(
         &["World", "Identity", "Appearance", "Review"],
         lifecycle.creation_tab,
     );
+    // Keep nested appearance navigation with the fixed creation-section tabs.
+    if lifecycle.creation_tab == 2 {
+        let categories = creation_appearance_categories(lifecycle);
+        let category_labels = categories.iter().map(String::as_str).collect::<Vec<_>>();
+        bevy_presentation::spawn_tab_strip_with_offset(
+            commands,
+            panel,
+            &category_labels,
+            lifecycle
+                .selected_appearance_category
+                .min(categories.len().saturating_sub(1)),
+            4,
+        );
+    }
     let tab_content = bevy_presentation::spawn_tab_content(commands, panel);
     commands
         .entity(tab_content)
@@ -2636,17 +2650,6 @@ fn render_creation_appearance_controls(
     lifecycle: &LifecycleState,
 ) {
     let categories = creation_appearance_categories(lifecycle);
-    let category_labels = categories.iter().map(String::as_str).collect::<Vec<_>>();
-    bevy_presentation::spawn_tab_strip_with_offset(
-        commands,
-        controls,
-        &category_labels,
-        lifecycle
-            .selected_appearance_category
-            .min(categories.len().saturating_sub(1)),
-        4,
-    );
-
     let selected_category = categories
         .get(lifecycle.selected_appearance_category)
         .map(String::as_str)
