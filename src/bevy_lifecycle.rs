@@ -2618,9 +2618,7 @@ fn render_creation_previews(
                     },
                 ))
                 .id();
-            commands
-                .entity(previews.spatial_canvas)
-                .add_child(sprite);
+            commands.entity(previews.spatial_canvas).add_child(sprite);
         }
         None => {
             bevy_presentation::spawn_muted_label(
