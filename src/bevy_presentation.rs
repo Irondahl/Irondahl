@@ -1251,22 +1251,24 @@ fn adapt_workspace_layout(
     }
 }
 
-fn adapt_option_rows(
-    mut nodes: Query<
-        (
-            &mut Node,
-            &ComputedNode,
-            Option<&UiOptionRow>,
-            Option<&OptionRowLabelSlot>,
-            Option<&OptionRowControlsSlot>,
-        ),
-        Or<(
-            With<UiOptionRow>,
-            With<OptionRowLabelSlot>,
-            With<OptionRowControlsSlot>,
-        )>,
-    >,
-) {
+type AdaptOptionRowsQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static mut Node,
+        &'static ComputedNode,
+        Option<&'static UiOptionRow>,
+        Option<&'static OptionRowLabelSlot>,
+        Option<&'static OptionRowControlsSlot>,
+    ),
+    Or<(
+        With<UiOptionRow>,
+        With<OptionRowLabelSlot>,
+        With<OptionRowControlsSlot>,
+    )>,
+>;
+
+fn adapt_option_rows(mut nodes: AdaptOptionRowsQuery<'_, '_>) {
     const STACKED_ROW_BREAKPOINT_PX: f32 = 360.0;
 
     for (mut node, computed, row, label, controls) in &mut nodes {
