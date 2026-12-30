@@ -16,7 +16,7 @@ Authored visual asset production is deliberately separate from functional develo
 
 ## Current development line — v0.53.x: world topology and spatial-world expansion
 
-**Added in v0.53.133:** keep New Game appearance-category tabs in the fixed navigation area directly beneath the overall creation tabs. Give every shared scroll panel an explicit right-padding gutter for the custom Gothic scrollbar, with the rail inset inside that empty space rather than sharing the content layout. Add a cached incremental `fast-dev` profile for manually dispatched desktop and Android development builds, retain all-feature Clippy with per-PR incremental compiler state, and keep tagged releases on the existing optimized release profile.
+**Added in v0.53.133:** keep New Game appearance-category tabs in the fixed navigation area directly beneath the overall creation tabs. Give every shared scroll panel an explicit right-padding gutter for the custom Gothic scrollbar, with the rail inset inside that empty space rather than sharing the content layout. Add a cached incremental `fast-dev` profile for manually dispatched desktop and Android development builds, retain all-feature Clippy with per-PR incremental compiler state, cache the pinned Android NDK, and keep tagged releases on the existing optimized release profile.
 
 **Completed in v0.53.132:** New Game keeps the detailed portrait and the actual authored spatial character composition visible on every creation section. Shared preview-region and stacked-selector primitives provide consistent presentation; spatial anatomy changes update the spatial preview immediately.
 
