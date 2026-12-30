@@ -2042,6 +2042,158 @@ pub(crate) fn spawn_inline_selector(
     slots.row
 }
 
+/// Creates a reusable character preview with portrait and spatial representations.
+pub(crate) struct CharacterPreviewRegions {
+    pub(crate) portrait_region: Entity,
+    pub(crate) portrait_canvas: Entity,
+    pub(crate) spatial_region: Entity,
+    pub(crate) spatial_canvas: Entity,
+}
+
+pub(crate) fn spawn_character_preview_pair(
+    commands: &mut Commands,
+    parent: Entity,
+) -> CharacterPreviewRegions {
+    let pair = commands
+        .spawn(Node {
+            width: percent(100),
+            height: Val::Auto,
+            min_width: px(0),
+            min_height: px(0),
+            flex_grow: 1.0,
+            flex_shrink: 1.0,
+            flex_direction: FlexDirection::Row,
+            column_gap: responsive_compact_gap(),
+            align_items: AlignItems::Stretch,
+            ..default()
+        })
+        .id();
+
+    let portrait_region = spawn_character_preview_region(commands, pair, "PORTRAIT");
+    let spatial_region = spawn_character_preview_region(commands, pair, "SPATIAL MODEL");
+    let portrait_canvas = spawn_character_preview_canvas(commands, portrait_region);
+    let spatial_canvas = spawn_character_preview_canvas(commands, spatial_region);
+    commands.entity(parent).add_child(pair);
+
+    CharacterPreviewRegions {
+        portrait_region,
+        portrait_canvas,
+        spatial_region,
+        spatial_canvas,
+    }
+}
+
+fn spawn_character_preview_region(
+    commands: &mut Commands,
+    parent: Entity,
+    heading: &str,
+) -> Entity {
+    let region = commands
+        .spawn(Node {
+            width: percent(50),
+            height: percent(100),
+            min_width: px(0),
+            min_height: px(0),
+            flex_grow: 1.0,
+            flex_shrink: 1.0,
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            row_gap: responsive_compact_gap(),
+            ..default()
+        })
+        .id();
+    spawn_label(commands, region, heading);
+    commands.entity(parent).add_child(region);
+    region
+}
+
+fn spawn_character_preview_canvas(commands: &mut Commands, parent: Entity) -> Entity {
+    let canvas = commands
+        .spawn((
+            Node {
+                width: Val::Auto,
+                height: percent(76),
+                max_width: percent(88),
+                min_width: px(0),
+                min_height: px(0),
+                aspect_ratio: Some(2.0 / 3.0),
+                align_self: AlignSelf::Center,
+                position_type: PositionType::Relative,
+                overflow: Overflow::clip(),
+                flex_shrink: 1.0,
+                ..default()
+            },
+            BackgroundColor(THEME_SURFACE_STRONG),
+            BorderColor::all(THEME_BORDER),
+        ))
+        .id();
+    commands.entity(parent).add_child(canvas);
+    canvas
+}
+
+/// Creates a text-based choice with a heading, prominent selected value,
+/// and a separate row of touch-sized previous/next actions.
+pub(crate) fn spawn_stacked_option_selector(
+    commands: &mut Commands,
+    parent: Entity,
+    label: impl Into<String>,
+    value: impl Into<String>,
+    previous_index: usize,
+    next_index: usize,
+    selected: usize,
+) -> Entity {
+    let selector = commands
+        .spawn((
+            UiSurface,
+            Node {
+                width: percent(100),
+                min_width: px(0),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                row_gap: responsive_compact_gap(),
+                padding: UiRect::all(responsive_surface_padding()),
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(4)),
+                ..default()
+            },
+            BorderColor::all(THEME_BORDER),
+            BackgroundColor(THEME_SURFACE),
+        ))
+        .id();
+    spawn_muted_label(commands, selector, label);
+    let value = spawn_label(commands, selector, value);
+    commands.entity(value).insert((
+        Node {
+            width: percent(100),
+            min_width: px(0),
+            ..default()
+        },
+        TextLayout::new(Justify::Center, LineBreak::WordBoundary),
+    ));
+    let actions = commands
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            column_gap: responsive_compact_gap(),
+            ..default()
+        })
+        .id();
+    let previous = spawn_icon_action_button(commands, actions, previous_index, "back");
+    let next = spawn_icon_action_button(commands, actions, next_index, "continue");
+    if selected == previous_index {
+        commands.entity(previous).insert(UiSelected);
+    }
+    if selected == next_index {
+        commands.entity(next).insert(UiSelected);
+    }
+    commands.entity(selector).add_child(actions);
+    commands.entity(parent).add_child(selector);
+    selector
+}
+
 /// Creates a text-based value row with one contextual action.
 pub(crate) fn spawn_inline_value_control(
     commands: &mut Commands,

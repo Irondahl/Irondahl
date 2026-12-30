@@ -21,7 +21,7 @@ The Review section presents only information backed by existing state and provid
 
 ## Character preview
 
-The character preview is the primary visual element of the Appearance section and uses detailed portrait artwork as the canonical visual reference for the character's identity. It composes selected transparent portrait layers in authored draw order through the same stable-ID portrait resolver used by dialogue.
+The character preview remains visible throughout all four creation sections. Its primary visual area presents the detailed portrait on the left and the actual south-facing spatial character composition on the right; both update immediately when their corresponding appearance choices change. The portrait uses detailed artwork as the canonical visual reference for the character's identity. It composes selected transparent portrait layers in authored draw order through the same stable-ID portrait resolver used by dialogue.
 
 The creator must not enlarge a low-resolution gameplay sprite to stand in for detailed character artwork. It updates immediately when a portrait selection changes and preserves authored portrait proportions and pixel-art edges.
 
@@ -57,16 +57,16 @@ Campaign generation, character defaults, world bootstrap, save-path selection, a
 
 Use the established onyx `#070707` background, dark Gothic stone surfaces, restrained bronze/gold accents, and Alegreya typography. Keep ornament subordinate to the character preview and readable controls.
 
-The layout must adapt to Android landscape and desktop through the shared workspace primitive. The detailed portrait remains in the primary region while the active category's controls occupy a contextual inspector. On narrower viewports the regions stack without losing the portrait or controls. Preserve keyboard/mouse navigation, Android touch interaction, and the shared touch-target contract. Scrolling is confined to the inspector when the active category genuinely requires it; the entire creation screen must not become a long list.
+The layout must adapt to Android landscape and desktop through the shared workspace primitive. The portrait and spatial previews share the primary region side by side on every creation section, while the active section's fields or appearance controls occupy the contextual inspector. The spatial preview is composed from the selected authored spatial layers using the gameplay resolver; it must never substitute or stretch portrait artwork. On narrower viewports the regions stack without losing the portrait or controls. Preserve keyboard/mouse navigation, Android touch interaction, and the shared touch-target contract. Scrolling is confined to the inspector when the active category genuinely requires it; the entire creation screen must not become a long list.
 
 ## Acceptance criteria
 
 1. Creation reads as one coherent World → Identity → Appearance → Review flow.
-2. The detailed portrait composition is prominent and updates immediately when portrait selections or material colours change.
+2. The detailed portrait and actual spatial character composition remain visible on every creation section and update immediately when their corresponding selections change.
 3. Preview output matches the portrait renderer used by dialogue.
 4. Spatial directional artwork remains independent and is never fabricated from portrait images.
 5. All choices are backed by existing content definitions and runtime eligibility rules.
 6. Appearance-part IDs and RGB material choices survive save/load; older saves resolve with default palettes.
 7. Keyboard, pointer, Android touch, Back/Cancel, and modal-confirmation behavior remain coherent.
 8. Missing material masks preserve the original portrait layer and do not prevent the game from running.
-9. Appearance categories use the shared workspace and inline selector primitives; the preview remains visible while category-specific controls are changed.
+9. Appearance categories use the shared workspace and stacked selector primitives; both character representations remain visible while any creation section or category is changed.

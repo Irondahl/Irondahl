@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.132: Persistent dual character previews and clearer selectors
+
+- Keep the detailed portrait and the actual composed south-facing spatial character preview visible throughout all four New Game creation sections.
+- Build the spatial preview from the selected authored spatial appearance layers through the same composition cache and resolver used by gameplay, rather than substituting portrait artwork.
+- Reuse shared character-preview regions and a stacked text selector with a clear heading, prominent selected value, and separate previous/next actions.
+- Reflow appearance controls into a readable vertical selection layout while retaining existing keyboard, pointer, and touch action indices.
+- Preserve creation state, appearance IDs, material colours, and campaign initialization behavior.
+
 ### v0.53.131: Stabilize responsive scroll-panel layouts
 
 - Base shared inline-selector stacking decisions on the containing panel's computed width, not the selector row's own width.

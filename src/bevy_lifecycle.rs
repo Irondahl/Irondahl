@@ -1774,6 +1774,7 @@ impl LifecycleState {
 fn render_if_dirty(
     mut commands: Commands,
     mut images: ResMut<Assets<Image>>,
+    mut portrait_cache: ResMut<bevy_interactions::PortraitImageCache>,
     mut spatial_cache: ResMut<bevy_spatial::SpatialCharacterCompositionCache>,
     spatial_assets: Res<bevy_spatial::SpatialRenderAssets>,
     mut lifecycle: ResMut<LifecycleState>,
@@ -1827,6 +1828,7 @@ fn render_if_dirty(
                 &mut images,
                 &spatial_assets,
                 &mut spatial_cache,
+                &mut portrait_cache,
             );
             bevy_presentation::update_tab_strip_selection(
                 &mut commands,
@@ -1849,6 +1851,7 @@ fn render_if_dirty(
         &mut images,
         &spatial_assets,
         &mut spatial_cache,
+        &mut portrait_cache,
     );
     navigation.current_screen = Some(ScreenId::Lifecycle);
     navigation.selected = lifecycle.selected;
@@ -1881,6 +1884,7 @@ fn render(
     images: &mut Assets<Image>,
     spatial_assets: &bevy_spatial::SpatialRenderAssets,
     spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
+    portrait_cache: &mut bevy_interactions::PortraitImageCache,
 ) {
     let root = if lifecycle.phase == LifecyclePhase::Start {
         bevy_presentation::spawn_screen_with_right_detail(commands, "", display_version_label())
@@ -1912,6 +1916,7 @@ fn render(
             images,
             spatial_assets,
             spatial_cache,
+            portrait_cache,
         ),
         LifecyclePhase::QuitConfirm => render_quit(commands, panel, lifecycle),
         LifecyclePhase::Death => render_death(commands, panel, lifecycle),
@@ -2357,6 +2362,7 @@ fn render_creation(
     images: &mut Assets<Image>,
     spatial_assets: &bevy_spatial::SpatialRenderAssets,
     spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
+    portrait_cache: &mut bevy_interactions::PortraitImageCache,
 ) {
     bevy_presentation::spawn_tab_strip(
         commands,
@@ -2375,6 +2381,7 @@ fn render_creation(
         images,
         spatial_assets,
         spatial_cache,
+        portrait_cache,
     );
 }
 
@@ -2385,29 +2392,32 @@ fn render_creation_content(
     images: &mut Assets<Image>,
     spatial_assets: &bevy_spatial::SpatialRenderAssets,
     spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
+    portrait_cache: &mut bevy_interactions::PortraitImageCache,
 ) {
-    if lifecycle.creation_tab == 2 {
-        render_creation_appearance(
-            commands,
-            tab_content,
-            lifecycle,
-            images,
-            spatial_assets,
-            spatial_cache,
-        );
-        return;
-    }
-    let content = bevy_presentation::spawn_scrollable_list(commands, tab_content);
+    // Keep both representations visible throughout the entire creation flow.
+    let workspace = bevy_presentation::spawn_workspace(commands, tab_content);
+    let previews = bevy_presentation::spawn_character_preview_pair(commands, workspace.primary);
+    render_creation_previews(
+        commands,
+        previews,
+        lifecycle,
+        images,
+        spatial_assets,
+        spatial_cache,
+        portrait_cache,
+    );
+    let controls = workspace.inspector;
+
     match lifecycle.creation_tab {
         0 => {
             bevy_presentation::spawn_muted_label(
                 commands,
-                content,
+                controls,
                 "Name the world in which this story will unfold.",
             );
             bevy_presentation::spawn_text_input_field(
                 commands,
-                content,
+                controls,
                 0,
                 "World name",
                 &lifecycle.world_name,
@@ -2417,12 +2427,12 @@ fn render_creation_content(
         1 => {
             bevy_presentation::spawn_muted_label(
                 commands,
-                content,
+                controls,
                 "Choose the name and title by which your character will be known.",
             );
             bevy_presentation::spawn_text_input_field(
                 commands,
-                content,
+                controls,
                 1,
                 "Character name",
                 &lifecycle.character_name,
@@ -2430,32 +2440,33 @@ fn render_creation_content(
             );
             bevy_presentation::spawn_text_input_field(
                 commands,
-                content,
+                controls,
                 2,
                 "Title",
                 &lifecycle.character_title,
                 lifecycle.selected == 2,
             );
         }
+        2 => render_creation_appearance_controls(commands, controls, lifecycle),
         3 => {
-            bevy_presentation::spawn_label(commands, content, "WORLD");
+            bevy_presentation::spawn_label(commands, controls, "WORLD");
             bevy_presentation::spawn_muted_label(
                 commands,
-                content,
+                controls,
                 lifecycle.effective_world_name(),
             );
-            bevy_presentation::spawn_label(commands, content, "CHARACTER");
+            bevy_presentation::spawn_label(commands, controls, "CHARACTER");
             bevy_presentation::spawn_muted_label(
                 commands,
-                content,
+                controls,
                 lifecycle.effective_character_name(),
             );
             bevy_presentation::spawn_muted_label(
                 commands,
-                content,
+                controls,
                 format!("Title: {}", lifecycle.effective_character_title()),
             );
-            bevy_presentation::spawn_label(commands, content, "APPEARANCE");
+            bevy_presentation::spawn_label(commands, controls, "APPEARANCE");
             let categories = creation_appearance_categories(lifecycle);
             for category in categories
                 .iter()
@@ -2476,7 +2487,7 @@ fn render_creation_content(
                 if !choices.is_empty() {
                     bevy_presentation::spawn_muted_label(
                         commands,
-                        content,
+                        controls,
                         format!("{category}: {}", choices.join(" · ")),
                     );
                 }
@@ -2503,14 +2514,14 @@ fn render_creation_content(
                     .join(" · ");
                 bevy_presentation::spawn_muted_label(
                     commands,
-                    content,
+                    controls,
                     format!("Material colours: {palette_summary}"),
                 );
             }
             if lifecycle.appearance_slots.is_empty() {
                 bevy_presentation::spawn_muted_label(
                     commands,
-                    content,
+                    controls,
                     "No player-selectable appearance parts are available.",
                 );
             }
@@ -2538,35 +2549,22 @@ fn render_creation_content(
     }
 }
 
-fn render_creation_appearance(
+fn render_creation_previews(
     commands: &mut Commands,
-    content: Entity,
+    previews: bevy_presentation::CharacterPreviewRegions,
     lifecycle: &LifecycleState,
     images: &mut Assets<Image>,
-    _spatial_assets: &bevy_spatial::SpatialRenderAssets,
-    _spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
+    spatial_assets: &bevy_spatial::SpatialRenderAssets,
+    spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
+    portrait_cache: &mut bevy_interactions::PortraitImageCache,
 ) {
-    let categories = creation_appearance_categories(lifecycle);
-    let category_labels = categories.iter().map(String::as_str).collect::<Vec<_>>();
-    bevy_presentation::spawn_tab_strip_with_offset(
-        commands,
-        content,
-        &category_labels,
-        lifecycle
-            .selected_appearance_category
-            .min(categories.len().saturating_sub(1)),
-        4,
-    );
-    let workspace = bevy_presentation::spawn_workspace(commands, content);
-    let preview_panel = workspace.primary;
-    bevy_presentation::spawn_label(commands, preview_panel, "CHARACTER PREVIEW");
-
     let selected_ids = selected_appearance_part_ids(lifecycle);
     let selected_parts = lifecycle
         .appearance_slots
         .iter()
         .flat_map(|slot| slot.parts.iter().cloned())
         .collect::<Vec<_>>();
+
     let portrait = CharacterPortraitView {
         layers: crate::character_appearance::resolve_character_portrait(
             &selected_parts,
@@ -2583,29 +2581,10 @@ fn render_creation_appearance(
         .collect(),
         material_colors: lifecycle.appearance_materials.clone(),
     };
-    let canvas = commands
-        .spawn((
-            Node {
-                width: Val::Auto,
-                height: percent(72),
-                max_width: percent(100),
-                align_self: AlignSelf::Center,
-                aspect_ratio: Some(2.0 / 3.0),
-                position_type: PositionType::Relative,
-                overflow: Overflow::clip(),
-                flex_shrink: 1.0,
-                ..default()
-            },
-            BackgroundColor(bevy_presentation::THEME_SURFACE),
-            BorderColor::all(bevy_presentation::THEME_BORDER),
-        ))
-        .id();
-    commands.entity(preview_panel).add_child(canvas);
-    let mut portrait_cache = bevy_interactions::PortraitImageCache::default();
     bevy_interactions::populate_portrait_canvas(
         commands,
-        canvas,
-        preview_panel,
+        previews.portrait_canvas,
+        previews.portrait_region,
         &portrait,
         Some("Detailed character artwork is unavailable."),
         images,
@@ -2613,7 +2592,7 @@ fn render_creation_appearance(
     );
     bevy_presentation::spawn_muted_label(
         commands,
-        preview_panel,
+        previews.portrait_region,
         format!(
             "{} the {}",
             lifecycle.effective_character_name(),
@@ -2621,7 +2600,55 @@ fn render_creation_appearance(
         ),
     );
 
-    let controls = workspace.inspector;
+    match bevy_spatial::compose_character_creation_preview(
+        &selected_parts,
+        &selected_ids,
+        images,
+        spatial_assets,
+        spatial_cache,
+    ) {
+        Some(image) => {
+            let sprite = commands
+                .spawn((
+                    ImageNode::new(image),
+                    Node {
+                        width: percent(100),
+                        height: percent(100),
+                        ..default()
+                    },
+                ))
+                .id();
+            commands
+                .entity(previews.spatial_canvas)
+                .add_child(sprite);
+        }
+        None => {
+            bevy_presentation::spawn_muted_label(
+                commands,
+                previews.spatial_region,
+                "Spatial character artwork is unavailable.",
+            );
+        }
+    }
+}
+
+fn render_creation_appearance_controls(
+    commands: &mut Commands,
+    controls: Entity,
+    lifecycle: &LifecycleState,
+) {
+    let categories = creation_appearance_categories(lifecycle);
+    let category_labels = categories.iter().map(String::as_str).collect::<Vec<_>>();
+    bevy_presentation::spawn_tab_strip_with_offset(
+        commands,
+        controls,
+        &category_labels,
+        lifecycle
+            .selected_appearance_category
+            .min(categories.len().saturating_sub(1)),
+        4,
+    );
+
     let selected_category = categories
         .get(lifecycle.selected_appearance_category)
         .map(String::as_str)
@@ -2638,7 +2665,7 @@ fn render_creation_appearance(
                 .copied()
                 .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
             let previous_index = 3 + material_offset + index * 2;
-            bevy_presentation::spawn_inline_selector(
+            bevy_presentation::spawn_stacked_option_selector(
                 commands,
                 controls,
                 humanize_appearance_token(material),
@@ -2671,7 +2698,7 @@ fn render_creation_appearance(
             }
             visible_choices += 1;
             let previous_index = 3 + index * 2;
-            bevy_presentation::spawn_inline_selector(
+            bevy_presentation::spawn_stacked_option_selector(
                 commands,
                 controls,
                 creation_appearance_slot_label(slot),

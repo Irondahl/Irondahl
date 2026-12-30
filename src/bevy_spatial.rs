@@ -2933,9 +2933,8 @@ fn composed_spatial_character_image(
     Some(handle)
 }
 
-/// Legacy helper for consumers that explicitly need a gameplay-scale atlas frame.
-/// The player-facing creator now renders detailed portrait layers instead.
-#[allow(dead_code)]
+/// Composes the current south-facing gameplay character frame for the creator's
+/// spatial preview. This uses the same authored spatial layers as gameplay.
 pub(crate) fn compose_character_creation_preview(
     parts: &[crate::content::CharacterPartContent],
     selected_ids: &[String],
