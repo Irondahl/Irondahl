@@ -1269,10 +1269,7 @@ type AdaptOptionRowsQuery<'w, 's> = Query<
     )>,
 >;
 
-fn adapt_option_rows(
-    mut nodes: AdaptOptionRowsQuery<'_, '_>,
-    parent_nodes: Query<&ComputedNode>,
-) {
+fn adapt_option_rows(mut nodes: AdaptOptionRowsQuery<'_, '_>, parent_nodes: Query<&ComputedNode>) {
     const STACKED_ROW_BREAKPOINT_PX: f32 = 360.0;
 
     for (mut node, computed, parent, row, label, controls) in &mut nodes {
