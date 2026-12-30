@@ -1853,7 +1853,10 @@ fn render_if_dirty(
                 &queries.tab_buttons,
                 &[
                     queries.lifecycle.creation_tab,
-                    queries.lifecycle.selected_appearance_category.saturating_add(4),
+                    queries
+                        .lifecycle
+                        .selected_appearance_category
+                        .saturating_add(4),
                 ],
             );
             queries.navigation.current_screen = Some(ScreenId::Lifecycle);
