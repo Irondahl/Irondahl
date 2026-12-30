@@ -295,8 +295,10 @@ jobs:
         if: matrix.platform == 'linux' && matrix.arch == 'aarch64'
         shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu
+          if ! dpkg-query -W -f='${db:Status-Status}' gcc-aarch64-linux-gnu 2>/dev/null | grep -qx installed; then
+            sudo apt-get update
+            sudo apt-get install --yes --no-install-recommends gcc-aarch64-linux-gnu
+          fi
 
       - name: Configure Windows build environment
         if: matrix.platform == 'windows'
