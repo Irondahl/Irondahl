@@ -560,7 +560,7 @@ fn render_if_active(
 
             clear_options_content_hosts(&mut commands, hosts, &children);
             render_options_aux_content(&mut commands, hosts.messages, hosts.footer, &options);
-            bevy_presentation::update_tab_strip_selection(&mut commands, &tab_buttons, options.tab);
+            bevy_presentation::update_tab_strip_selections(&mut commands, &tab_buttons, &[options.tab]);
             options.dirty = false;
             return;
         }
