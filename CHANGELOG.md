@@ -7,6 +7,7 @@ This file records completed work in the current unreleased development line. Old
 ### v0.53.129: Correct character assets and editor text layout
 
 - Replace the fur-collar portrait with a valid 64×96 PNG whose IHDR, IDAT, and IEND chunk checksums validate; retain the existing fabric-mask silhouette and recolourable region.
+- This supersedes the earlier fur-collar replacement from v0.53.127, which was later found to have an invalid IDAT CRC.
 - Reserve a wider content gutter for custom Gothic scrollbars and move the rail flush to the panel's right edge.
 - Reflow narrow shared selector rows vertically and use word-boundary wrapping to prevent one-character text columns in Character Lab, World Lab, and New Game appearance controls.
 - Group headgear and wearable accessories with clothing while keeping hair and face choices under HEAD & FACE; preserve stable slot IDs and none-choice markers.
