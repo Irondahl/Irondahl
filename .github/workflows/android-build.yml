@@ -46,7 +46,7 @@ on:
           - release
 
 concurrency:
-  group: android-${{ github.ref }}-${{ inputs.action }}-${{ inputs.source }}-${{ inputs.target }}-${{ inputs.release }}-${{ inputs.version_suffix }}
+  group: android-${{ github.ref }}-${{ inputs.action }}-${{ inputs.source }}-${{ inputs.target }}-${{ inputs.build_profile }}-${{ inputs.release }}-${{ inputs.version_suffix }}
   cancel-in-progress: true
 
 permissions:
