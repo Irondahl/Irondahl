@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.133: Restore fixed category navigation and isolate scrollbar gutters
+
+- Move New Game appearance-category tabs out of the scrolling inspector and place them directly beneath the overall World, Identity, Appearance, and Review tabs.
+- Reserve the custom Gothic scrollbar's right-side gutter through explicit shared panel padding, with the rail inset inside that empty region rather than occupying the same layout space as content.
+- Disable the redundant native scrollbar-width reservation for shared custom-scrollbar panels.
+- Document the fixed multi-level navigation and dedicated scrollbar-gutter contracts.
+- Bump Rust and Android metadata to 0.53.133 / 5300133.
+
 ### v0.53.132: Persistent dual character previews and clearer selectors
 
 - Keep the detailed portrait and the actual composed south-facing spatial character preview visible throughout all four New Game creation sections.
