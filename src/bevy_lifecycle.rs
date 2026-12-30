@@ -1827,7 +1827,9 @@ fn render_if_dirty(
         }
     }
 
-    if queries.lifecycle.phase == LifecyclePhase::CreateCharacter && !queries.creation_screens.is_empty() {
+    if queries.lifecycle.phase == LifecyclePhase::CreateCharacter
+        && !queries.creation_screens.is_empty()
+    {
         if let Some(content) = queries.creation_content.iter().next() {
             bevy_presentation::clear_tab_content(&mut commands, content, &queries.children);
             render_creation_content(
