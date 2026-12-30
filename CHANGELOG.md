@@ -9,7 +9,10 @@ This file records completed work in the current unreleased development line. Old
 - Move New Game appearance-category tabs out of the scrolling inspector and place them directly beneath the overall World, Identity, Appearance, and Review tabs.
 - Reserve the custom Gothic scrollbar's right-side gutter through explicit shared panel padding, with the rail inset inside that empty region rather than occupying the same layout space as content.
 - Disable the redundant native scrollbar-width reservation for shared custom-scrollbar panels.
-- Document the fixed multi-level navigation and dedicated scrollbar-gutter contracts.
+- Add a `fast-dev` Cargo profile for iterative builds, preserving incremental state for Irondahl while reusing cached non-incremental dependencies.
+- Cache Clippy incremental compiler state per PR and use the same all-feature validation command; avoid running the same Clippy pass again in the manually dispatched desktop build.
+- Make manually dispatched desktop and Android development builds use `fast-dev` by default, while tag-triggered release builds remain optimized and signed as before.
+- Document the CI cache layout, profile boundaries, and release-build guarantees.
 - Bump Rust and Android metadata to 0.53.133 / 5300133.
 
 ### v0.53.132: Persistent dual character previews and clearer selectors
