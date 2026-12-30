@@ -2726,12 +2726,7 @@ fn visible_creation_selection_indices(lifecycle: &LifecycleState) -> Vec<usize> 
 }
 
 fn creation_appearance_categories(lifecycle: &LifecycleState) -> Vec<String> {
-    const CATEGORY_ORDER: [&str; 4] = [
-        "HEAD & FACE",
-        "CLOTHING",
-        "BODY",
-        "SPATIAL ANATOMY",
-    ];
+    const CATEGORY_ORDER: [&str; 4] = ["HEAD & FACE", "CLOTHING", "BODY", "SPATIAL ANATOMY"];
 
     let mut categories = Vec::new();
     for preferred in CATEGORY_ORDER {

@@ -1313,7 +1313,11 @@ fn adapt_option_rows(
             if node.flex_direction != FlexDirection::Row {
                 node.flex_direction = FlexDirection::Row;
             }
-            let wrap = if stacked { FlexWrap::Wrap } else { FlexWrap::NoWrap };
+            let wrap = if stacked {
+                FlexWrap::Wrap
+            } else {
+                FlexWrap::NoWrap
+            };
             if node.flex_wrap != wrap {
                 node.flex_wrap = wrap;
             }
