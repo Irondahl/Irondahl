@@ -3690,9 +3690,15 @@ fn mount_gothic_scrollbars(
     for (panel, mut panel_node) in &mut panels {
         // Reserve more width than the visible rail itself. The additional
         // gutter keeps text and controls clear of the custom overlay thumb.
-        let reserved_gutter = UI_GOTHIC_SCROLLBAR_GUTTER_WIDTH_PX;
-        if panel_node.scrollbar_width != reserved_gutter {
-            panel_node.scrollbar_width = reserved_gutter;
+        // Reserve a dedicated empty region with panel padding. Bevy's native
+        // scrollbar-width reservation does not move this custom absolute track
+        // outside the content layout, so it must not be used as the gutter.
+        let gutter = px(UI_GOTHIC_SCROLLBAR_GUTTER_WIDTH_PX + 8.0);
+        if panel_node.padding.right != gutter {
+            panel_node.padding.right = gutter;
+        }
+        if panel_node.scrollbar_width != px(0.0) {
+            panel_node.scrollbar_width = px(0.0);
         }
 
         // Content refreshes intentionally despawn every direct child of some
@@ -3745,7 +3751,7 @@ fn mount_gothic_scrollbars(
                 ZIndex(20),
                 Node {
                     position_type: PositionType::Absolute,
-                    right: px(UI_GOTHIC_SCROLLBAR_RIGHT_INSET_PX),
+                    right: px(8.0),
                     top: px(UI_GOTHIC_SCROLLBAR_VERTICAL_INSET_PX),
                     bottom: px(UI_GOTHIC_SCROLLBAR_VERTICAL_INSET_PX),
                     width: px(UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX),
