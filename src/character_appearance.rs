@@ -70,6 +70,16 @@ pub(crate) fn material_palette(material: &str) -> &'static [(&'static str, [u8; 
         ("Olive", [185, 138, 101]),
         ("Deep", [84, 55, 46]),
     ];
+    const IRIS: &[(&str, [u8; 3])] = &[
+        ("Blue", [68, 112, 166]),
+        ("Ice blue", [112, 174, 204]),
+        ("Green", [76, 132, 91]),
+        ("Emerald", [38, 126, 91]),
+        ("Hazel", [139, 111, 66]),
+        ("Amber", [184, 125, 43]),
+        ("Grey", [112, 125, 137]),
+        ("Dark brown", [91, 61, 43]),
+    ];
     const HAIR: &[(&str, [u8; 3])] = &[
         ("Charcoal", [41, 38, 39]),
         ("Ash", [117, 111, 105]),
@@ -115,6 +125,7 @@ pub(crate) fn material_palette(material: &str) -> &'static [(&'static str, [u8; 
     ];
     match material.to_ascii_lowercase().as_str() {
         "skin" | "flesh" => SKIN,
+        "iris" => IRIS,
         "hair" | "fur" => HAIR,
         "cloth" | "fabric" | "wool" | "linen" => FABRIC,
         "leather" => LEATHER,
