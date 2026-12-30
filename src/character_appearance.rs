@@ -44,8 +44,8 @@ fn preferred_default_part_id(slot: &str) -> Option<&'static str> {
     }
 }
 
-/// Stable save marker for an explicit empty choice. Missing markers retain the
-/// legacy behavior of resolving to the slot's first available part.
+/// Stable save marker for an explicit empty choice. Missing markers preserve
+/// legacy fallback behavior for equipment slots; new facial slots default empty.
 pub(crate) fn appearance_slot_none_id(slot: &str) -> String {
     format!("none:irondahl:{slot}")
 }
@@ -165,7 +165,7 @@ pub(crate) struct CharacterPortraitLayer {
 }
 
 /// Stable, non-random defaults used for new players and saves created before
-/// player appearance selection existed. One valid part is chosen per slot.
+/// player appearance selection existed. Optional facial slots receive explicit empty markers.
 pub(crate) fn default_character_appearance_ids(parts: &[CharacterPartContent]) -> Vec<String> {
     let mut selected = Vec::new();
     for (slot, candidates) in selectable_player_parts(parts) {
@@ -238,8 +238,8 @@ pub(crate) fn player_appearance_choice_count(
 }
 
 /// Resolve a player's explicitly selected part IDs without invoking NPC portrait
-/// generation. Missing IDs fall back to the first valid part in their slot so
-/// old saves and saves with unavailable mod content still render consistently.
+/// generation. Missing IDs use stable defaults; new optional facial slots remain
+/// empty when older saves have no selection for them.
 pub(crate) fn resolve_character_portrait(
     parts: &[CharacterPartContent],
     selected_ids: &[String],

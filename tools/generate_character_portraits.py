@@ -195,13 +195,13 @@ def main() -> None:
                 failures.append(f"missing: {relative}")
                 continue
             with Image.open(destination) as existing:
-                if existing.convert("RGBA").tobytes() != image.tobytes():
+                if existing.size != image.size or existing.convert("RGBA").tobytes() != image.tobytes():
                     failures.append(f"stale: {relative}")
         else:
             destination.parent.mkdir(parents=True, exist_ok=True)
             image.save(destination, format="PNG", optimize=True)
     if failures:
-        raise SystemExit("\\n".join(failures))
+        raise SystemExit("\n".join(failures))
     print(f"{'Verified' if args.check else 'Generated'} {len(generated)} portrait layers and masks.")
 
 

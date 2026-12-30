@@ -2849,7 +2849,7 @@ fn creation_appearance_category(slot: &CreationAppearanceSlot) -> String {
         return "ANATOMY".to_string();
     }
     match slot.name.to_ascii_lowercase().as_str() {
-        "hair" | "head_shape" | "eyes" | "eyebrows" | "mouth" | "facial_hair" | "scars" | "age" => {
+        "hair" | "face" | "head_shape" | "eyes" | "eyebrows" | "mouth" | "facial_hair" | "scars" | "age" => {
             "HEAD & FACE".to_string()
         }
         "body" | "headgear" | "accessory" => "CLOTHING".to_string(),
