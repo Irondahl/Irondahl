@@ -1786,6 +1786,8 @@ struct LifecycleRenderQueries<'w, 's> {
     children: Query<'w, 's, &'static Children>,
     tab_buttons: Query<'w, 's, (Entity, &'static bevy_presentation::UiTabButton)>,
     appearance_tab_strips: Query<'w, 's, &'static mut Node, With<LifecycleAppearanceTabStrip>>,
+    lifecycle: ResMut<'w, LifecycleState>,
+    navigation: ResMut<'w, NavigationState>,
 }
 
 fn render_if_dirty(
@@ -1795,7 +1797,11 @@ fn render_if_dirty(
     mut spatial_cache: ResMut<bevy_spatial::SpatialCharacterCompositionCache>,
     spatial_assets: Res<bevy_spatial::SpatialRenderAssets>,
     mut queries: LifecycleRenderQueries,
-) {r dedicated screen (such as
+) {
+    if !queries.lifecycle.dirty {
+        return;
+    }
+    // The lifecycle state can change while another dedicated screen (such as
     // Options) is active. In that case, do not rebuild the lifecycle screen or
     // overwrite the destination selected by the input handler. The initial
     // None state is still accepted so Startup can render the start screen.
