@@ -377,7 +377,9 @@ jobs:
 
           ref_name="${{ needs.prep_build_matrix.outputs.ref }}"
           ref_name="${ref_name//\//-}"
-          release_name="Irondahl-${ref_name}-${BUILD_PLATFORM}-${ARCH}"
+          profile_suffix=""
+          if [[ "$BUILD_PROFILE" == "fast-dev" ]]; then profile_suffix="-dev"; fi
+          release_name="Irondahl-${ref_name}-${BUILD_PLATFORM}-${ARCH}${profile_suffix}"
           package_dir="package/$release_name"
           mkdir -p "$package_dir"
 
