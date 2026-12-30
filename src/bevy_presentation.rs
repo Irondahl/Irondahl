@@ -74,6 +74,7 @@ enum UiWorkspaceRegion {
     Split,
     Primary,
     Inspector,
+    InspectorExpanded,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1037,6 +1038,15 @@ pub fn spawn_scrollable_list(commands: &mut Commands, parent: Entity) -> Entity 
 
 /// Creates the shared primary-canvas and contextual-inspector workspace.
 pub(crate) fn spawn_workspace(commands: &mut Commands, parent: Entity) -> UiWorkspaceParts {
+    spawn_workspace_with_primary_visibility(commands, parent, true)
+}
+
+/// Creates a workspace whose inspector expands when its primary canvas is hidden.
+pub(crate) fn spawn_workspace_with_primary_visibility(
+    commands: &mut Commands,
+    parent: Entity,
+    primary_visible: bool,
+) -> UiWorkspaceParts {
     let root = commands
         .spawn(Node {
             width: percent(100),
@@ -1078,6 +1088,7 @@ pub(crate) fn spawn_workspace(commands: &mut Commands, parent: Entity) -> UiWork
                 flex_basis: px(0),
                 flex_grow: 1.0,
                 flex_shrink: 1.0,
+                display: if primary_visible { Display::Flex } else { Display::None },
                 padding: UiRect::all(responsive_surface_padding()),
                 flex_direction: FlexDirection::Column,
                 row_gap: panel_gap(),
@@ -1093,16 +1104,21 @@ pub(crate) fn spawn_workspace(commands: &mut Commands, parent: Entity) -> UiWork
         .id();
     let inspector = commands
         .spawn((
-            UiWorkspaceRegion::Inspector,
+            if primary_visible {
+                UiWorkspaceRegion::Inspector
+            } else {
+                UiWorkspaceRegion::InspectorExpanded
+            },
             UiSurface,
             TouchScrollablePanel,
             Node {
-                width: percent(36),
+                width: if primary_visible { percent(36) } else { percent(100) },
                 height: percent(100),
-                min_width: px(220),
-                max_width: px(420),
+                min_width: if primary_visible { px(220) } else { px(0) },
+                max_width: if primary_visible { px(420) } else { percent(100) },
                 min_height: px(0),
-                flex_shrink: 0.0,
+                flex_grow: if primary_visible { 0.0 } else { 1.0 },
+                flex_shrink: if primary_visible { 0.0 } else { 1.0 },
                 padding: UiRect::all(responsive_surface_padding()),
                 flex_direction: FlexDirection::Column,
                 row_gap: panel_gap(),
@@ -1246,6 +1262,16 @@ fn adapt_workspace_layout(
                 if node.flex_shrink != 0.0 {
                     node.flex_shrink = 0.0;
                 }
+            }
+            UiWorkspaceRegion::InspectorExpanded => {
+                if node.width != percent(100) { node.width = percent(100); }
+                if node.height != percent(100) { node.height = percent(100); }
+                if node.min_width != px(0) { node.min_width = px(0); }
+                if node.max_width != percent(100) { node.max_width = percent(100); }
+                if node.min_height != px(0) { node.min_height = px(0); }
+                if node.flex_basis != px(0) { node.flex_basis = px(0); }
+                if node.flex_grow != 1.0 { node.flex_grow = 1.0; }
+                if node.flex_shrink != 1.0 { node.flex_shrink = 1.0; }
             }
         }
     }
@@ -2076,14 +2102,15 @@ pub(crate) fn spawn_character_preview_pair(
 ) -> CharacterPreviewRegions {
     let pair = commands
         .spawn(Node {
-            width: percent(100),
-            height: Val::Auto,
+            width: percent(94),
+            height: percent(100),
             min_width: px(0),
             min_height: px(0),
             flex_grow: 1.0,
             flex_shrink: 1.0,
             flex_direction: FlexDirection::Row,
-            column_gap: responsive_compact_gap(),
+            column_gap: px(4),
+            align_self: AlignSelf::Center,
             align_items: AlignItems::Stretch,
             ..default()
         })
@@ -2119,7 +2146,7 @@ fn spawn_character_preview_region(
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
-            row_gap: responsive_compact_gap(),
+            row_gap: px(2),
             ..default()
         })
         .id();
@@ -2133,8 +2160,8 @@ fn spawn_character_preview_canvas(commands: &mut Commands, parent: Entity) -> En
         .spawn((
             Node {
                 width: Val::Auto,
-                height: percent(76),
-                max_width: percent(88),
+                height: percent(82),
+                max_width: percent(100),
                 min_width: px(0),
                 min_height: px(0),
                 aspect_ratio: Some(2.0 / 3.0),

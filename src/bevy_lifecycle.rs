@@ -2439,18 +2439,24 @@ fn render_creation_content(
     spatial_cache: &mut bevy_spatial::SpatialCharacterCompositionCache,
     portrait_cache: &mut bevy_interactions::PortraitImageCache,
 ) {
-    // Keep both representations visible throughout the entire creation flow.
-    let workspace = bevy_presentation::spawn_workspace(commands, tab_content);
-    let previews = bevy_presentation::spawn_character_preview_pair(commands, workspace.primary);
-    render_creation_previews(
+    let show_previews = matches!(lifecycle.creation_tab, 2 | 3);
+    let workspace = bevy_presentation::spawn_workspace_with_primary_visibility(
         commands,
-        previews,
-        lifecycle,
-        images,
-        spatial_assets,
-        spatial_cache,
-        portrait_cache,
+        tab_content,
+        show_previews,
     );
+    if show_previews {
+        let previews = bevy_presentation::spawn_character_preview_pair(commands, workspace.primary);
+        render_creation_previews(
+            commands,
+            previews,
+            lifecycle,
+            images,
+            spatial_assets,
+            spatial_cache,
+            portrait_cache,
+        );
+    }
     let controls = workspace.inspector;
 
     match lifecycle.creation_tab {

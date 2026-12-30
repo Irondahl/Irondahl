@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.135: Focus character previews on Appearance and Review
+
+- Show the portrait and spatial character previews only on the Appearance and Review sections.
+- Let World and Identity use the full workspace width instead of reserving an empty preview region.
+- Tighten the preview pair's outer width and gap, and increase the artwork canvas area to reduce unused space.
+- Keep both preview representations side by side and preserve their existing composition and selection behavior.
+- Bump Rust and Android metadata to 0.53.135 / 5300135.
+
 ### v0.53.134: Scope appearance categories to the Appearance section
 
 - Show the clothing, body, spatial-anatomy, head-and-face, and material-colour category strip only while the general Appearance tab is active.
