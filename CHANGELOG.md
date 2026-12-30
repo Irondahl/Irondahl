@@ -12,12 +12,11 @@ This file records completed work in the current unreleased development line. Old
 - Preserve the selected category and independent highlighting for both navigation levels.
 - Bump Rust and Android metadata to 0.53.135 / 5300135.
 
-### v0.53.134: Keep appearance categories visible in New Game
+### v0.53.134: Add second-level appearance category navigation
 
-- Keep clothing, body, spatial-anatomy, head-and-face, and material-colour category tabs mounted directly beneath the four general creation tabs on every New Game section.
-- Selecting an appearance category now switches to the Appearance section and opens the selected category.
-- Update both navigation levels independently so the active general section and active appearance category retain their selected states together.
-- Preserve appearance selections, category state, and existing semantic tab indices.
+- Add clothing, body, spatial-anatomy, head-and-face, and material-colour category controls beneath the general creation navigation.
+- Retain independent selection state for the general section and appearance category.
+- Preserve appearance selections and existing semantic tab indices.
 - Bump Rust and Android metadata to 0.53.134 / 5300134.
 
 ### v0.53.133: Restore fixed category navigation and isolate scrollbar gutters
