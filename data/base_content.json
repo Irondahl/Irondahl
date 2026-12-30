@@ -740,7 +740,10 @@
       "selection": "appearance",
       "asset": "characters/parts/face/eyes_almond.png",
       "weight": 3,
-      "layer": 22
+      "layer": 22,
+      "material_masks": {
+        "iris": "characters/masks/eyes_almond_iris.png"
+      }
     },
     {
       "id": "portrait.eyes.deep_set",
@@ -748,7 +751,10 @@
       "selection": "appearance",
       "asset": "characters/parts/face/eyes_deep_set.png",
       "weight": 2,
-      "layer": 22
+      "layer": 22,
+      "material_masks": {
+        "iris": "characters/masks/eyes_deep_set_iris.png"
+      }
     },
     {
       "id": "portrait.eyes.narrow",
@@ -756,7 +762,10 @@
       "selection": "appearance",
       "asset": "characters/parts/face/eyes_narrow.png",
       "weight": 1,
-      "layer": 22
+      "layer": 22,
+      "material_masks": {
+        "iris": "characters/masks/eyes_narrow_iris.png"
+      }
     },
     {
       "id": "portrait.eyebrows.natural",
