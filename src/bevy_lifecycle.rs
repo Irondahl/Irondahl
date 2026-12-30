@@ -1773,7 +1773,20 @@ impl LifecycleState {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+#[derive(SystemParam)]
+struct LifecycleRenderQueries<'w, 's> {
+    roots: Query<'w, 's, Entity, With<BevyScreenRoot>>,
+    creation_screens: Query<'w, 's, (), With<LifecycleCreationScreen>>,
+    creation_content: Query<'w, 's, Entity, With<LifecycleCreationContent>>,
+    load_content: Query<'w, 's, &'static LoadScreenContent>,
+    save_rows: Query<'w, 's, (Entity, &'static LoadSaveRow)>,
+    empty_states: Query<'w, 's, (), With<LoadEmptyState>>,
+    confirmation_dialogs: Query<'w, 's, Entity, With<bevy_presentation::UiConfirmationDialog>>,
+    children: Query<'w, 's, &'static Children>,
+    tab_buttons: Query<'w, 's, (Entity, &'static bevy_presentation::UiTabButton)>,
+    appearance_tab_strips: Query<'w, 's, &'static mut Node, With<LifecycleAppearanceTabStrip>>,
+}
+
 fn render_if_dirty(
     mut commands: Commands,
     mut images: ResMut<Assets<Image>>,
@@ -1782,16 +1795,7 @@ fn render_if_dirty(
     spatial_assets: Res<bevy_spatial::SpatialRenderAssets>,
     mut lifecycle: ResMut<LifecycleState>,
     mut navigation: ResMut<NavigationState>,
-    roots: Query<Entity, With<BevyScreenRoot>>,
-    creation_screens: Query<(), With<LifecycleCreationScreen>>,
-    creation_content: Query<Entity, With<LifecycleCreationContent>>,
-    load_content: Query<&LoadScreenContent>,
-    save_rows: Query<(Entity, &LoadSaveRow)>,
-    empty_states: Query<(), With<LoadEmptyState>>,
-    confirmation_dialogs: Query<Entity, With<bevy_presentation::UiConfirmationDialog>>,
-    children: Query<&Children>,
-    tab_buttons: Query<(Entity, &bevy_presentation::UiTabButton)>,
-    mut appearance_tab_strips: Query<&mut Node, With<LifecycleAppearanceTabStrip>>,
+    mut queries: LifecycleRenderQueries,
 ) {
     if !lifecycle.dirty {
         return;
@@ -1805,15 +1809,15 @@ fn render_if_dirty(
     }
 
     if lifecycle.phase == LifecyclePhase::Load {
-        if let Some(hosts) = load_content.iter().next() {
+        if let Some(hosts) = queries.load_content.iter().next() {
             render_load_content(
                 &mut commands,
                 *hosts,
                 &lifecycle,
-                &children,
-                &save_rows,
-                &empty_states,
-                &confirmation_dialogs,
+                &queries.children,
+                &queries.save_rows,
+                &queries.empty_states,
+                &queries.confirmation_dialogs,
             );
             navigation.current_screen = Some(ScreenId::Lifecycle);
             navigation.selected = lifecycle.selected;
@@ -1822,9 +1826,9 @@ fn render_if_dirty(
         }
     }
 
-    if lifecycle.phase == LifecyclePhase::CreateCharacter && !creation_screens.is_empty() {
-        if let Some(content) = creation_content.iter().next() {
-            bevy_presentation::clear_tab_content(&mut commands, content, &children);
+    if lifecycle.phase == LifecyclePhase::CreateCharacter && !queries.creation_screens.is_empty() {
+        if let Some(content) = queries.creation_content.iter().next() {
+            bevy_presentation::clear_tab_content(&mut commands, content, &queries.children);
             render_creation_content(
                 &mut commands,
                 content,
@@ -1834,7 +1838,7 @@ fn render_if_dirty(
                 &mut spatial_cache,
                 &mut portrait_cache,
             );
-            for mut strip in &mut appearance_tab_strips {
+            for mut strip in &mut queries.appearance_tab_strips {
                 strip.display = if lifecycle.creation_tab == 2 {
                     Display::Flex
                 } else {
@@ -1843,7 +1847,7 @@ fn render_if_dirty(
             }
             bevy_presentation::update_tab_strip_selections(
                 &mut commands,
-                &tab_buttons,
+                &queries.tab_buttons,
                 &[
                     lifecycle.creation_tab,
                     lifecycle.selected_appearance_category.saturating_add(4),
@@ -1856,7 +1860,7 @@ fn render_if_dirty(
         }
     }
 
-    for root in &roots {
+    for root in &queries.roots {
         commands.entity(root).despawn();
     }
     render(
