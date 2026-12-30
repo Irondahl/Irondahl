@@ -217,6 +217,8 @@ def build() -> dict[str, Image.Image]:
         for x in (49, 73):
             mask_draw.rectangle((x + 4, top, x + 6, bottom), fill=(255, 255, 255, 255))
             mask_draw.point((x + 5, 74 if name != "deep_set" else 75), fill=(0, 0, 0, 0))
+            if name == "almond":
+                mask_draw.point((x + 5, 75), fill=(0, 0, 0, 0))
             mask_draw.point((x + 4, top), fill=(0, 0, 0, 0))
         result[f"masks/eyes_{name}_iris.png"] = mask
 
