@@ -702,10 +702,10 @@ fn render_if_active(
                 &empty_states,
             );
             commands.entity(content).insert(hosts);
-            bevy_presentation::update_tab_strip_selection(
+            bevy_presentation::update_tab_strip_selections(
                 &mut commands,
                 &tab_buttons,
-                records_state.character_tab.index(),
+                &[records_state.character_tab.index()],
             );
             records_state.dirty = false;
             return;
