@@ -79,8 +79,10 @@ of her injury have not yet been decided. She is among the institution's
 survivors. After the massacre, the institution no longer exists as a functioning
 establishment; the surviving members may inhabit the ruins, but this is not a
 restoration of the old institution. Above them is one central
-father figure, Aldren: a warrior who is a little over a hundred years old,
-yet appears to be around forty-six. He is still the institution's best fighter, though
+father figure, Aldren: like the other members raised by the institution, he
+was brought there as a child; he was not an adult outsider who later joined.
+He is a warrior who is a little over a hundred years old, yet appears to be
+around forty-six. He is still the institution's best fighter, though
 old age is beginning to catch up with him. He personally trains the children
 in combat while also guiding their character and conduct. He is morally good
 and caring, and serves as the household's moral compass and an important
