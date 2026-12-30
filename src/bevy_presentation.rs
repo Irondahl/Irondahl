@@ -1088,7 +1088,11 @@ pub(crate) fn spawn_workspace_with_primary_visibility(
                 flex_basis: px(0),
                 flex_grow: 1.0,
                 flex_shrink: 1.0,
-                display: if primary_visible { Display::Flex } else { Display::None },
+                display: if primary_visible {
+                    Display::Flex
+                } else {
+                    Display::None
+                },
                 padding: UiRect::all(responsive_surface_padding()),
                 flex_direction: FlexDirection::Column,
                 row_gap: panel_gap(),
@@ -1112,10 +1116,18 @@ pub(crate) fn spawn_workspace_with_primary_visibility(
             UiSurface,
             TouchScrollablePanel,
             Node {
-                width: if primary_visible { percent(36) } else { percent(100) },
+                width: if primary_visible {
+                    percent(36)
+                } else {
+                    percent(100)
+                },
                 height: percent(100),
                 min_width: if primary_visible { px(220) } else { px(0) },
-                max_width: if primary_visible { px(420) } else { percent(100) },
+                max_width: if primary_visible {
+                    px(420)
+                } else {
+                    percent(100)
+                },
                 min_height: px(0),
                 flex_grow: if primary_visible { 0.0 } else { 1.0 },
                 flex_shrink: if primary_visible { 0.0 } else { 1.0 },
@@ -1264,14 +1276,30 @@ fn adapt_workspace_layout(
                 }
             }
             UiWorkspaceRegion::InspectorExpanded => {
-                if node.width != percent(100) { node.width = percent(100); }
-                if node.height != percent(100) { node.height = percent(100); }
-                if node.min_width != px(0) { node.min_width = px(0); }
-                if node.max_width != percent(100) { node.max_width = percent(100); }
-                if node.min_height != px(0) { node.min_height = px(0); }
-                if node.flex_basis != px(0) { node.flex_basis = px(0); }
-                if node.flex_grow != 1.0 { node.flex_grow = 1.0; }
-                if node.flex_shrink != 1.0 { node.flex_shrink = 1.0; }
+                if node.width != percent(100) {
+                    node.width = percent(100);
+                }
+                if node.height != percent(100) {
+                    node.height = percent(100);
+                }
+                if node.min_width != px(0) {
+                    node.min_width = px(0);
+                }
+                if node.max_width != percent(100) {
+                    node.max_width = percent(100);
+                }
+                if node.min_height != px(0) {
+                    node.min_height = px(0);
+                }
+                if node.flex_basis != px(0) {
+                    node.flex_basis = px(0);
+                }
+                if node.flex_grow != 1.0 {
+                    node.flex_grow = 1.0;
+                }
+                if node.flex_shrink != 1.0 {
+                    node.flex_shrink = 1.0;
+                }
             }
         }
     }
