@@ -36,7 +36,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-          fetch-depth: 0
+          fetch-depth: 1
           token: ${{ secrets.SYNC_PUSH_TOKEN }}
 
       - name: Set up Rust
@@ -99,8 +99,10 @@ jobs:
     steps:
       - name: Install native audio development libraries
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes libasound2-dev
+          if ! dpkg-query -W -f='${db:Status-Status}' libasound2-dev 2>/dev/null | grep -qx installed; then
+            sudo apt-get update
+            sudo apt-get install --yes --no-install-recommends libasound2-dev
+          fi
 
       - name: Checkout PR commit
         uses: actions/checkout@v7.0.1
@@ -110,25 +112,30 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Rust
+        id: rust
         uses: actions-rust-lang/setup-rust-toolchain@v1.17.0
         with:
           toolchain: stable
           cache: true
           cache-shared-key: clippy-v2
-          cache-save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-save-if: ${{ github.ref == 'refs/heads/main' || github.event_name == 'pull_request' }}
+
+      - name: Restore incremental Clippy state
+        uses: actions/cache@v6
+        with:
+          path: target/debug/incremental
+          key: irondahl-clippy-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.lock') }}-pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          restore-keys: |
+            irondahl-clippy-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.lock') }}-pr-${{ github.event.pull_request.number }}-
+            irondahl-clippy-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.lock') }}-main-
 
       - name: Run Clippy
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
 
-          echo '=== cargo clippy -D warnings ==='
-          cargo clippy --all-features -- -D warnings
-          clippy_status=${PIPESTATUS[0]}
-
-          echo "clippy_status=$clippy_status"
-
-          if [ "$clippy_status" -ne 0 ]; then
-            exit 1
-          fi
+          echo '=== cargo clippy --all-features -D warnings ==='
+          env -u CARGO_INCREMENTAL cargo clippy --all-features -- -D warnings
+          echo '=== incremental cache footprint ==='
+          du -sh target/debug/incremental 2>/dev/null || true
 
