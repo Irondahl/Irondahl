@@ -1284,7 +1284,7 @@ fn adapt_option_rows(
         let available_width = parent
             .and_then(|parent| parent_nodes.get(parent.parent()).ok())
             .and_then(|(parent_node, parent_parent, parent_is_row)| {
-                let container_node = if *parent_is_row {
+                let container_node = if parent_is_row {
                     parent_parent
                         .and_then(|parent| parent_nodes.get(parent.parent()).ok())
                         .map(|(node, _, _)| node)
