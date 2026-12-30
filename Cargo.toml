@@ -55,9 +55,25 @@ dev = ["bevy/dynamic_linking"]
 
 [profile.dev]
 opt-level = 1
+incremental = true
 
 [profile.dev.package."*"]
 opt-level = 3
+incremental = false
+
+# Fast iterative builds for manually dispatched development artifacts.
+# Keep dependencies non-incremental so they reuse the normal Rust dependency
+# cache; only Irondahl's frequently changing crate keeps incremental state.
+[profile.fast-dev]
+inherits = "dev"
+opt-level = 1
+debug = 0
+incremental = true
+codegen-units = 256
+
+[profile.fast-dev.package."*"]
+opt-level = 1
+incremental = false
 
 [profile.release]
 codegen-units = 10
