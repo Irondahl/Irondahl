@@ -6,7 +6,7 @@ Build character appearance from independently authored layers and independently 
 
 ## Representation boundary
 
-- **Portrait:** detailed close-up layers for creation, dialogue, and character records.
+- **Portrait:** detailed close-up layers for creation, dialogue, and character records. The head and facial-detail layers use a 128×192 (2:3) canvas; the original 64×96 portrait parts remain supported for hair, clothing, and accessories.
 - **Spatial:** authored directional sprite layers and animation atlases for gameplay.
 - **UI:** compact icons and illustrations where required.
 
@@ -46,8 +46,8 @@ For a mod package, pass `--mod-id <mod-id>`; exported references then use the ex
 
 ## Source-art acceptance
 
-Each asset and mask must have documented provenance and a compatible licence. Workbench manifests should retain source attribution, intended representation, dimensions, anchor, and other authoring metadata even where the runtime content schema does not consume it. Face masks should separate skin from eyes, brows, facial hair, scars, and makeup. Clothing should separate fabric, leather, metal, and trim. No actual mask is considered production-ready until inspected against its source art. True gameplay directions and animation clips must be authored explicitly.
+Each asset and mask must have documented provenance and a compatible licence. Workbench manifests should retain source attribution, intended representation, dimensions, anchor, and other authoring metadata even where the runtime content schema does not consume it. The 128×192 portrait head is a skin-recolourable structural layer. Eyes, eyebrows, mouth, facial hair, scars, and age details are separate aligned transparent layers; eyebrows and facial hair have independent hair-colour masks. Eye spacing is fixed and the nose remains part of the head artwork rather than a selectable shape. Keep every facial layer on the same 128×192 canvas and preserve the shared 2:3 anchor. Existing 64×96 portrait parts remain supported and are scaled into the same composition; every material mask must still match its own source image dimensions exactly. Clothing should separate fabric, leather, metal, and trim. No actual mask is considered production-ready until inspected against its source art. True gameplay directions and animation clips must be authored explicitly.
 
 ## Current content boundary
 
-The bundled 64×96 starter portrait layers now ship with 17 generated RGBA material masks across 15 parts. The masks are derived from each source image's exact authored palette: skin, hair, fabric, leather, metal, and accent regions are selected independently, while dark outlines and excluded facial details remain untouched. `tools/generate_character_masks.py` regenerates the masks deterministically and supports `--check` to detect stale outputs. The runtime manifest and `data/base_content.json` reference these files directly. These are palette-segmented masks for the current artwork, not semantic segmentation; inspect the results in-game before treating every region as final. Spatial directional art remains separately authored.
+The original 64×96 starter portrait layers retain their 17 generated RGBA material masks across 15 parts. The new facial system adds three 128×192 head shapes, three eye styles, three eyebrow styles, three mouths, five facial-hair styles, three scars, and two age-detail overlays. Its 11 aligned masks cover the three recolourable head shapes, three eyebrow layers, and five facial-hair layers. `tools/generate_character_portraits.py` regenerates these 33 facial images and masks deterministically and supports `--check`; `tools/generate_character_masks.py` continues to own the original 64×96 palette-segmented masks. Both catalogues are referenced directly by `data/base_content.json`. Spatial directional art remains separately authored.

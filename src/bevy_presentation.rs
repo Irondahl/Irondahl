@@ -2130,7 +2130,7 @@ pub(crate) fn spawn_character_preview_pair(
 ) -> CharacterPreviewRegions {
     let pair = commands
         .spawn(Node {
-            width: percent(94),
+            width: percent(100),
             height: percent(100),
             min_width: px(0),
             min_height: px(0),
@@ -2144,10 +2144,10 @@ pub(crate) fn spawn_character_preview_pair(
         })
         .id();
 
-    let portrait_region = spawn_character_preview_region(commands, pair, "PORTRAIT");
-    let spatial_region = spawn_character_preview_region(commands, pair, "SPATIAL MODEL");
-    let portrait_canvas = spawn_character_preview_canvas(commands, portrait_region);
-    let spatial_canvas = spawn_character_preview_canvas(commands, spatial_region);
+    let portrait_region = spawn_character_preview_region(commands, pair, "PORTRAIT", 58.0);
+    let spatial_region = spawn_character_preview_region(commands, pair, "SPATIAL MODEL", 42.0);
+    let portrait_canvas = spawn_character_preview_canvas(commands, portrait_region, 94.0);
+    let spatial_canvas = spawn_character_preview_canvas(commands, spatial_region, 82.0);
     commands.entity(parent).add_child(pair);
 
     CharacterPreviewRegions {
@@ -2162,10 +2162,11 @@ fn spawn_character_preview_region(
     commands: &mut Commands,
     parent: Entity,
     heading: &str,
+    width_percent: f32,
 ) -> Entity {
     let region = commands
         .spawn(Node {
-            width: percent(50),
+            width: percent(width_percent),
             height: percent(100),
             min_width: px(0),
             min_height: px(0),
@@ -2183,12 +2184,16 @@ fn spawn_character_preview_region(
     region
 }
 
-fn spawn_character_preview_canvas(commands: &mut Commands, parent: Entity) -> Entity {
+fn spawn_character_preview_canvas(
+    commands: &mut Commands,
+    parent: Entity,
+    height_percent: f32,
+) -> Entity {
     let canvas = commands
         .spawn((
             Node {
                 width: Val::Auto,
-                height: percent(82),
+                height: percent(height_percent),
                 max_width: percent(100),
                 min_width: px(0),
                 min_height: px(0),

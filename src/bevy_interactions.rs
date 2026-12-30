@@ -1009,10 +1009,13 @@ fn load_portrait_layer_image(
 
     let mut cache_key = layer.asset.clone();
     for (material, mask_reference) in &layer.material_masks {
-        let colour = material_colors
-            .get(material)
-            .copied()
-            .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+        let colour = crate::character_appearance::normalize_material_colour(
+            material,
+            material_colors
+                .get(material)
+                .copied()
+                .unwrap_or_else(|| crate::character_appearance::default_material_colour(material)),
+        );
         cache_key.push_str(&format!(
             "|{material}:{mask_reference}:{}-{}-{}",
             colour[0], colour[1], colour[2]
@@ -1083,10 +1086,13 @@ fn load_portrait_layer_image(
         let Some(mask_pixels) = mask_image.data.as_ref() else {
             continue;
         };
-        let colour = material_colors
-            .get(material)
-            .copied()
-            .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+        let colour = crate::character_appearance::normalize_material_colour(
+            material,
+            material_colors
+                .get(material)
+                .copied()
+                .unwrap_or_else(|| crate::character_appearance::default_material_colour(material)),
+        );
         recolour_portrait_material(&mut pixels, mask_pixels, colour);
         applied = true;
     }

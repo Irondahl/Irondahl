@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.138: Expand layered portrait customization
+
+- Replace the redundant skin-tinted face presets with independent 128×192 head-shape, eye, eyebrow, mouth, facial-hair, scar, and age-detail layers.
+- Enlarge the character-creation portrait preview relative to the spatial model while keeping spatial artwork and its dimensions independent.
+- Remove Umber from the skin palette while retaining Pale, Olive, and Deep; normalize the legacy Umber skin RGB to Deep in rendered portraits and leave every other material palette unchanged.
+- Preserve legacy face IDs by resolving existing saved selections to the Balanced head shape and retaining saved skin colours.
+- Add a deterministic Pillow generator for the new portrait layers and their aligned skin/hair masks.
+
 ### v0.53.137: Set the default Northlander character identity
 
 - Set the new-character identity defaults to Michael Blackwood while keeping both name fields editable and the last name optional.

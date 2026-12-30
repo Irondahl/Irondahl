@@ -13,7 +13,35 @@ use crate::rng::DeterministicRng;
 /// renderer-neutral so NPC generation, character creation, and Character Lab
 /// agree on which layers are optional.
 pub(crate) fn appearance_slot_has_none_choice(slot: &str) -> bool {
-    matches!(slot, "headgear" | "accessory")
+    matches!(
+        slot,
+        "headgear" | "accessory" | "facial_hair" | "scars" | "age"
+    )
+}
+
+/// Optional facial details default to an unadorned appearance for new and legacy saves.
+pub(crate) fn appearance_slot_defaults_to_none(slot: &str) -> bool {
+    matches!(slot, "facial_hair" | "scars" | "age")
+}
+
+fn appearance_slot_none_weight(slot: &str) -> u64 {
+    match slot {
+        "headgear" | "accessory" => 1,
+        "facial_hair" => 4,
+        "scars" => 7,
+        "age" => 5,
+        _ => 0,
+    }
+}
+
+fn preferred_default_part_id(slot: &str) -> Option<&'static str> {
+    match slot {
+        "head_shape" => Some("portrait.head_shape.balanced"),
+        "eyes" => Some("portrait.eyes.almond"),
+        "eyebrows" => Some("portrait.eyebrows.natural"),
+        "mouth" => Some("portrait.mouth.neutral"),
+        _ => None,
+    }
 }
 
 /// Stable save marker for an explicit empty choice. Missing markers retain the
@@ -40,7 +68,6 @@ pub(crate) fn material_palette(material: &str) -> &'static [(&'static str, [u8; 
     const SKIN: &[(&str, [u8; 3])] = &[
         ("Pale", [230, 199, 174]),
         ("Olive", [185, 138, 101]),
-        ("Umber", [131, 86, 63]),
         ("Deep", [84, 55, 46]),
     ];
     const HAIR: &[(&str, [u8; 3])] = &[
@@ -102,6 +129,17 @@ pub(crate) fn default_material_colour(material: &str) -> [u8; 3] {
     material_palette(material)[0].1
 }
 
+/// Keep the removed Umber skin value from resurfacing in older saved portraits.
+pub(crate) fn normalize_material_colour(material: &str, colour: [u8; 3]) -> [u8; 3] {
+    if matches!(material.to_ascii_lowercase().as_str(), "skin" | "flesh")
+        && colour == [131, 86, 63]
+    {
+        [84, 55, 46]
+    } else {
+        colour
+    }
+}
+
 /// Materials offered in character creation, derived from eligible portrait parts.
 pub(crate) fn selectable_material_ids(parts: &[CharacterPartContent]) -> Vec<String> {
     let mut materials = std::collections::BTreeSet::new();
@@ -130,10 +168,18 @@ pub(crate) struct CharacterPortraitLayer {
 /// Stable, non-random defaults used for new players and saves created before
 /// player appearance selection existed. One valid part is chosen per slot.
 pub(crate) fn default_character_appearance_ids(parts: &[CharacterPartContent]) -> Vec<String> {
-    let mut selected = selectable_player_parts(parts)
-        .values()
-        .filter_map(|candidates| candidates.first().map(|part| part.id.clone()))
-        .collect::<Vec<_>>();
+    let mut selected = Vec::new();
+    for (slot, candidates) in selectable_player_parts(parts) {
+        if appearance_slot_defaults_to_none(&slot) {
+            selected.push(appearance_slot_none_id(&slot));
+            continue;
+        }
+        let preferred = preferred_default_part_id(&slot)
+            .and_then(|id| candidates.iter().find(|part| part.id == id).copied());
+        if let Some(part) = preferred.or_else(|| candidates.first().copied()) {
+            selected.push(part.id.clone());
+        }
+    }
     selected.extend(
         selectable_spatial_appearance_parts(parts)
             .values()
@@ -203,6 +249,13 @@ pub(crate) fn resolve_character_portrait(
         .iter()
         .map(String::as_str)
         .collect::<HashSet<_>>();
+    let legacy_face_selected = [
+        "portrait.face.ashen",
+        "portrait.face.olive",
+        "portrait.face.pale",
+    ]
+    .iter()
+    .any(|id| selected_ids.contains(*id));
     let mut selected = Vec::new();
     for (slot, candidates) in selectable_player_parts(parts) {
         let none_id = appearance_slot_none_id(&slot);
@@ -215,10 +268,31 @@ pub(crate) fn resolve_character_portrait(
         if has_none_choice {
             continue;
         }
+        if appearance_slot_defaults_to_none(&slot)
+            && !candidates
+                .iter()
+                .any(|part| selected_ids.contains(part.id.as_str()))
+        {
+            continue;
+        }
         let chosen = candidates
             .iter()
             .find(|part| selected_ids.contains(part.id.as_str()))
             .copied()
+            .or_else(|| {
+                if slot == "head_shape" && legacy_face_selected {
+                    candidates
+                        .iter()
+                        .find(|part| part.id == "portrait.head_shape.balanced")
+                        .copied()
+                } else {
+                    None
+                }
+            })
+            .or_else(|| {
+                preferred_default_part_id(&slot)
+                    .and_then(|id| candidates.iter().find(|part| part.id == id).copied())
+            })
             .or_else(|| candidates.first().copied());
         let Some(chosen) = chosen else {
             continue;
@@ -234,6 +308,10 @@ pub(crate) fn resolve_character_portrait(
     for part in parts.iter().filter(|part| {
         part.selection == crate::content::CharacterPartSelection::Explicit
             && selected_ids.contains(part.id.as_str())
+            && !matches!(
+                part.id.as_str(),
+                "portrait.face.ashen" | "portrait.face.olive" | "portrait.face.pale"
+            )
             && !part.id.trim().is_empty()
             && !part.asset.trim().is_empty()
     }) {
@@ -646,11 +724,7 @@ pub(crate) fn generate_character_portrait(
         }
         // One additional unit of weight represents choosing no layer. This is
         // deterministic per actor seed and only applies to the optional slots.
-        let none_weight = if appearance_slot_has_none_choice(&slot) {
-            1
-        } else {
-            0
-        };
+        let none_weight = appearance_slot_none_weight(&slot);
         let selection_weight = total_weight + none_weight;
         let mut draw = rng.next_u64() % selection_weight;
         if draw >= total_weight {

@@ -871,11 +871,14 @@ fn cycle_appearance_material(lifecycle: &mut LifecycleState, material: &str, dir
     if palette.is_empty() {
         return;
     }
-    let current = lifecycle
-        .appearance_materials
-        .get(material)
-        .copied()
-        .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+    let current = crate::character_appearance::normalize_material_colour(
+        material,
+        lifecycle
+            .appearance_materials
+            .get(material)
+            .copied()
+            .unwrap_or_else(|| crate::character_appearance::default_material_colour(material)),
+    );
     let selected = palette
         .iter()
         .position(|(_, colour)| *colour == current)
@@ -888,6 +891,7 @@ fn cycle_appearance_material(lifecycle: &mut LifecycleState, material: &str, dir
 }
 
 fn material_colour_label(material: &str, colour: [u8; 3]) -> String {
+    let colour = crate::character_appearance::normalize_material_colour(material, colour);
     crate::character_appearance::material_palette(material)
         .iter()
         .find(|(_, candidate)| *candidate == colour)
@@ -2845,7 +2849,9 @@ fn creation_appearance_category(slot: &CreationAppearanceSlot) -> String {
         return "ANATOMY".to_string();
     }
     match slot.name.to_ascii_lowercase().as_str() {
-        "hair" | "face" => "HEAD & FACE".to_string(),
+        "hair" | "head_shape" | "eyes" | "eyebrows" | "mouth" | "facial_hair" | "scars" | "age" => {
+            "HEAD & FACE".to_string()
+        }
         "body" | "headgear" | "accessory" => "CLOTHING".to_string(),
         "arms" | "legs" => "BODY".to_string(),
         _ => humanize_appearance_token(&slot.name).to_ascii_uppercase(),
@@ -2857,6 +2863,13 @@ fn creation_appearance_slot_label(slot: &CreationAppearanceSlot) -> String {
         "body" => "Clothing".to_string(),
         "headgear" => "Headgear".to_string(),
         "accessory" => "Accessories".to_string(),
+        "head_shape" => "Head shape".to_string(),
+        "eyes" => "Eyes".to_string(),
+        "eyebrows" => "Eyebrows".to_string(),
+        "mouth" => "Mouth".to_string(),
+        "facial_hair" => "Facial hair".to_string(),
+        "scars" => "Scars".to_string(),
+        "age" => "Age details".to_string(),
         _ => humanize_appearance_token(&slot.name),
     };
     if slot.selection == crate::content::CharacterPartSelection::SpatialAppearance {
@@ -2876,6 +2889,28 @@ fn creation_appearance_choice_label(slot: &CreationAppearanceSlot) -> String {
     slot.parts
         .get(slot.selected_part)
         .map(|part| match part.id.as_str() {
+            "portrait.head_shape.narrow" => "Narrow".to_string(),
+            "portrait.head_shape.balanced" => "Balanced".to_string(),
+            "portrait.head_shape.broad" => "Broad".to_string(),
+            "portrait.eyes.almond" => "Almond".to_string(),
+            "portrait.eyes.deep_set" => "Deep-set".to_string(),
+            "portrait.eyes.narrow" => "Narrow".to_string(),
+            "portrait.eyebrows.natural" => "Natural".to_string(),
+            "portrait.eyebrows.straight" => "Straight".to_string(),
+            "portrait.eyebrows.heavy" => "Heavy".to_string(),
+            "portrait.mouth.neutral" => "Neutral".to_string(),
+            "portrait.mouth.firm" => "Firm".to_string(),
+            "portrait.mouth.slight_smile" => "Slight smile".to_string(),
+            "portrait.facial_hair.moustache" => "Moustache".to_string(),
+            "portrait.facial_hair.stubble" => "Stubble".to_string(),
+            "portrait.facial_hair.short_beard" => "Short beard".to_string(),
+            "portrait.facial_hair.full_beard" => "Full beard".to_string(),
+            "portrait.facial_hair.goatee" => "Goatee".to_string(),
+            "portrait.scars.cheek" => "Cheek scar".to_string(),
+            "portrait.scars.brow" => "Brow scar".to_string(),
+            "portrait.scars.lip" => "Lip scar".to_string(),
+            "portrait.age.mature" => "Mature".to_string(),
+            "portrait.age.weathered" => "Weathered".to_string(),
             "portrait.hair.charcoal_short" => "Short hair".to_string(),
             "portrait.hair.silver_long" => "Long hair".to_string(),
             "portrait.hair.russet_cropped" => "Cropped hair".to_string(),
