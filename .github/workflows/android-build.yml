@@ -231,11 +231,26 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-34 build-tools;36.0.0'
 
-      - name: Install Android NDK
+      - name: Resolve Android NDK cache path
+        id: ndk_path
+        shell: bash
+        run: |
+          echo "path=$ANDROID_SDK_ROOT/ndk/28.2.13676358" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Android NDK
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.ndk_path.outputs.path }}
+          key: irondahl-android-ndk-v1-${{ runner.os }}-28.2.13676358
+
+      - name: Install Android NDK when not cached
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager --install "ndk;28.2.13676358"
+          ndk_clang="$ANDROID_SDK_ROOT/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          if [[ ! -x "$ndk_clang" ]]; then
+            sdkmanager --install "ndk;28.2.13676358"
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
