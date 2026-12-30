@@ -131,8 +131,7 @@ pub(crate) fn default_material_colour(material: &str) -> [u8; 3] {
 
 /// Keep the removed Umber skin value from resurfacing in older saved portraits.
 pub(crate) fn normalize_material_colour(material: &str, colour: [u8; 3]) -> [u8; 3] {
-    if matches!(material.to_ascii_lowercase().as_str(), "skin" | "flesh")
-        && colour == [131, 86, 63]
+    if matches!(material.to_ascii_lowercase().as_str(), "skin" | "flesh") && colour == [131, 86, 63]
     {
         [84, 55, 46]
     } else {
