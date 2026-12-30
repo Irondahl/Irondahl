@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.139: Add independent iris colour customization
+
+- Add an eight-colour iris palette independent of eye shape, skin tone, and hair colour.
+- Add aligned iris masks to all three eye shapes, preserving the dark pupil and catchlight while recolouring only the iris.
+- Store iris RGB in the existing appearance material map so player portraits, dialogue, and death snapshots retain the selected colour; NPCs use the palette default.
+- Update character-creation and portrait-pipeline specifications.
+- Bump Rust and Android metadata to 0.53.139 / 5300139.
+
 ### v0.53.138: Expand layered portrait customization
 
 - Replace the redundant skin-tinted face presets with independent 128×192 head-shape, eye, eyebrow, mouth, facial-hair, scar, and age-detail layers.
