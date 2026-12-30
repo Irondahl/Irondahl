@@ -3696,8 +3696,8 @@ fn mount_gothic_scrollbars(
         if panel_node.padding.right != gutter {
             panel_node.padding.right = gutter;
         }
-        if panel_node.scrollbar_width != px(0.0) {
-            panel_node.scrollbar_width = px(0.0);
+        if panel_node.scrollbar_width != 0.0 {
+            panel_node.scrollbar_width = 0.0;
         }
 
         // Content refreshes intentionally despawn every direct child of some
