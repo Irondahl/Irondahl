@@ -4,6 +4,13 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.131: Stabilize responsive scroll-panel layouts
+
+- Base shared inline-selector stacking decisions on the containing panel's computed width, not the selector row's own width.
+- Prevent responsive rows from feeding their changed intrinsic width back into the next frame's breakpoint decision, eliminating horizontal/stacked layout oscillation.
+- Keep the shared behavior consistent across Character Creation, Character Lab, World Lab, and other screens using the same row primitives.
+- Bump Rust and Android metadata to 0.53.131 / 5300131.
+
 ### v0.53.130: Separate the Gothic scrollbar thumb ornament
 
 - Remove the central diamond from the stretchable scrollbar-thumb artwork.

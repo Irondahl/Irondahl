@@ -16,6 +16,8 @@ Authored visual asset production is deliberately separate from functional develo
 
 ## Current development line — v0.53.x: world topology and spatial-world expansion
 
+**Added in v0.53.131:** stabilize shared responsive selector rows by measuring the containing panel's width rather than each row's self-adjusting width. This prevents row layout oscillation across scrollable Character Creation and developer workspaces.
+
 **Added in v0.53.130:** separate the Gothic scrollbar's central diamond into a fixed-size child sprite attached to the moving thumb. The handle remains nine-sliced, while the ornament stays 14.4×18 logical pixels and retains its source ratio at every handle length.
 
 **Added in v0.53.129:** regenerate the corrupt fur-collar PNG and validate the committed IDAT checksum; move the custom scrollbar rail into a reserved right-side gutter; reflow narrow selector rows and wrap labels at word boundaries; group headgear and wearable accessories under CLOTHING rather than HEAD & FACE. Stable appearance slot IDs and none-choice markers remain unchanged.
@@ -50,7 +52,7 @@ Authored visual asset production is deliberately separate from functional develo
 
 **Added in v0.53.106:** new campaigns retry deterministic world seeds when the authored starting area's continuous-surface projection contains no land. Spatial entry also validates the player's full collision footprint against local walkability and sampled outdoor land, relocating an obstructed entry to the nearest safe tile and reporting areas with no safe ground. Android pause-menu choices use completed-touch activation, while dirty scene refreshes preserve active joystick and pause-menu touch targets. Gothic scrollbars reserve Bevy's computed gutter, follow Bevy's content-minus-node-size scroll limit, and use computed vertical-scrollbar bounds for thumb geometry.
 
-**Repository version at this roadmap revision: 0.53.130.**
+**Repository version at this roadmap revision: 0.53.131.**
 
 **v0.53.x closeout status:** The topology, physical travel, encounter, investigation, modular 2D character, bounded spatial streaming, and Verdandi audio integration are implemented. The owner has verified the revised World Map presentation, audio, pause controls, and map controls on Android. Representative desktop/Android benchmark results have also been reviewed by the owner, with no anomalous behaviour reported; no further benchmark collection or analytics is required for this milestone. Remaining owner verification is the focused gameplay and persistence regression pass: area and route transitions, interactions, save/load, death and quit checkpoints, Android suspension/exit checkpoints, and New Game/Load Game replacement confirmations, Character Creation category navigation, Character Lab fur-collar decoding and responsive text layout, scrollbar gutter visibility, and World Lab workspace usability on Android and desktop. The owner reports movement and physics are generally fine; continue watching for isolated movement/grounding issues during the remaining playtest. Record the tested build version and any remaining limitations after that pass. Rain remains deferred until dynamic weather exists, and authored recordings remain optional/non-blocking. Older delivered-entry notes below describe the temporary known-route fast-travel feature; it was removed in v0.53.113 and is not current gameplay. See [issue #536](https://github.com/Irondahl/Irondahl/issues/536) for the closeout checklist.
 

@@ -12,7 +12,7 @@ The shared presentation layer provides one adaptive workspace composition for ed
 
 Shared inline selectors present a setting name, its current text value, and touch-sized controls in one compact row. They are suitable for appearance parts, palette values, generator settings, and other discrete choices that do not need a thumbnail gallery. Offset tab strips reuse the same semantic tab-input pipeline for nested categories without creating another navigation system. These primitives own layout and common interaction presentation only; the screen's existing state and domain-specific action handlers remain authoritative.
 
-When an inline row's computed width is below 360 logical pixels, the shared layout reflows its label above its controls instead of shrinking the label between fixed-width buttons. General labels wrap at word boundaries, avoiding single-character columns when a panel is narrow. Custom Gothic scrollbars reserve a content gutter wider than the visible track, keeping the thumb and rail clear of text beneath them.
+When an inline row's containing panel is below 360 logical pixels, the shared layout reflows its label above its controls instead of shrinking the label between fixed-width buttons. The breakpoint uses the parent panel's computed width, not the row's own width, so changing row direction cannot feed back into the next frame's decision or cause layout oscillation. General labels wrap at word boundaries, avoiding single-character columns when a panel is narrow. Custom Gothic scrollbars reserve a content gutter wider than the visible track, keeping the thumb and rail clear of text beneath them.
 
 
 ## Interaction updates
