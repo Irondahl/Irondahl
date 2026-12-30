@@ -49,7 +49,7 @@ The creation catalogue must use the same eligibility rules as runtime resolution
 
 ## Identity and campaign initialization
 
-World name, first name, and last name are the supported creation fields. An empty first name uses the established lifecycle default; the last name is optional. The final Begin Life action composes the two name fields into the character's existing persisted name, passes no player-assigned title, and preserves selected stable appearance IDs and chosen material colours in the existing new-campaign initialization path. Titles are not assigned during creation: a future title system must derive earned epithets from the character's actual deeds, reputation, and relationships, rather than a player-selected label.
+World name, first name, and last name are the supported creation fields. New characters default to the first name Michael and last name Blackwood; both fields remain editable, and the last name may be cleared. An empty first name falls back to Michael. The final Begin Life action composes the two name fields into the character's existing persisted name, passes no player-assigned title, and preserves selected stable appearance IDs and chosen material colours in the existing new-campaign initialization path. Titles are not assigned during creation: a future title system must derive earned epithets from the character's actual deeds, reputation, and relationships, rather than a player-selected label.
 
 Campaign generation, character defaults, world bootstrap, save-path selection, and subsequent gameplay state ownership remain unchanged. The creator does not introduce biography, personality, background, or attribute-allocation systems. Existing saves remain readable through defaulted appearance material data.
 

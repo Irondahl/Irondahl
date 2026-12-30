@@ -4,6 +4,12 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.137: Set the default Northlander character identity
+
+- Set the new-character identity defaults to Michael Blackwood while keeping both name fields editable and the last name optional.
+- Update the character-creation design specification and existing lifecycle expectations.
+- Bump Rust and Android metadata to 0.53.137 / 5300137.
+
 ### v0.53.136: Separate character names from earned titles
 
 - Replace the player-assigned character title with separate First name and Last name fields; the optional last name is composed into the existing persisted character name.

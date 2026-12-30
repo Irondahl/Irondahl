@@ -199,8 +199,8 @@ impl Default for LifecycleState {
             selected: 0,
             creation_tab: 0,
             world_name: "The Ashen Crown".to_string(),
-            character_first_name: String::new(),
-            character_last_name: String::new(),
+            character_first_name: "Michael".to_string(),
+            character_last_name: "Blackwood".to_string(),
             appearance_slots: Vec::new(),
             appearance_materials: BTreeMap::new(),
             selected_appearance_slot: 0,
@@ -1508,7 +1508,7 @@ impl LifecycleState {
     }
 
     fn effective_character_name(&self) -> String {
-        self.composed_character_name("Elias")
+        self.composed_character_name("Michael")
     }
 
     fn effective_heir_name(&self) -> String {
