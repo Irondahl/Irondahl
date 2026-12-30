@@ -2726,7 +2726,25 @@ fn visible_creation_selection_indices(lifecycle: &LifecycleState) -> Vec<usize> 
 }
 
 fn creation_appearance_categories(lifecycle: &LifecycleState) -> Vec<String> {
+    const CATEGORY_ORDER: [&str; 4] = [
+        "HEAD & FACE",
+        "CLOTHING",
+        "BODY",
+        "SPATIAL ANATOMY",
+    ];
+
     let mut categories = Vec::new();
+    for preferred in CATEGORY_ORDER {
+        if lifecycle
+            .appearance_slots
+            .iter()
+            .any(|slot| creation_appearance_category(slot) == preferred)
+        {
+            categories.push(preferred.to_string());
+        }
+    }
+    // Preserve extensibility for mod-defined appearance slots without letting
+    // their names reorder the standard player-facing categories.
     for slot in &lifecycle.appearance_slots {
         let category = creation_appearance_category(slot);
         if !categories.contains(&category) {
@@ -2774,8 +2792,8 @@ fn creation_appearance_category(slot: &CreationAppearanceSlot) -> String {
         return "SPATIAL ANATOMY".to_string();
     }
     match slot.name.to_ascii_lowercase().as_str() {
-        "headgear" | "hair" | "face" | "accessory" => "HEAD & FACE".to_string(),
-        "body" => "CLOTHING".to_string(),
+        "hair" | "face" => "HEAD & FACE".to_string(),
+        "body" | "headgear" | "accessory" => "CLOTHING".to_string(),
         "arms" | "legs" => "BODY".to_string(),
         _ => humanize_appearance_token(&slot.name).to_ascii_uppercase(),
     }

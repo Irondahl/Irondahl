@@ -4,6 +4,15 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.129: Correct character assets and editor text layout
+
+- Replace the fur-collar portrait with a valid 64×96 PNG whose IHDR, IDAT, and IEND chunk checksums validate; retain the existing fabric-mask silhouette and recolourable region.
+- Reserve a wider content gutter for custom Gothic scrollbars and move the rail flush to the panel's right edge.
+- Reflow narrow shared selector rows vertically and use word-boundary wrapping to prevent one-character text columns in Character Lab, World Lab, and New Game appearance controls.
+- Group headgear and wearable accessories with clothing while keeping hair and face choices under HEAD & FACE; preserve stable slot IDs and none-choice markers.
+- Update the UI presentation and character-creation specifications.
+- Bump Rust and Android metadata to 0.53.129 / 5300129.
+
 ### v0.53.128: Introduce shared adaptive workspaces
 
 - Add reusable responsive workspace composition with a persistent primary region, contextual inspector, and wrapping action bar.

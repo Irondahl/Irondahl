@@ -1386,7 +1386,7 @@ pub(crate) fn render_character_appearance_viewer(
                     flex_shrink: 1.0,
                     ..default()
                 },
-                TextLayout::new(Justify::Center, LineBreak::WordOrCharacter),
+                TextLayout::new(Justify::Center, LineBreak::WordBoundary),
                 TextContent,
                 TextFont::from_font_size(bevy_presentation::muted_font_size()),
                 TextColor(bevy_presentation::THEME_TEXT),

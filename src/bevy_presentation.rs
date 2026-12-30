@@ -66,6 +66,9 @@ pub(crate) const UI_START_MENU_ACTION_MIN_WIDTH_PX: f32 = 240.0;
 #[derive(Component)]
 pub struct UiSurface;
 
+#[derive(Component)]
+struct UiOptionRow;
+
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 enum UiWorkspaceRegion {
     Split,
@@ -588,6 +591,7 @@ pub(crate) fn muted_font_size() -> FontSize {
 pub fn install(app: &mut App) {
     app.add_systems(Update, update_presentation_transitions);
     app.add_systems(PostUpdate, adapt_workspace_layout.before(UiSystems::Layout));
+    app.add_systems(PostUpdate, adapt_option_rows.before(UiSystems::Layout));
     app.add_message::<UiButtonActivation>()
         .add_observer(queue_button_activation)
         .init_resource::<SemanticInputQueue>()
@@ -1244,6 +1248,85 @@ fn adapt_workspace_layout(
     }
 }
 
+fn adapt_option_rows(
+    mut nodes: Query<
+        (
+            &mut Node,
+            &ComputedNode,
+            Option<&UiOptionRow>,
+            Option<&OptionRowLabelSlot>,
+            Option<&OptionRowControlsSlot>,
+        ),
+        Or<(
+            With<UiOptionRow>,
+            With<OptionRowLabelSlot>,
+            With<OptionRowControlsSlot>,
+        )>,
+    >,
+) {
+    const STACKED_ROW_BREAKPOINT_PX: f32 = 360.0;
+
+    for (mut node, computed, row, label, controls) in &mut nodes {
+        let width = computed.size.x * computed.inverse_scale_factor;
+        let stacked = width < STACKED_ROW_BREAKPOINT_PX;
+
+        if row.is_some() {
+            let direction = if stacked {
+                FlexDirection::Column
+            } else {
+                FlexDirection::Row
+            };
+            let alignment = if stacked {
+                AlignItems::Stretch
+            } else {
+                AlignItems::Center
+            };
+            if node.flex_direction != direction {
+                node.flex_direction = direction;
+            }
+            if node.align_items != alignment {
+                node.align_items = alignment;
+            }
+            if stacked {
+                node.justify_content = JustifyContent::Start;
+                node.row_gap = responsive_compact_gap();
+            } else {
+                node.justify_content = JustifyContent::SpaceBetween;
+            }
+        } else if label.is_some() {
+            let width = if stacked { percent(100) } else { Val::Auto };
+            let grow = if stacked { 0.0 } else { 1.0 };
+            if node.width != width {
+                node.width = width;
+            }
+            if node.flex_grow != grow {
+                node.flex_grow = grow;
+            }
+            if node.flex_shrink != 1.0 {
+                node.flex_shrink = 1.0;
+            }
+        } else if controls.is_some() {
+            let width = if stacked { percent(100) } else { Val::Auto };
+            if node.width != width {
+                node.width = width;
+            }
+            if node.flex_direction != FlexDirection::Row {
+                node.flex_direction = FlexDirection::Row;
+            }
+            let wrap = if stacked { FlexWrap::Wrap } else { FlexWrap::NoWrap };
+            if node.flex_wrap != wrap {
+                node.flex_wrap = wrap;
+            }
+            if node.flex_shrink != 0.0 {
+                node.flex_shrink = 0.0;
+            }
+            if node.justify_content != JustifyContent::End {
+                node.justify_content = JustifyContent::End;
+            }
+        }
+    }
+}
+
 fn option_footer_node() -> Node {
     Node {
         width: percent(100),
@@ -1369,7 +1452,7 @@ pub fn spawn_label(commands: &mut Commands, parent: Entity, text: impl Into<Stri
         .spawn((
             Text::new(text.into()),
             standalone_label_node(),
-            TextLayout::new(Justify::Left, LineBreak::WordOrCharacter),
+            TextLayout::new(Justify::Left, LineBreak::WordBoundary),
             TextContent,
             TextFont::from_font_size(label_font_size()),
             TextColor(THEME_TEXT),
@@ -1388,7 +1471,7 @@ pub fn spawn_muted_label(
         .spawn((
             Text::new(text.into()),
             standalone_label_node(),
-            TextLayout::new(Justify::Left, LineBreak::WordOrCharacter),
+            TextLayout::new(Justify::Left, LineBreak::WordBoundary),
             TextContent,
             TextFont::from_font_size(muted_font_size()),
             TextColor(THEME_MUTED),
@@ -1829,8 +1912,10 @@ fn compact_action_button_node() -> Node {
 fn option_value_node() -> Node {
     Node {
         min_width: px(58),
+        max_width: px(220),
         min_height: touch_target_size(),
-        flex_shrink: 0.0,
+        flex_grow: 1.0,
+        flex_shrink: 1.0,
         justify_content: JustifyContent::Center,
         align_items: AlignItems::Center,
         ..default()
@@ -1951,6 +2036,7 @@ pub(crate) fn spawn_inline_value_control(
 pub fn spawn_option_row(commands: &mut Commands, parent: Entity) -> OptionRowSlots {
     let row = commands
         .spawn((
+            UiOptionRow,
             UiSurface,
             option_row_node(),
             BorderColor::all(THEME_BORDER),
@@ -1985,7 +2071,7 @@ pub fn spawn_option_value(
         .spawn((
             Text::new(text.into()),
             option_value_node(),
-            TextLayout::new(Justify::Center, LineBreak::WordOrCharacter),
+            TextLayout::new(Justify::Center, LineBreak::WordBoundary),
             TextContent,
             TextFont::from_font_size(muted_font_size()),
             TextColor(THEME_TEXT),
@@ -3353,9 +3439,11 @@ fn restore_rebuilt_scroll_positions(
 }
 
 pub(crate) const UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX: f32 = 18.0;
+pub(crate) const UI_GOTHIC_SCROLLBAR_GUTTER_WIDTH_PX: f32 =
+    UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX + 12.0;
 const UI_GOTHIC_SCROLLBAR_THUMB_WIDTH_PX: f32 = 24.0;
 const UI_GOTHIC_SCROLLBAR_THUMB_HEIGHT_PX: f32 = 44.0;
-const UI_GOTHIC_SCROLLBAR_RIGHT_INSET_PX: f32 = 2.0;
+const UI_GOTHIC_SCROLLBAR_RIGHT_INSET_PX: f32 = 0.0;
 const UI_GOTHIC_SCROLLBAR_VERTICAL_INSET_PX: f32 = 4.0;
 
 fn gothic_scrollbar_max_scroll(panel: &ComputedNode) -> f32 {
@@ -3388,10 +3476,17 @@ fn gothic_scrollbar_pointer_progress(
 
 fn mount_gothic_scrollbars(
     mut commands: Commands,
-    panels: Query<Entity, With<TouchScrollablePanel>>,
+    mut panels: Query<(Entity, &mut Node), With<TouchScrollablePanel>>,
     tracks: Query<&UiGothicScrollbarTrack>,
 ) {
-    for panel in &panels {
+    for (panel, mut panel_node) in &mut panels {
+        // Reserve more width than the visible rail itself. The additional
+        // gutter keeps text and controls clear of the custom overlay thumb.
+        let reserved_gutter = px(UI_GOTHIC_SCROLLBAR_GUTTER_WIDTH_PX);
+        if panel_node.scrollbar_width != reserved_gutter {
+            panel_node.scrollbar_width = reserved_gutter;
+        }
+
         // Content refreshes intentionally despawn every direct child of some
         // retained scroll panels. Reconcile against the actual track entity,
         // not a marker on the panel that can outlive the track it once owned.
