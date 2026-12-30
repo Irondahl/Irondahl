@@ -212,9 +212,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: target/${{ matrix.target }}/fast-dev/incremental
-          key: irondahl-android-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}-${{ github.ref_name }}-${{ github.sha }}
+          key: irondahl-android-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ matrix.target }}-${{ hashFiles('Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml', 'rust-toolchain') }}-${{ github.ref_name }}-${{ github.sha }}
           restore-keys: |
-            irondahl-android-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}-${{ github.ref_name }}-
+            irondahl-android-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ matrix.target }}-${{ hashFiles('Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml', 'rust-toolchain') }}-${{ github.ref_name }}-
 
       - name: Generate third-party licenses
         uses: ./.github/actions/third-party-licenses
