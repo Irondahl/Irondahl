@@ -94,21 +94,25 @@ def build() -> dict[str, Image.Image]:
         for x in (49, 73):
             draw.line([(x, 74), (x + 3, 72), (x + 7, 73), (x + 9, 75)], fill=deep, width=2)
             draw.line([(x + 1, 75), (x + 4, 77), (x + 7, 77), (x + 9, 75)], fill=dark, width=1)
-            draw.rectangle((x + 4, 73, x + 6, 76), fill=deep)
-            draw.point((x + 5, 74), fill=(150, 135, 120, 255))
+            draw.rectangle((x + 4, 73, x + 6, 76), fill=(116, 132, 145, 255))
+            draw.line([(x + 5, 74), (x + 5, 75)], fill=deep, width=1)
+            draw.point((x + 4, 73), fill=(220, 225, 226, 255))
 
     def eyes_deep_set(draw):
         for x in (49, 73):
             draw.line([(x, 73), (x + 3, 72), (x + 7, 72), (x + 9, 74)], fill=deep, width=3)
             draw.line([(x + 1, 76), (x + 4, 77), (x + 7, 77), (x + 9, 75)], fill=dark, width=1)
-            draw.rectangle((x + 4, 74, x + 6, 76), fill=deep)
-            draw.point((x + 5, 75), fill=(150, 135, 120, 255))
+            draw.rectangle((x + 4, 74, x + 6, 76), fill=(116, 132, 145, 255))
+            draw.point((x + 5, 75), fill=deep)
+            draw.point((x + 4, 74), fill=(220, 225, 226, 255))
 
     def eyes_narrow(draw):
         for x in (49, 73):
             draw.line([(x, 74), (x + 3, 73), (x + 7, 73), (x + 9, 74)], fill=deep, width=2)
             draw.line([(x + 2, 75), (x + 5, 76), (x + 8, 75)], fill=dark, width=1)
-            draw.point((x + 5, 74), fill=(150, 135, 120, 255))
+            draw.rectangle((x + 4, 73, x + 6, 75), fill=(116, 132, 145, 255))
+            draw.point((x + 5, 74), fill=deep)
+            draw.point((x + 4, 73), fill=(220, 225, 226, 255))
 
     def brow_natural(draw):
         for x in (48, 73):
@@ -206,6 +210,16 @@ def build() -> dict[str, Image.Image]:
         result[f"parts/face/{name}.png"] = image
         if mask is not None:
             result[f"masks/{name}_{material}.png"] = mask
+    # Iris masks cover only coloured pixels, preserving the pupil and catchlight.
+    for name, top, bottom in (("almond", 73, 76), ("deep_set", 74, 76), ("narrow", 73, 75)):
+        mask = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
+        mask_draw = ImageDraw.Draw(mask)
+        for x in (49, 73):
+            mask_draw.rectangle((x + 4, top, x + 6, bottom), fill=(255, 255, 255, 255))
+            mask_draw.point((x + 5, 74 if name != "deep_set" else 75), fill=(0, 0, 0, 0))
+            mask_draw.point((x + 4, top), fill=(0, 0, 0, 0))
+        result[f"masks/eyes_{name}_iris.png"] = mask
+
     return result
 
 
