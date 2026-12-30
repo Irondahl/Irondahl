@@ -3514,7 +3514,7 @@ fn mount_gothic_scrollbars(
     for (panel, mut panel_node) in &mut panels {
         // Reserve more width than the visible rail itself. The additional
         // gutter keeps text and controls clear of the custom overlay thumb.
-        let reserved_gutter = px(UI_GOTHIC_SCROLLBAR_GUTTER_WIDTH_PX);
+        let reserved_gutter = UI_GOTHIC_SCROLLBAR_GUTTER_WIDTH_PX;
         if panel_node.scrollbar_width != reserved_gutter {
             panel_node.scrollbar_width = reserved_gutter;
         }
