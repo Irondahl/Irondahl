@@ -108,7 +108,7 @@
       "file": "scrollbar_thumb.png",
       "source": "Generated procedurally for Irondahl",
       "processing": "Indexed PNG with transparency; ornament-free dark metallic thumb frame, recessed centre, aged-bronze bevels, and preserved end details. Rendered with nine-slice scaling."
-    }
+    },
     "scrollbar_thumb_diamond": {
       "file": "scrollbar_thumb_diamond.png",
       "source": "Generated procedurally for Irondahl",
