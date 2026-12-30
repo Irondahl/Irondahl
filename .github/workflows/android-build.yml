@@ -325,6 +325,7 @@ jobs:
           IRONDAHL_VERSION_SUFFIX: ${{ inputs.version_suffix }}
         run: |
           set -o pipefail
+          echo "BUILD_PROFILE=$BUILD_PROFILE" >> "$GITHUB_ENV"
 
           export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/28.2.13676358"
           export PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
