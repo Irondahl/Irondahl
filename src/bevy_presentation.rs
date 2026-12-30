@@ -2272,12 +2272,8 @@ struct UiGothicAssetTargets<'w, 's> {
     corners: Query<'w, 's, (Entity, &'static UiGothicCorner), Without<ImageNode>>,
     scrollbar_tracks: Query<'w, 's, Entity, (With<UiGothicScrollbarTrack>, Without<ImageNode>)>,
     scrollbar_thumbs: Query<'w, 's, Entity, (With<UiGothicScrollbarThumb>, Without<ImageNode>)>,
-    scrollbar_thumb_diamonds: Query<
-        'w,
-        's,
-        Entity,
-        (With<UiGothicScrollbarDiamond>, Without<ImageNode>),
-    >,
+    scrollbar_thumb_diamonds:
+        Query<'w, 's, Entity, (With<UiGothicScrollbarDiamond>, Without<ImageNode>)>,
 }
 
 fn resolve_ui_gothic_assets(
@@ -2399,9 +2395,7 @@ fn resolve_ui_gothic_assets(
             "ui/scrollbar_thumb_diamond.png",
         ) {
             Ok(image) => cache.scrollbar_thumb_diamond = Some(image),
-            Err(error)
-                if logged_missing.insert("ui/scrollbar_thumb_diamond.png".to_string()) =>
-            {
+            Err(error) if logged_missing.insert("ui/scrollbar_thumb_diamond.png".to_string()) => {
                 warn!("Could not load Gothic scrollbar diamond: {error}");
             }
             Err(_) => {}
@@ -2485,7 +2479,9 @@ fn resolve_ui_gothic_assets(
 
     if let Some(image) = cache.scrollbar_thumb_diamond.as_ref() {
         for entity in &targets.scrollbar_thumb_diamonds {
-            commands.entity(entity).insert(ImageNode::new(image.clone()));
+            commands
+                .entity(entity)
+                .insert(ImageNode::new(image.clone()));
         }
     }
 
