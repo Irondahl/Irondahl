@@ -16,7 +16,7 @@ Authored visual asset production is deliberately separate from functional develo
 
 ## Current development line — v0.53.x: world topology and spatial-world expansion
 
-**Added in v0.53.134:** keep the appearance-category navigation mounted beneath the general New Game tabs on every creation section. Selecting clothing, anatomy, head-and-face, or material-colour categories opens Appearance directly, while both navigation levels retain their own active state.
+**Added in v0.53.135:** show New Game appearance-category tabs directly beneath the general creation tabs only while Appearance is active. Keep the strip outside the scrolling inspector and update its visibility during retained-screen section changes.
 
 **Added in v0.53.133:** keep New Game appearance-category tabs in the fixed navigation area directly beneath the overall creation tabs. Give every shared scroll panel an explicit right-padding gutter for the custom Gothic scrollbar, with the rail inset inside that empty space rather than sharing the content layout. Add a cached incremental `fast-dev` profile for manually dispatched desktop and Android development builds, retain all-feature Clippy with per-PR incremental compiler state, cache the pinned Android NDK, and keep tagged releases on the existing optimized release profile.
 

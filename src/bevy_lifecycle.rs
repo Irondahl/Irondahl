@@ -46,6 +46,9 @@ struct LifecycleCreationScreen;
 #[derive(Component)]
 struct LifecycleCreationContent;
 
+#[derive(Component)]
+struct LifecycleAppearanceTabStrip;
+
 #[derive(Debug, Clone)]
 struct SaveEntry {
     path: PathBuf,
@@ -1788,6 +1791,7 @@ fn render_if_dirty(
     confirmation_dialogs: Query<Entity, With<bevy_presentation::UiConfirmationDialog>>,
     children: Query<&Children>,
     tab_buttons: Query<(Entity, &bevy_presentation::UiTabButton)>,
+    mut appearance_tab_strips: Query<&mut Node, With<LifecycleAppearanceTabStrip>>,
 ) {
     if !lifecycle.dirty {
         return;
@@ -1830,6 +1834,13 @@ fn render_if_dirty(
                 &mut spatial_cache,
                 &mut portrait_cache,
             );
+            for mut strip in &mut appearance_tab_strips {
+                strip.display = if lifecycle.creation_tab == 2 {
+                    Display::Flex
+                } else {
+                    Display::None
+                };
+            }
             bevy_presentation::update_tab_strip_selections(
                 &mut commands,
                 &tab_buttons,
@@ -2373,11 +2384,11 @@ fn render_creation(
         &["World", "Identity", "Appearance", "Review"],
         lifecycle.creation_tab,
     );
-    // Keep appearance categories visible beneath the general creation tabs,
-    // even while another section is active. Selecting one opens Appearance.
+    // Keep the category strip in the fixed navigation stack, but collapse it
+    // entirely unless the general Appearance section is active.
     let categories = creation_appearance_categories(lifecycle);
     let category_labels = categories.iter().map(String::as_str).collect::<Vec<_>>();
-    bevy_presentation::spawn_tab_strip_with_offset(
+    let category_strip = bevy_presentation::spawn_tab_strip_with_offset_display(
         commands,
         panel,
         &category_labels,
@@ -2385,7 +2396,15 @@ fn render_creation(
             .selected_appearance_category
             .min(categories.len().saturating_sub(1)),
         4,
+        if lifecycle.creation_tab == 2 {
+            Display::Flex
+        } else {
+            Display::None
+        },
     );
+    commands
+        .entity(category_strip)
+        .insert(LifecycleAppearanceTabStrip);
     let tab_content = bevy_presentation::spawn_tab_content(commands, panel);
     commands
         .entity(tab_content)

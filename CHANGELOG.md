@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.135: Scope appearance categories to the Appearance section
+
+- Show the clothing, body, spatial-anatomy, head-and-face, and material-colour category strip only while the general Appearance tab is active.
+- Keep the category strip directly beneath the four general creation tabs and outside the scrolling inspector; fully collapse it on World, Identity, and Review.
+- Update the retained navigation strip's display state during section changes, rather than relying on the initial screen render.
+- Preserve the selected category and independent highlighting for both navigation levels.
+- Bump Rust and Android metadata to 0.53.135 / 5300135.
+
 ### v0.53.134: Keep appearance categories visible in New Game
 
 - Keep clothing, body, spatial-anatomy, head-and-face, and material-colour category tabs mounted directly beneath the four general creation tabs on every New Game section.

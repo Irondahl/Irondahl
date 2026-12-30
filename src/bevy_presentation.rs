@@ -1400,8 +1400,28 @@ pub(crate) fn spawn_tab_strip_with_offset(
     selected: usize,
     index_offset: usize,
 ) -> Entity {
+    spawn_tab_strip_with_offset_display(
+        commands,
+        parent,
+        labels,
+        selected,
+        index_offset,
+        Display::Flex,
+    )
+}
+
+/// Creates a nested tab strip whose layout visibility can follow its parent section.
+pub(crate) fn spawn_tab_strip_with_offset_display(
+    commands: &mut Commands,
+    parent: Entity,
+    labels: &[&str],
+    selected: usize,
+    index_offset: usize,
+    display: Display,
+) -> Entity {
     let tab_strip = commands
         .spawn(Node {
+            display,
             width: percent(100),
             min_width: px(0),
             flex_direction: FlexDirection::Row,
