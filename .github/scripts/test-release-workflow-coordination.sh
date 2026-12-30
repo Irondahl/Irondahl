@@ -32,6 +32,12 @@ require "$ci_workflow" 'gh release create "$TAG_NAME" --draft' \
     "the draft release must be created before platform builds finish"
 require "$ci_workflow" 'needs: [prep_build_matrix, prepare_release]' \
     "desktop builds must wait until the draft release has been prepared"
+require "$ci_workflow" 'default: fast-dev' \
+    "manual desktop development builds must default to the incremental fast-dev profile"
+require "$ci_workflow" 'BUILD_PROFILE="$BUILD_PROFILE_INPUT"' \
+    "manual desktop builds must honor the selected build profile"
+require "$ci_workflow" 'BUILD_PROFILE=release' \
+    "tag and release builds must retain the optimized release profile"
 require "$ci_workflow" "needs.prepare_release.result == 'skipped'" \
     "manual build-only dispatch must remain available when release preparation is skipped"
 require "$ci_workflow" 'retention-days: 7' \
@@ -49,6 +55,16 @@ require "$ci_workflow" '-F draft=false' \
 
 require "$android_workflow" 'retention-days: 7' \
     "Android workflow artifacts must retain their independent recovery window"
+require "$android_workflow" 'default: fast-dev' \
+    "manual Android development builds must default to fast-dev"
+require "$android_workflow" 'build_profile=release' \
+    "tag and release Android builds must retain the release profile"
+require "$android_workflow" ':app:assembleDebug' \
+    "fast-dev Android builds must use the Gradle debug variant"
+require "$android_workflow" ':app:assembleRelease' \
+    "release Android builds must use the Gradle release variant"
+require "$android_workflow" 'irondahl-android-ndk-v1-' \
+    "the pinned Android NDK must be cached between builds"
 require "$android_workflow" 'for attempt in {1..120}; do' \
     "Android publishing must allow the draft release initialization window"
 require "$android_workflow" 'gh release upload "$TAG_NAME" dist/*.apk --clobber --repo "$GITHUB_REPOSITORY"' \
