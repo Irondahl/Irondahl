@@ -1269,17 +1269,30 @@ type AdaptOptionRowsQuery<'w, 's> = Query<
     )>,
 >;
 
-fn adapt_option_rows(mut nodes: AdaptOptionRowsQuery<'_, '_>, parent_nodes: Query<&ComputedNode>) {
+fn adapt_option_rows(
+    mut nodes: AdaptOptionRowsQuery<'_, '_>,
+    parent_nodes: Query<(&ComputedNode, Option<&ChildOf>, Has<UiOptionRow>)>,
+) {
     const STACKED_ROW_BREAKPOINT_PX: f32 = 360.0;
 
     for (mut node, computed, parent, row, label, controls) in &mut nodes {
-        // Use the stable containing panel's width, not the row's own width.
-        // Changing a row from horizontal to stacked can change its intrinsic
-        // width; using that result as the next frame's breakpoint causes the
-        // row to oscillate between layouts.
+        // Resolve the row's containing panel for the row and both of its slots.
+        // A label/control's immediate parent is the row itself, whose intrinsic
+        // width can change when its direction changes. Using that width would
+        // feed the layout result back into the next frame's breakpoint and
+        // make the row oscillate between horizontal and stacked layouts.
         let available_width = parent
             .and_then(|parent| parent_nodes.get(parent.parent()).ok())
-            .map(|parent| parent.size.x * parent.inverse_scale_factor)
+            .and_then(|(parent_node, parent_parent, parent_is_row)| {
+                let container_node = if *parent_is_row {
+                    parent_parent
+                        .and_then(|parent| parent_nodes.get(parent.parent()).ok())
+                        .map(|(node, _, _)| node)
+                } else {
+                    Some(parent_node)
+                }?;
+                Some(container_node.size.x * container_node.inverse_scale_factor)
+            })
             .filter(|width| width.is_finite() && *width > 0.0)
             .unwrap_or(computed.size.x * computed.inverse_scale_factor);
         let stacked = available_width < STACKED_ROW_BREAKPOINT_PX;
