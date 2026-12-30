@@ -277,7 +277,7 @@ jobs:
         with:
           toolchain: stable
           cache: true
-          cache-shared-key: desktop-v3-${{ matrix.target }}
+          cache-shared-key: desktop-v3-${{ matrix.target }}-${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'build' && inputs.build_profile || 'release' }}
 
       - name: Restore fast-development incremental state
         if: github.event_name == 'workflow_dispatch' && inputs.operation == 'build' && inputs.build_profile == 'fast-dev'
