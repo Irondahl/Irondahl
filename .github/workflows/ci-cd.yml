@@ -72,7 +72,7 @@ on:
         type: string
 
 concurrency:
-  group: cd-${{ github.ref }}-${{ inputs.operation }}-${{ inputs.branch }}-${{ inputs.target }}-${{ inputs.release_tag }}-${{ inputs.publish_to }}-${{ inputs.version_suffix }}
+  group: cd-${{ github.ref }}-${{ inputs.operation }}-${{ inputs.branch }}-${{ inputs.target }}-${{ inputs.build_profile }}-${{ inputs.release_tag }}-${{ inputs.publish_to }}-${{ inputs.version_suffix }}
   cancel-in-progress: true
 
 permissions:
