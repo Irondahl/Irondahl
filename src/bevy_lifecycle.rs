@@ -1794,53 +1794,47 @@ fn render_if_dirty(
     mut portrait_cache: ResMut<bevy_interactions::PortraitImageCache>,
     mut spatial_cache: ResMut<bevy_spatial::SpatialCharacterCompositionCache>,
     spatial_assets: Res<bevy_spatial::SpatialRenderAssets>,
-    mut lifecycle: ResMut<LifecycleState>,
-    mut navigation: ResMut<NavigationState>,
     mut queries: LifecycleRenderQueries,
-) {
-    if !lifecycle.dirty {
-        return;
-    }
-    // The lifecycle state can change while another dedicated screen (such as
+) {r dedicated screen (such as
     // Options) is active. In that case, do not rebuild the lifecycle screen or
     // overwrite the destination selected by the input handler. The initial
     // None state is still accepted so Startup can render the start screen.
-    if !should_render_lifecycle(navigation.current_screen) {
+    if !should_render_lifecycle(queries.navigation.current_screen) {
         return;
     }
 
-    if lifecycle.phase == LifecyclePhase::Load {
+    if queries.lifecycle.phase == LifecyclePhase::Load {
         if let Some(hosts) = queries.load_content.iter().next() {
             render_load_content(
                 &mut commands,
                 *hosts,
-                &lifecycle,
+                &queries.lifecycle,
                 &queries.children,
                 &queries.save_rows,
                 &queries.empty_states,
                 &queries.confirmation_dialogs,
             );
-            navigation.current_screen = Some(ScreenId::Lifecycle);
-            navigation.selected = lifecycle.selected;
-            lifecycle.dirty = false;
+            queries.navigation.current_screen = Some(ScreenId::Lifecycle);
+            queries.navigation.selected = queries.lifecycle.selected;
+            queries.lifecycle.dirty = false;
             return;
         }
     }
 
-    if lifecycle.phase == LifecyclePhase::CreateCharacter && !queries.creation_screens.is_empty() {
+    if queries.lifecycle.phase == LifecyclePhase::CreateCharacter && !queries.creation_screens.is_empty() {
         if let Some(content) = queries.creation_content.iter().next() {
             bevy_presentation::clear_tab_content(&mut commands, content, &queries.children);
             render_creation_content(
                 &mut commands,
                 content,
-                &lifecycle,
+                &queries.lifecycle,
                 &mut images,
                 &spatial_assets,
                 &mut spatial_cache,
                 &mut portrait_cache,
             );
             for mut strip in &mut queries.appearance_tab_strips {
-                strip.display = if lifecycle.creation_tab == 2 {
+                strip.display = if queries.lifecycle.creation_tab == 2 {
                     Display::Flex
                 } else {
                     Display::None
@@ -1850,13 +1844,13 @@ fn render_if_dirty(
                 &mut commands,
                 &queries.tab_buttons,
                 &[
-                    lifecycle.creation_tab,
-                    lifecycle.selected_appearance_category.saturating_add(4),
+                    queries.lifecycle.creation_tab,
+                    queries.lifecycle.selected_appearance_category.saturating_add(4),
                 ],
             );
-            navigation.current_screen = Some(ScreenId::Lifecycle);
-            navigation.selected = lifecycle.selected;
-            lifecycle.dirty = false;
+            queries.navigation.current_screen = Some(ScreenId::Lifecycle);
+            queries.navigation.selected = queries.lifecycle.selected;
+            queries.lifecycle.dirty = false;
             return;
         }
     }
@@ -1866,15 +1860,15 @@ fn render_if_dirty(
     }
     render(
         &mut commands,
-        &lifecycle,
+        &queries.lifecycle,
         &mut images,
         &spatial_assets,
         &mut spatial_cache,
         &mut portrait_cache,
     );
-    navigation.current_screen = Some(ScreenId::Lifecycle);
-    navigation.selected = lifecycle.selected;
-    lifecycle.dirty = false;
+    queries.navigation.current_screen = Some(ScreenId::Lifecycle);
+    queries.navigation.selected = queries.lifecycle.selected;
+    queries.lifecycle.dirty = false;
 }
 
 fn should_render_lifecycle(current_screen: Option<ScreenId>) -> bool {
