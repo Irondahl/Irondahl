@@ -1454,13 +1454,13 @@ pub(crate) fn spawn_tab_strip_with_offset(
     tab_strip
 }
 
-pub(crate) fn update_tab_strip_selection(
+pub(crate) fn update_tab_strip_selections(
     commands: &mut Commands,
     tabs: &Query<(Entity, &UiTabButton)>,
-    selected: usize,
+    selected_indices: &[usize],
 ) {
     for (entity, tab) in tabs {
-        if tab.index == selected {
+        if selected_indices.contains(&tab.index) {
             commands.entity(entity).insert(UiSelected);
         } else {
             commands.entity(entity).remove::<UiSelected>();

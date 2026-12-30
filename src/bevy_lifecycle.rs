@@ -1830,10 +1830,13 @@ fn render_if_dirty(
                 &mut spatial_cache,
                 &mut portrait_cache,
             );
-            bevy_presentation::update_tab_strip_selection(
+            bevy_presentation::update_tab_strip_selections(
                 &mut commands,
                 &tab_buttons,
-                lifecycle.creation_tab,
+                &[
+                    lifecycle.creation_tab,
+                    lifecycle.selected_appearance_category.saturating_add(4),
+                ],
             );
             navigation.current_screen = Some(ScreenId::Lifecycle);
             navigation.selected = lifecycle.selected;
@@ -2370,20 +2373,19 @@ fn render_creation(
         &["World", "Identity", "Appearance", "Review"],
         lifecycle.creation_tab,
     );
-    // Keep nested appearance navigation with the fixed creation-section tabs.
-    if lifecycle.creation_tab == 2 {
-        let categories = creation_appearance_categories(lifecycle);
-        let category_labels = categories.iter().map(String::as_str).collect::<Vec<_>>();
-        bevy_presentation::spawn_tab_strip_with_offset(
-            commands,
-            panel,
-            &category_labels,
-            lifecycle
-                .selected_appearance_category
-                .min(categories.len().saturating_sub(1)),
-            4,
-        );
-    }
+    // Keep appearance categories visible beneath the general creation tabs,
+    // even while another section is active. Selecting one opens Appearance.
+    let categories = creation_appearance_categories(lifecycle);
+    let category_labels = categories.iter().map(String::as_str).collect::<Vec<_>>();
+    bevy_presentation::spawn_tab_strip_with_offset(
+        commands,
+        panel,
+        &category_labels,
+        lifecycle
+            .selected_appearance_category
+            .min(categories.len().saturating_sub(1)),
+        4,
+    );
     let tab_content = bevy_presentation::spawn_tab_content(commands, panel);
     commands
         .entity(tab_content)
@@ -2792,6 +2794,7 @@ fn select_creation_appearance_category(
     if category >= categories.len() {
         return;
     }
+    lifecycle.creation_tab = 2;
     lifecycle.selected_appearance_category = category;
     if categories[category].as_str() != "MATERIAL COLOURS" {
         if let Some(slot_index) = lifecycle
