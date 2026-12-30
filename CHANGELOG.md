@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.130: Separate the Gothic scrollbar thumb ornament
+
+- Remove the central diamond from the stretchable scrollbar-thumb artwork.
+- Add the diamond as a separate transparent sprite attached to the moving thumb and centered at a fixed 14.4×18 logical-pixel size.
+- Preserve the handle's nine-sliced frame while keeping the diamond's proportions constant at every scrollbar length.
+- Update the UI asset manifest and scrollbar presentation documentation.
+- Bump Rust and Android metadata to 0.53.130 / 5300130.
+
 ### v0.53.129: Correct character assets and editor text layout
 
 - Replace the fur-collar portrait with a valid 64×96 PNG whose IHDR, IDAT, and IEND chunk checksums validate; retain the existing fabric-mask silhouette and recolourable region.

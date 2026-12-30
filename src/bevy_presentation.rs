@@ -190,6 +190,9 @@ struct UiGothicScrollbarThumb {
 }
 
 #[derive(Component)]
+struct UiGothicScrollbarDiamond;
+
+#[derive(Component)]
 pub(crate) struct LifecycleTextField {
     pub(crate) index: usize,
 }
@@ -2166,6 +2169,7 @@ struct UiGothicAssets {
     health_gauge_frame: Option<Handle<Image>>,
     scrollbar_track: Option<Handle<Image>>,
     scrollbar_thumb: Option<Handle<Image>>,
+    scrollbar_thumb_diamond: Option<Handle<Image>>,
     corner_arch_left: Option<Handle<Image>>,
     corner_arch_right: Option<Handle<Image>>,
     divider_ornate: Option<Handle<Image>>,
@@ -2268,6 +2272,12 @@ struct UiGothicAssetTargets<'w, 's> {
     corners: Query<'w, 's, (Entity, &'static UiGothicCorner), Without<ImageNode>>,
     scrollbar_tracks: Query<'w, 's, Entity, (With<UiGothicScrollbarTrack>, Without<ImageNode>)>,
     scrollbar_thumbs: Query<'w, 's, Entity, (With<UiGothicScrollbarThumb>, Without<ImageNode>)>,
+    scrollbar_thumb_diamonds: Query<
+        'w,
+        's,
+        Entity,
+        (With<UiGothicScrollbarDiamond>, Without<ImageNode>),
+    >,
 }
 
 fn resolve_ui_gothic_assets(
@@ -2383,6 +2393,20 @@ fn resolve_ui_gothic_assets(
             Err(_) => {}
         }
     }
+    if cache.scrollbar_thumb_diamond.is_none() {
+        match crate::asset_loading::load_image_from_data(
+            &mut images,
+            "ui/scrollbar_thumb_diamond.png",
+        ) {
+            Ok(image) => cache.scrollbar_thumb_diamond = Some(image),
+            Err(error)
+                if logged_missing.insert("ui/scrollbar_thumb_diamond.png".to_string()) =>
+            {
+                warn!("Could not load Gothic scrollbar diamond: {error}");
+            }
+            Err(_) => {}
+        }
+    }
     if cache.health_gauge_frame.is_none() {
         match crate::asset_loading::load_image_from_data(&mut images, "ui/health_gauge_gothic.png")
         {
@@ -2456,6 +2480,12 @@ fn resolve_ui_gothic_assets(
                     ..default()
                 })
                 .remove::<(BackgroundColor, BorderColor)>();
+        }
+    }
+
+    if let Some(image) = cache.scrollbar_thumb_diamond.as_ref() {
+        for entity in &targets.scrollbar_thumb_diamonds {
+            commands.entity(entity).insert(ImageNode::new(image.clone()));
         }
     }
 
@@ -3447,6 +3477,8 @@ pub(crate) const UI_GOTHIC_SCROLLBAR_GUTTER_WIDTH_PX: f32 =
     UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX + 12.0;
 const UI_GOTHIC_SCROLLBAR_THUMB_WIDTH_PX: f32 = 24.0;
 const UI_GOTHIC_SCROLLBAR_THUMB_HEIGHT_PX: f32 = 44.0;
+const UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_WIDTH_PX: f32 = 14.4;
+const UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_HEIGHT_PX: f32 = 18.0;
 const UI_GOTHIC_SCROLLBAR_RIGHT_INSET_PX: f32 = 0.0;
 const UI_GOTHIC_SCROLLBAR_VERTICAL_INSET_PX: f32 = 4.0;
 
@@ -3509,12 +3541,31 @@ fn mount_gothic_scrollbars(
                     top: px(0.0),
                     width: px(UI_GOTHIC_SCROLLBAR_THUMB_WIDTH_PX),
                     height: px(UI_GOTHIC_SCROLLBAR_THUMB_HEIGHT_PX),
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
                     ..default()
                 },
                 BackgroundColor(Color::srgba(0.28, 0.22, 0.14, 0.86)),
                 BorderColor::all(Color::srgba(0.72, 0.59, 0.39, 0.92)),
             ))
             .id();
+        let diamond = commands
+            .spawn((
+                UiGothicScrollbarDiamond,
+                Node {
+                    width: px(UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_WIDTH_PX),
+                    height: px(UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_HEIGHT_PX),
+                    min_width: px(UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_WIDTH_PX),
+                    min_height: px(UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_HEIGHT_PX),
+                    aspect_ratio: Some(0.8),
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+            ))
+            .id();
+        commands.entity(thumb).add_child(diamond);
+
         let track = commands
             .spawn((
                 UiGothicScrollbarTrack { panel, thumb },
