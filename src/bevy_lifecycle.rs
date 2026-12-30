@@ -2588,7 +2588,7 @@ fn render_creation_previews(
         &portrait,
         Some("Detailed character artwork is unavailable."),
         images,
-        &mut portrait_cache,
+        portrait_cache,
     );
     bevy_presentation::spawn_muted_label(
         commands,
