@@ -32,14 +32,15 @@ it intact. The protagonist believes he is doing something useful and right;
 he does not knowingly release the antagonist or intend harm. The exact object,
 task, location, and explanation given to him remain undecided.
 
-Once the seal is broken, the antagonist reveals their identity and takes
-control of the protagonist's body, physically restraining him. The antagonist
-then makes him witness the destruction of the institution. Everyone present
-is murdered while the protagonist is forced to watch. He does not personally
-kill anyone during the massacre. The antagonist knows that the protagonist
-unknowingly enabled the catastrophe and deliberately keeps him alive to
-witness the consequences. When everything is over, the antagonist spares him
-as payment for his 'help' and leaves him among the ruins.
+Once the seal is broken, the antagonist reveals her identity and takes
+control of the protagonist's body, physically restraining him. She then
+makes him witness the destruction of the institution. Everyone present is
+murdered while the protagonist is forced to watch. He does not personally
+kill anyone during the massacre. Serathiel deliberately keeps him alive
+because she wants him to suffer and remember what she has done. His survival
+is an act of revenge, not mercy or gratitude for his unwitting assistance.
+She leaves him among the ruins after destroying the home and family that
+raised him.
 
 The father figure and a few other members were away and survive. At the end
 of the prologue, they return to find their home destroyed. The protagonist
@@ -162,11 +163,15 @@ gift may have made her uniquely capable of ascending to godhood, though the
 precise mechanics of that ascension have not been established.
 
 Her transformation led to a bloody campaign. The predecessors of the present
-institution fought her and ultimately dismembered her body. They sealed the
-separated parts away in distinct crypts, each protected by a seal, to prevent
-her from regaining her full power. The present institution is descended from
-or otherwise connected to the people who defeated and sealed her, though the
-exact historical continuity remains undecided.
+institution fought her and ultimately defeated and dismembered her body.
+They sealed the separated parts away in distinct crypts, each protected by a
+seal, to prevent her from regaining her full power. The present institution
+is descended from or otherwise connected to the people who defeated and
+sealed her, though the exact historical continuity remains undecided.
+Serathiel hates those who oppose her goal of abolishing death, and her hatred
+of the Order is especially personal: its predecessors defeated, dismembered,
+and imprisoned her. Her conflict with the Order is therefore both ideological
+and a vendetta born of that defeat.
 
 Serathiel survived with the help of her apostles. Since then, she has sought
 out the seals and attempted to open them in sequence. The crypts are hidden
@@ -182,7 +187,17 @@ has instead become to become the ultimate goddess of death. This is
 paradoxical: she wants to abolish death itself, restore every dead person to
 life, and make it impossible for anyone ever to die again. She regards death
 as the ultimate injustice and believes that removing it is the greatest
-salvation she can offer.
+salvation she can offer. This conviction is sincere, but it does not make
+her benevolent toward those she considers enemies. She genuinely hates
+opponents who stand in the way of her goal, and she is capable of vindictive
+cruelty toward them. Her desire to abolish death and her desire for revenge
+against the Order coexist; neither is a disguise for the other.
+
+Serathiel has rationalised the sacrifice of her loved ones and no longer
+dwells on it as an irreparable loss. She expects that she will eventually
+restore them along with everyone else. In her mind, their deaths are not a
+permanent separation, and this expectation helps her live with the price
+she paid.
 
 Her resurrection does not restore people as they truly were. Many returned
 dead lack suitable vessels and wander as bodiless souls, becoming wraiths.
