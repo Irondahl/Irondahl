@@ -14,7 +14,7 @@ pub(crate) struct CharacterView {
 
 impl CharacterView {
     pub(crate) fn display_name(&self) -> String {
-        if self.title.is_empty() {
+        if self.title.trim().is_empty() {
             self.name.clone()
         } else {
             format!("{} the {}", self.name, self.title)

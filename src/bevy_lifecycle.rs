@@ -154,8 +154,8 @@ pub(crate) struct LifecycleState {
     pub(crate) selected: usize,
     pub(crate) creation_tab: usize,
     pub(crate) world_name: String,
-    pub(crate) character_name: String,
-    pub(crate) character_title: String,
+    pub(crate) character_first_name: String,
+    pub(crate) character_last_name: String,
     appearance_slots: Vec<CreationAppearanceSlot>,
     appearance_materials: BTreeMap<String, [u8; 3]>,
     selected_appearance_slot: usize,
@@ -199,8 +199,8 @@ impl Default for LifecycleState {
             selected: 0,
             creation_tab: 0,
             world_name: "The Ashen Crown".to_string(),
-            character_name: String::new(),
-            character_title: "The Oathbound".to_string(),
+            character_first_name: String::new(),
+            character_last_name: String::new(),
             appearance_slots: Vec::new(),
             appearance_materials: BTreeMap::new(),
             selected_appearance_slot: 0,
@@ -663,8 +663,8 @@ fn sync_character_field_values(
         let value = field.value().to_string();
         match marker.index {
             0 if lifecycle.world_name != value => lifecycle.world_name = value,
-            1 if lifecycle.character_name != value => lifecycle.character_name = value,
-            2 if lifecycle.character_title != value => lifecycle.character_title = value,
+            1 if lifecycle.character_first_name != value => lifecycle.character_first_name = value,
+            2 if lifecycle.character_last_name != value => lifecycle.character_last_name = value,
             _ => {}
         }
     }
@@ -1507,19 +1507,26 @@ impl LifecycleState {
         }
     }
 
-    fn effective_character_name(&self) -> &str {
-        if self.character_name.trim().is_empty() {
-            "Elias"
-        } else {
-            self.character_name.trim()
-        }
+    fn effective_character_name(&self) -> String {
+        self.composed_character_name("Elias")
     }
 
-    fn effective_character_title(&self) -> &str {
-        if self.character_title.trim().is_empty() {
-            "The Oathbound"
+    fn effective_heir_name(&self) -> String {
+        self.composed_character_name("Heir")
+    }
+
+    fn composed_character_name(&self, default_first_name: &str) -> String {
+        let first_name = self.character_first_name.trim();
+        let first_name = if first_name.is_empty() {
+            default_first_name
         } else {
-            self.character_title.trim()
+            first_name
+        };
+        let last_name = self.character_last_name.trim();
+        if last_name.is_empty() {
+            first_name.to_string()
+        } else {
+            format!("{first_name} {last_name}")
         }
     }
 
@@ -1711,16 +1718,15 @@ impl LifecycleState {
     fn create_character(&mut self) {
         let world_name = self.effective_world_name();
         let character_name = self.effective_character_name();
-        let title = self.effective_character_title();
         let mut state = create_new_state(
             world_name,
             WorldMode::New,
-            character_name.to_string(),
-            title.to_string(),
+            character_name.clone(),
+            String::new(),
         );
         apply_selected_character_appearance(self, &mut state);
         crate::game::world::bootstrap_campaign_content(&mut state);
-        let save_path = character_save_path(&GamePaths::get().saves_dir, character_name);
+        let save_path = character_save_path(&GamePaths::get().saves_dir, &character_name);
         self.session = Some(GameSession { state, save_path });
         self.pending_state = None;
         self.phase = LifecyclePhase::Complete;
@@ -1753,14 +1759,9 @@ impl LifecycleState {
         let Some(session) = self.session.as_ref() else {
             return;
         };
-        let name = if self.character_name.trim().is_empty() {
-            "Heir"
-        } else {
-            self.character_name.trim()
-        };
-        let title = self.effective_character_title();
-        let state = create_inherited_state(&session.state, name.to_string(), title.to_string());
-        let save_path = character_save_path(&GamePaths::get().saves_dir, name);
+        let name = self.effective_heir_name();
+        let state = create_inherited_state(&session.state, name.clone(), String::new());
+        let save_path = character_save_path(&GamePaths::get().saves_dir, &name);
         self.session = Some(GameSession { state, save_path });
         self.phase = LifecyclePhase::Complete;
         self.selected = 0;
@@ -2479,22 +2480,22 @@ fn render_creation_content(
             bevy_presentation::spawn_muted_label(
                 commands,
                 controls,
-                "Choose the name and title by which your character will be known.",
+                "Choose the name by which your character will be known.",
             );
             bevy_presentation::spawn_text_input_field(
                 commands,
                 controls,
                 1,
-                "Character name",
-                &lifecycle.character_name,
+                "First name",
+                &lifecycle.character_first_name,
                 lifecycle.selected == 1,
             );
             bevy_presentation::spawn_text_input_field(
                 commands,
                 controls,
                 2,
-                "Title",
-                &lifecycle.character_title,
+                "Last name",
+                &lifecycle.character_last_name,
                 lifecycle.selected == 2,
             );
         }
@@ -2512,16 +2513,11 @@ fn render_creation_content(
                 controls,
                 lifecycle.effective_character_name(),
             );
-            bevy_presentation::spawn_muted_label(
-                commands,
-                controls,
-                format!("Title: {}", lifecycle.effective_character_title()),
-            );
             bevy_presentation::spawn_label(commands, controls, "APPEARANCE");
             let categories = creation_appearance_categories(lifecycle);
             for category in categories
                 .iter()
-                .filter(|category| category.as_str() != "MATERIAL COLOURS")
+                .filter(|category| category.as_str() != "COLORS")
             {
                 let choices = lifecycle
                     .appearance_slots
@@ -2566,7 +2562,7 @@ fn render_creation_content(
                 bevy_presentation::spawn_muted_label(
                     commands,
                     controls,
-                    format!("Material colours: {palette_summary}"),
+                    format!("Colors: {palette_summary}"),
                 );
             }
             if lifecycle.appearance_slots.is_empty() {
@@ -2644,11 +2640,7 @@ fn render_creation_previews(
     bevy_presentation::spawn_muted_label(
         commands,
         previews.portrait_region,
-        format!(
-            "{} the {}",
-            lifecycle.effective_character_name(),
-            lifecycle.effective_character_title()
-        ),
+        lifecycle.effective_character_name(),
     );
 
     match bevy_spatial::compose_character_creation_preview(
@@ -2693,7 +2685,7 @@ fn render_creation_appearance_controls(
         .unwrap_or("APPEARANCE");
     bevy_presentation::spawn_label(commands, controls, selected_category);
 
-    if selected_category == "MATERIAL COLOURS" {
+    if selected_category == "COLORS" {
         let materials = creation_material_names(lifecycle);
         let material_offset = lifecycle.appearance_slots.len().saturating_mul(2);
         for (index, material) in materials.iter().enumerate() {
@@ -2762,7 +2754,7 @@ fn visible_creation_selection_indices(lifecycle: &LifecycleState) -> Vec<usize> 
         return Vec::new();
     };
     let mut indices = Vec::new();
-    if category.as_str() == "MATERIAL COLOURS" {
+    if category.as_str() == "COLORS" {
         let material_offset = lifecycle.appearance_slots.len().saturating_mul(2);
         for material_index in 0..creation_material_names(lifecycle).len() {
             let previous_index = 3 + material_offset + material_index * 2;
@@ -2791,7 +2783,7 @@ fn visible_creation_selection_indices(lifecycle: &LifecycleState) -> Vec<usize> 
 }
 
 fn creation_appearance_categories(lifecycle: &LifecycleState) -> Vec<String> {
-    const CATEGORY_ORDER: [&str; 4] = ["HEAD & FACE", "CLOTHING", "BODY", "SPATIAL ANATOMY"];
+    const CATEGORY_ORDER: [&str; 4] = ["HEAD & FACE", "CLOTHING", "BODY", "ANATOMY"];
 
     let mut categories = Vec::new();
     for preferred in CATEGORY_ORDER {
@@ -2812,7 +2804,7 @@ fn creation_appearance_categories(lifecycle: &LifecycleState) -> Vec<String> {
         }
     }
     if !creation_material_names(lifecycle).is_empty() {
-        categories.push("MATERIAL COLOURS".to_string());
+        categories.push("COLORS".to_string());
     }
     if categories.is_empty() {
         categories.push("APPEARANCE".to_string());
@@ -2831,7 +2823,7 @@ fn select_creation_appearance_category(
     }
     lifecycle.creation_tab = 2;
     lifecycle.selected_appearance_category = category;
-    if categories[category].as_str() != "MATERIAL COLOURS" {
+    if categories[category].as_str() != "COLORS" {
         if let Some(slot_index) = lifecycle
             .appearance_slots
             .iter()
@@ -2850,7 +2842,7 @@ fn select_creation_appearance_category(
 
 fn creation_appearance_category(slot: &CreationAppearanceSlot) -> String {
     if slot.selection == crate::content::CharacterPartSelection::SpatialAppearance {
-        return "SPATIAL ANATOMY".to_string();
+        return "ANATOMY".to_string();
     }
     match slot.name.to_ascii_lowercase().as_str() {
         "hair" | "face" => "HEAD & FACE".to_string(),
@@ -3257,10 +3249,7 @@ fn render_complete(commands: &mut Commands, panel: Entity, lifecycle: &Lifecycle
     bevy_presentation::spawn_label(
         commands,
         panel,
-        format!(
-            "{} the {} is ready.",
-            session.state.character.name, session.state.character.title
-        ),
+        format!("{} is ready.", session.state.character.display_name()),
     );
     let has_pending_load = lifecycle.pending_state.is_some();
     bevy_presentation::spawn_muted_label(

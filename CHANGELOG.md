@@ -4,6 +4,15 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.136: Separate character names from earned titles
+
+- Replace the player-assigned character title with separate First name and Last name fields; the optional last name is composed into the existing persisted character name.
+- Start new characters and heirs without a predefined title. Existing saved titles remain readable, and display names omit the title cleanly when none exists.
+- Reserve future titles for an earned system derived from deeds, reputation, and relationships rather than character-creation input.
+- Rename the Appearance categories to Anatomy and Colors.
+- Update character-creation and identity design documentation and lifecycle coverage.
+- Bump Rust and Android metadata to 0.53.136 / 5300136.
+
 ### v0.53.135: Focus character previews on Appearance and Review
 
 - Show the portrait and spatial character previews only on the Appearance and Review sections.

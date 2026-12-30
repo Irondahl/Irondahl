@@ -4,14 +4,14 @@
 
 Character creation is the player's first direct expression of a new life. It should feel like one coherent, character-centred process rather than a collection of disconnected controls. The creator is a player-facing lifecycle screen; Character Lab remains a developer tool.
 
-This specification improves presentation and interaction around the existing character, appearance, and campaign systems. It does not define a new character model.
+This specification improves presentation and interaction around the existing character, appearance, and campaign systems. It does not define a new character model. The character's personal name is entered as separate first-name and last-name fields. Titles are not a creation choice and should eventually emerge from the character's actions and the world's response to them.
 
 ## Flow
 
 The creation flow has four navigable sections:
 
 1. **World** — name the world.
-2. **Identity** — enter the character's name and title.
+2. **Identity** — enter the character's first and last name.
 3. **Appearance** — inspect the character and choose supported appearance parts.
 4. **Review** — review the world, identity, and selected appearance before beginning the life.
 
@@ -41,7 +41,7 @@ The merged campaign catalogue remains the only source of choices. The creator ex
 
 The selected part is identifiable by a style-focused display label and selection position; hair labels describe cut/length, while the separate material palette controls colour. Clothing choices are grouped and labelled as clothing rather than anatomy. Hair and face choices remain under HEAD & FACE; body garments, headgear, and wearable accessories such as collars and scarves are grouped under CLOTHING. Spatial-only anatomy remains separate. Appearance choices are organised into semantic category tabs that appear directly beneath the overall World, Identity, Appearance, and Review tabs only while the Appearance section is active. They stay in the fixed navigation area above the workspace inspector and never scroll away with its contents; they are fully collapsed on World, Identity, and Review. Only the active category's text-based inline selectors are shown. The player is not required to scroll through every appearance slot and material palette at once; visual thumbnails are not required. Shared previous/next controls retain touch-friendly targets. Appearance-part selections are stored as stable IDs in `Character.appearance_parts`.
 
-Portrait parts may declare one or more named `material_masks`. The Appearance section exposes a dedicated material-colours category with a compact inline selector for each material ID used by eligible portrait parts. Each selector provides previous/next controls and a live text label for the selected colour. Palette selection updates the same preview composer used by dialogue. RGB choices are stored in `Character.appearance_materials`, and the player's dialogue portrait uses those saved values. NPC portraits use stable defaults. The creator does not guess regions in existing artwork: no colour controls are shown for parts until authored masks are provided.
+Portrait parts may declare one or more named `material_masks`. The Appearance section exposes a dedicated Colors category with a compact inline selector for each material ID used by eligible portrait parts. Each selector provides previous/next controls and a live text label for the selected colour. Palette selection updates the same preview composer used by dialogue. RGB choices are stored in `Character.appearance_materials`, and the player's dialogue portrait uses those saved values. NPC portraits use stable defaults. The creator does not guess regions in existing artwork: no colour controls are shown for parts until authored masks are provided.
 
 Only stable appearance IDs and RGB material choices are saved. Renderer handles, asset paths, mask pixels, and composed image data are never persisted. The new material map is defaulted during deserialization so older character saves keep the material defaults. Death appearance snapshots retain material choices as part of the former character's visual identity.
 
@@ -49,7 +49,7 @@ The creation catalogue must use the same eligibility rules as runtime resolution
 
 ## Identity and campaign initialization
 
-World name, character name, and character title are the supported creation fields. Empty values continue to use the established lifecycle defaults. The final Begin Life action passes those values, selected stable appearance IDs, and chosen material colours into the existing new-campaign initialization path.
+World name, first name, and last name are the supported creation fields. An empty first name uses the established lifecycle default; the last name is optional. The final Begin Life action composes the two name fields into the character's existing persisted name, passes no player-assigned title, and preserves selected stable appearance IDs and chosen material colours in the existing new-campaign initialization path. Titles are not assigned during creation: a future title system must derive earned epithets from the character's actual deeds, reputation, and relationships, rather than a player-selected label.
 
 Campaign generation, character defaults, world bootstrap, save-path selection, and subsequent gameplay state ownership remain unchanged. The creator does not introduce biography, personality, background, or attribute-allocation systems. Existing saves remain readable through defaulted appearance material data.
 
