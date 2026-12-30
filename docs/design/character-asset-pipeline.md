@@ -6,7 +6,7 @@ Build character appearance from independently authored layers and independently 
 
 ## Representation boundary
 
-- **Portrait:** detailed close-up layers for creation, dialogue, and character records. The head and facial-detail layers use a 128×192 (2:3) canvas; the original 64×96 portrait parts remain supported for hair, clothing, and accessories.
+- **Portrait:** detailed close-up layers for creation, dialogue, and character records. Head geometry and facial-detail layers are authored directly on a 128×192 (2:3) canvas; the original 64×96 portrait parts remain supported for hair, clothing, and accessories.
 - **Spatial:** authored directional sprite layers and animation atlases for gameplay.
 - **UI:** compact icons and illustrations where required.
 

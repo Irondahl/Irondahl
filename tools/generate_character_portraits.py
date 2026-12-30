@@ -11,19 +11,62 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTER_ROOT = ROOT / "data/assets/characters"
-SOURCE_FACE = CHARACTER_ROOT / "parts/face/ashen.png"
-SOURCE_SKIN_MASK = CHARACTER_ROOT / "masks/face_ashen_skin.png"
 CANVAS = (128, 192)
-EYES = ((26, 36), (38, 36), (26, 37), (38, 37))
 
 
-def transform(image: Image.Image, horizontal_scale: float) -> Image.Image:
-    width, height = image.size
-    scaled_width = round(width * horizontal_scale)
-    scaled = image.resize((scaled_width, height), Image.Resampling.NEAREST)
-    result = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    result.alpha_composite(scaled, ((width - scaled_width) // 2, 0))
-    return result
+def make_head_shape(name: str) -> tuple[Image.Image, Image.Image]:
+    outline = (23, 23, 31, 255)
+    shadow = (128, 95, 90, 255)
+    base = (156, 102, 95, 255)
+    middle = (182, 143, 131, 255)
+    light = (209, 170, 160, 255)
+    if name == "narrow":
+        face = [(48, 40), (80, 40), (87, 46), (91, 58), (89, 82), (84, 98),
+                (76, 108), (64, 115), (52, 108), (44, 98), (39, 82), (37, 58), (41, 46)]
+        left_ear = [(37, 65), (31, 68), (29, 76), (32, 86), (39, 89), (43, 82)]
+        right_ear = [(91, 65), (97, 68), (99, 76), (96, 86), (89, 89), (85, 82)]
+    elif name == "balanced":
+        face = [(46, 40), (82, 40), (90, 46), (95, 58), (93, 84), (87, 101),
+                (77, 112), (64, 118), (51, 112), (41, 101), (35, 84), (33, 58), (38, 46)]
+        left_ear = [(35, 65), (29, 68), (27, 77), (31, 88), (40, 91), (44, 82)]
+        right_ear = [(93, 65), (99, 68), (101, 77), (97, 88), (88, 91), (84, 82)]
+    elif name == "broad":
+        face = [(44, 40), (84, 40), (93, 47), (99, 59), (97, 85), (90, 103),
+                (78, 115), (64, 120), (50, 115), (38, 103), (31, 85), (29, 59), (35, 47)]
+        left_ear = [(31, 66), (25, 69), (23, 78), (28, 90), (39, 93), (43, 83)]
+        right_ear = [(97, 66), (103, 69), (105, 78), (100, 90), (89, 93), (85, 83)]
+    else:
+        raise ValueError(f"unknown head shape: {name}")
+
+    image = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.polygon(left_ear, fill=outline)
+    draw.polygon([(x + 2, y + 2) for x, y in left_ear], fill=base)
+    draw.polygon([(x + 4, y + 7) for x, y in left_ear[:3]], fill=shadow)
+    draw.polygon(right_ear, fill=outline)
+    draw.polygon([(x - 2, y + 2) for x, y in right_ear], fill=base)
+    draw.polygon([(x - 4, y + 7) for x, y in right_ear[:3]], fill=shadow)
+    draw.polygon(face, fill=outline)
+    inner = [(x + (1 if x < 64 else -1), y + 1) for x, y in face]
+    draw.polygon(inner, fill=base)
+    draw.polygon([(39, 52), (49, 43), (61, 43), (61, 103), (53, 109),
+                  (45, 101), (38, 84)], fill=shadow)
+    draw.polygon([(69, 44), (82, 44), (91, 54), (91, 82), (84, 99),
+                  (76, 107), (69, 104)], fill=middle)
+    draw.polygon([(73, 48), (82, 49), (87, 58), (85, 72), (78, 70)], fill=light)
+    draw.polygon([(42, 84), (51, 88), (57, 98), (52, 104), (44, 98)], fill=base)
+    draw.polygon([(76, 87), (86, 83), (84, 98), (76, 106), (70, 100)], fill=light)
+    # The nose is fixed in the base structure; it is not a selectable layer.
+    draw.line([(64, 68), (64, 83), (61, 89), (64, 91), (68, 90)], fill=shadow, width=2)
+    draw.line([(66, 72), (66, 84)], fill=middle, width=1)
+    draw.point((67, 88), fill=light)
+
+    mask = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
+    mask_draw = ImageDraw.Draw(mask)
+    mask_draw.polygon(inner, fill=(255, 255, 255, 255))
+    mask_draw.polygon([(x + 2, y + 2) for x, y in left_ear], fill=(255, 255, 255, 255))
+    mask_draw.polygon([(x - 2, y + 2) for x, y in right_ear], fill=(255, 255, 255, 255))
+    return image, mask
 
 
 def feature(draw_fn, material: str | None = None) -> tuple[Image.Image, Image.Image | None]:
@@ -37,26 +80,11 @@ def feature(draw_fn, material: str | None = None) -> tuple[Image.Image, Image.Im
 
 
 def build() -> dict[str, Image.Image]:
-    if not SOURCE_FACE.is_file() or not SOURCE_SKIN_MASK.is_file():
-        raise FileNotFoundError("the source ashen face and its skin mask are required")
-    with Image.open(SOURCE_FACE) as source:
-        head = source.convert("RGBA").resize(CANVAS, Image.Resampling.NEAREST)
-    with Image.open(SOURCE_SKIN_MASK) as source:
-        skin = source.convert("RGBA").resize(CANVAS, Image.Resampling.NEAREST)
-
-    # The old face illustration's eye pixels are removed from the shared head
-    # base and explicitly returned to the skin mask. Eyes are authored separately.
-    for x, y in EYES:
-        for dx in range(2):
-            for dy in range(2):
-                px, py = x * 2 + dx, y * 2 + dy
-                head.putpixel((px, py), (182, 143, 131, 255))
-                skin.putpixel((px, py), (255, 255, 255, 255))
-
     result: dict[str, Image.Image] = {}
-    for name, scale in (("narrow", 0.88), ("balanced", 1.0), ("broad", 1.12)):
-        result[f"parts/face/head_shape_{name}.png"] = transform(head, scale)
-        result[f"masks/head_shape_{name}_skin.png"] = transform(skin, scale)
+    for name in ("narrow", "balanced", "broad"):
+        head, skin_mask = make_head_shape(name)
+        result[f"parts/face/head_shape_{name}.png"] = head
+        result[f"masks/head_shape_{name}_skin.png"] = skin_mask
 
     deep = (23, 23, 31, 255)
     dark = (35, 34, 40, 255)
