@@ -2849,9 +2849,8 @@ fn creation_appearance_category(slot: &CreationAppearanceSlot) -> String {
         return "ANATOMY".to_string();
     }
     match slot.name.to_ascii_lowercase().as_str() {
-        "hair" | "face" | "head_shape" | "eyes" | "eyebrows" | "mouth" | "facial_hair" | "scars" | "age" => {
-            "HEAD & FACE".to_string()
-        }
+        "hair" | "face" | "head_shape" | "eyes" | "eyebrows" | "mouth" | "facial_hair"
+        | "scars" | "age" => "HEAD & FACE".to_string(),
         "body" | "headgear" | "accessory" => "CLOTHING".to_string(),
         "arms" | "legs" => "BODY".to_string(),
         _ => humanize_appearance_token(&slot.name).to_ascii_uppercase(),
