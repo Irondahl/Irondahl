@@ -97,6 +97,42 @@ If a female protagonist option is available, her appearance should have
 godlike beauty. This is a deliberate visual distinction between the two
 presentations.
 
+## THE PROTAGONIST'S CHARACTERIZATION AND USE OF VIOLENCE
+
+The protagonist regards violence as a practical tool. It is an effective means
+of protecting others, stopping genuine threats, and preventing further harm.
+When he judges that violence is necessary, he acts decisively and does what
+needs to be done. He does not need to hate someone, believe they deserve to
+die, or treat violence as an emotional release in order to use it.
+
+His pragmatism is not cruelty. He does not confuse unnecessary suffering with
+effectiveness, and he stops when the threat has ended. A person who has
+surrendered or otherwise ceased to pose a threat is not automatically a
+legitimate target simply because they are dangerous, guilty, or disliked.
+Mercy is possible when there is no longer a practical reason to use force;
+it need not come from sentimentality or an objection to violence itself.
+
+This does not make his judgement infallible. His central moral difficulty is
+not accepting that violence can be necessary, but determining what actually
+needs to be done. He can misread a situation, act on incomplete or misleading
+information, or mistake the fastest solution for the best one. Practical
+effectiveness does not by itself make a decision morally right. He must take
+responsibility for the consequences of his choices rather than hiding behind
+the claim that he had no choice.
+
+This principle connects to the catastrophe of his youth. Serathiel manipulated
+him into taking an action whose true purpose and consequences he could not
+understand. He remains responsible for examining his decisions, but his guilt
+does not mean that he knowingly chose the catastrophe or intended its harm.
+The experience may make him attentive to inconsistencies, concealed
+intentions, and people who are unusually eager to earn his trust. This should
+not reduce him to paranoia or make every interaction a source of suspicion.
+
+He is capable of acting without hesitation when a situation demands it, while
+also recognising that sound action depends on understanding the situation.
+His story should test his judgement and his willingness to own its
+consequences, not frame his use of violence as a flaw he must simply overcome.
+
 ## SERATHIEL THE ALL-MOTHER
 
 The central antagonist of the present-day story is the same being who
