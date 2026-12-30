@@ -43,9 +43,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: target/debug/incremental
-          key: irondahl-clippy-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.lock') }}-main-${{ github.sha }}
+          key: irondahl-clippy-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml', 'rust-toolchain') }}-main-${{ github.sha }}
           restore-keys: |
-            irondahl-clippy-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.lock') }}-main-
+            irondahl-clippy-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml', 'rust-toolchain') }}-main-
 
       - name: Run Clippy
         run: |
