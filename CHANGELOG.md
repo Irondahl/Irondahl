@@ -7,6 +7,7 @@ This file records completed work in the current unreleased development line. Old
 ### v0.53.138: Expand layered portrait customization
 
 - Replace the redundant skin-tinted face presets with independent 128×192 head-shape, eye, eyebrow, mouth, facial-hair, scar, and age-detail layers.
+- Author the head silhouettes directly at 128×192; keep the nose fixed in the base head art and eye spacing fixed.
 - Enlarge the character-creation portrait preview relative to the spatial model while keeping spatial artwork and its dimensions independent.
 - Keep Character Lab's expanded facial selectors in a dedicated touch-scrollable list beside the portrait so the additional slots do not overlap at mobile heights.
 - Remove Umber from the skin palette while retaining Pale, Olive, and Deep; normalize the legacy Umber skin RGB to Deep in rendered portraits and leave every other material palette unchanged.
