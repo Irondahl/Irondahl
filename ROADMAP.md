@@ -16,6 +16,8 @@ Authored visual asset production is deliberately separate from functional develo
 
 ## Current development line — v0.53.x: world topology and spatial-world expansion
 
+**Added in v0.53.139:** provide independent iris-colour customization with eight palette choices and per-eye-shape masks that preserve pupils and catchlights.
+
 **Added in v0.53.138:** introduce a portrait-dominant creation preview and a layered 128×192 facial system with independent head shape, eyes, eyebrows, mouth, facial hair, scars, and age details. Remove the redundant skin-tinted face presets and Umber skin swatch, retain Pale/Olive/Deep, normalize legacy Umber skin values to Deep, and preserve old face IDs by resolving them to the Balanced head shape.
 
 **Added in v0.53.137:** set the default Northlander character identity to Michael Blackwood; both name fields remain editable and the surname remains optional.
