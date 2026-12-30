@@ -1828,7 +1828,7 @@ fn render_if_dirty(
                 &mut images,
                 &spatial_assets,
                 &mut spatial_cache,
-                &mut portrait_cache,
+                portrait_cache,
             );
             bevy_presentation::update_tab_strip_selection(
                 &mut commands,
