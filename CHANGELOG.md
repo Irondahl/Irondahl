@@ -11,6 +11,7 @@ This file records completed work in the current unreleased development line. Old
 - Disable the redundant native scrollbar-width reservation for shared custom-scrollbar panels.
 - Add a `fast-dev` Cargo profile for iterative builds, preserving incremental state for Irondahl while reusing cached non-incremental dependencies.
 - Cache Clippy incremental compiler state per PR and use the same all-feature validation command; avoid running the same Clippy pass again in the manually dispatched desktop build.
+- Cache the pinned Android NDK and retain the existing Gradle dependency cache between Android builds.
 - Make manually dispatched desktop and Android development builds use `fast-dev` by default, while tag-triggered release builds remain optimized and signed as before.
 - Document the CI cache layout, profile boundaries, and release-build guarantees.
 - Bump Rust and Android metadata to 0.53.133 / 5300133.
