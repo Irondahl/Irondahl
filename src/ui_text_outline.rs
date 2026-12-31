@@ -147,7 +147,6 @@ fn extract_ui_text_outlines(
 
         let scale_factor = 1.0 / node.inverse_scale_factor();
         let width = (outline.width * scale_factor).ceil().clamp(1.0, 2.0) as i32;
-        let width_squared = width.pow(2);
         let color: LinearRgba = outline.color.into();
         let transform = Affine2::from(*global_transform)
             * Affine2::from_translation(
