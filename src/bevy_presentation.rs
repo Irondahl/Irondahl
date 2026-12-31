@@ -1317,9 +1317,10 @@ type AdaptOptionRowsQuery<'w, 's> = Query<
         Option<&'static OptionRowControlsSlot>,
     ),
     Or<(
-        With<UiOptionRow>,
-        With<OptionRowLabelSlot>,
-        With<OptionRowControlsSlot>,
+        Added<UiOptionRow>,
+        Added<OptionRowLabelSlot>,
+        Added<OptionRowControlsSlot>,
+        Changed<ComputedNode>,
     )>,
 >;
 
@@ -3261,6 +3262,16 @@ fn interpolate_ui_color(from: Color, to: Color, amount: f32) -> Color {
     )
 }
 
+fn ui_color_approximately_equal(left: Color, right: Color) -> bool {
+    let left = left.to_srgba();
+    let right = right.to_srgba();
+    const EPSILON: f32 = 0.002;
+    (left.red - right.red).abs() <= EPSILON
+        && (left.green - right.green).abs() <= EPSILON
+        && (left.blue - right.blue).abs() <= EPSILON
+        && (left.alpha - right.alpha).abs() <= EPSILON
+}
+
 /// Updates action-button selection without rebuilding the owning screen.
 fn sync_action_button_selection(
     navigation: Res<NavigationState>,
@@ -3317,22 +3328,9 @@ fn sync_ui_button_visuals(
         mut state,
     ) in &mut buttons
     {
-        let (target_border, target_background) =
-            button_visual_colors(pressed, hovered.get(), selected.is_some(), warm, danger);
-        let (border_color, background_color) = if let Some(state) = state.as_deref_mut() {
-            state.border = interpolate_ui_color(state.border, target_border, smoothing);
-            state.background = interpolate_ui_color(state.background, target_background, smoothing);
-            (state.border, state.background)
-        } else {
-            commands.entity(entity).insert(UiButtonVisualState {
-                border: target_border,
-                background: target_background,
-            });
-            (target_border, target_background)
-        };
         if let Some(image) = image.as_deref_mut() {
-            // The sliced Gothic sprite is the button skin. Keeping the standard
-            // widget fill and border visible underneath creates a second frame.
+            // A sliced skin uses discrete atlas states; do not run colour
+            // interpolation or create animation state for these buttons.
             if border.is_some() || background.is_some() {
                 commands
                     .entity(entity)
@@ -3357,13 +3355,48 @@ fn sync_ui_button_visuals(
             if image.color != tint {
                 image.color = tint;
             }
+            continue;
+        }
+
+        let (target_border, target_background) =
+            button_visual_colors(pressed, hovered.get(), selected.is_some(), warm, danger);
+        if let Some(current) = state.as_deref() {
+            // Once a transition has settled, leave ECS change detection and
+            // render extraction untouched until the next interaction.
+            if ui_color_approximately_equal(current.border, target_border)
+                && ui_color_approximately_equal(current.background, target_background)
+            {
+                continue;
+            }
+        }
+        let (border_color, background_color) = if let Some(current) = state.as_deref_mut() {
+            let next_border = interpolate_ui_color(current.border, target_border, smoothing);
+            let next_background =
+                interpolate_ui_color(current.background, target_background, smoothing);
+            current.border = if ui_color_approximately_equal(next_border, target_border) {
+                target_border
+            } else {
+                next_border
+            };
+            current.background =
+                if ui_color_approximately_equal(next_background, target_background) {
+                    target_background
+                } else {
+                    next_background
+                };
+            (current.border, current.background)
         } else {
-            if let Some(mut border) = border {
-                border.set_all(border_color);
-            }
-            if let Some(mut background) = background {
-                *background = BackgroundColor(background_color);
-            }
+            commands.entity(entity).insert(UiButtonVisualState {
+                border: target_border,
+                background: target_background,
+            });
+            (target_border, target_background)
+        };
+        if let Some(mut border) = border {
+            border.set_all(border_color);
+        }
+        if let Some(mut background) = background {
+            *background = BackgroundColor(background_color);
         }
     }
 }
@@ -3670,12 +3703,15 @@ fn organize_action_button_groups(
 
 fn capture_scroll_positions(
     navigation: Res<NavigationState>,
-    panels: Query<(Entity, &ScrollPosition), With<TouchScrollablePanel>>,
+    panels: Query<(Entity, Ref<ScrollPosition>), With<TouchScrollablePanel>>,
     mut memory: ResMut<ScrollPositionMemory>,
 ) {
     let Some(screen) = navigation.current_screen else {
         return;
     };
+    if !navigation.is_changed() && !panels.iter().any(|(_, position)| position.is_changed()) {
+        return;
+    }
     let mut current = panels
         .iter()
         .map(|(entity, position)| (entity, position.0))
