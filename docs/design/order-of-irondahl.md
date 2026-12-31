@@ -65,17 +65,22 @@ afford to keep able members permanently at home as caretakers. Those
 who can no longer fight may instead remain at the institution and take on
 other responsibilities.
 
-One of the older sisters has lost both legs and remains at the institution,
-where she serves as a support figure and trains the pupils. She uses a wooden
+Agnes, one of the older sisters, has lost both legs and remains at the
+institution, where she serves as a support figure and trains the pupils. She uses a wooden
 wheelchair, cannot move quickly, and cannot manage uneven ground. Her legs
 were eaten by a Manticore during a field contract. The Manticore is an
 established bestiary predator with a feline body and venomous defensive
 anatomy. Her group encountered it while dealing with a threat to travellers
 or a nearby settlement; the exact contract and location remain undecided.
-During the confrontation, she was caught and pinned by the creature, which
-mauled and fed on both her legs before her companions drove it away and
-rescued her. She survived, but her injuries ended her ability to serve as a
-field operative. This is the reason she remains based at the institution
+During the confrontation, a less experienced member of the group was caught
+in the Manticore's path. Agnes intervened to get them clear and was caught
+and pinned herself. The creature mauled and fed on both her legs before the
+others drove it away and rescued her. The person she saved survived and
+continued their life at the Order, eventually becoming a capable operative.
+They remain close, although that person carries guilt over Agnes's injuries.
+Agnes does not blame them and refuses to let their guilt turn their
+relationship into a debt or an obligation. She survived, but her injuries
+ended her ability to serve as a field operative. This is the reason she remains based at the institution
 rather than continuing to take field contracts. Despite this, she remains
 an exceptionally precise marksman and archer. She teaches archery as well
 as willpower, composure under pressure, and the ability to remain calm.
@@ -98,8 +103,7 @@ him through years of life and training at the institution, she can recognise
 when he is frustrated, overconfident, or pushing himself too hard. She can
 challenge him directly, tease him, and tell him things others might hesitate
 to say; he can talk back without their relationship becoming formal or
-distant. Her name and the exact circumstances of the encounter remain
-undecided. She is among the institution's survivors. After the massacre, the institution no longer exists as a functioning
+distant. The exact circumstances of the encounter remain undecided. She is among the institution's survivors. After the massacre, the institution no longer exists as a functioning
 establishment; the surviving members may inhabit the ruins, but this is not a
 restoration of the old institution. Above them is one central
 father figure, Aldren: like the other members raised by the institution, he
