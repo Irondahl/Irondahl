@@ -1027,33 +1027,26 @@ fn render_graphics_tab(
         list,
         "Controls decorative outdoor vegetation, rocks, and shoreline details.",
     );
+    let row = bevy_presentation::spawn_option_row(commands, list);
+    bevy_presentation::spawn_label(commands, row.label, "Details limit");
     let selected = settings.environment_detail();
-    for (index, detail) in [
-        crate::graphics_settings::EnvironmentDetail::Low,
-        crate::graphics_settings::EnvironmentDetail::Medium,
-        crate::graphics_settings::EnvironmentDetail::High,
+    for (index, (detail, label)) in [
+        (crate::graphics_settings::EnvironmentDetail::Low, "Low (64)"),
+        (crate::graphics_settings::EnvironmentDetail::Medium, "Mid (128)"),
+        (crate::graphics_settings::EnvironmentDetail::High, "High (256)"),
     ]
     .into_iter()
     .enumerate()
     {
-        let row = bevy_presentation::spawn_option_row(commands, list);
-        bevy_presentation::spawn_label(commands, row.label, detail.label());
-        spawn_option_control_button(
+        let button = bevy_presentation::spawn_compact_action_button(
             commands,
             row.controls,
             index,
-            if selected == detail {
-                "Selected"
-            } else {
-                "Select"
-            },
-            options.selected == index,
+            label,
         );
-        bevy_presentation::spawn_option_value(
-            commands,
-            row.controls,
-            format!("{} details", detail.detail_limit()),
-        );
+        if selected == detail || options.selected == index {
+            commands.entity(button).insert(UiSelected);
+        }
     }
 }
 
