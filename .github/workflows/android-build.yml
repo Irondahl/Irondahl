@@ -353,6 +353,50 @@ jobs:
           } >> "$GITHUB_ENV"
 
           echo "Android APK signing source: $signing_source"
+      - name: Configure persistent signing for selected source ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("android/app/build.gradle")
+          source = path.read_text()
+          if re.search(r"(?m)^\s*debug\s*\{", source):
+              # Newer source refs already define a debug signing configuration.
+              debug_match = re.search(r"(?ms)^\s*debug\s*\{.*?^\s*\}", source)
+              if debug_match and "signingConfig" in debug_match.group(0):
+                  print("Selected source ref already signs the debug build type.")
+                  raise SystemExit(0)
+              if not debug_match:
+                  raise SystemExit("Could not safely locate the debug build type.")
+              block = debug_match.group(0)
+              updated_block = block.rstrip()[:-1] + """
+                  if (hasReleaseSigning) {
+                      signingConfig signingConfigs.findByName('irondahl') ?: signingConfigs.findByName('release')
+                  }
+              }"""
+              source = source[:debug_match.start()] + updated_block + source[debug_match.end():]
+          else:
+              build_types = re.search(r"(?m)^\s*buildTypes\s*\{", source)
+              if not build_types:
+                  raise SystemExit("Could not locate the Android buildTypes block.")
+              insert_at = build_types.end()
+              source = source[:insert_at] + """
+
+                  debug {
+                      // Apply the persistent key even when building an older selected source branch.
+                      if (hasReleaseSigning) {
+                          signingConfig signingConfigs.findByName('irondahl') ?: signingConfigs.findByName('release')
+                      }
+                  }
+              """ + source[insert_at:]
+
+          path.write_text(source)
+          print("Configured the selected source ref's debug APK to use the persistent Android signing key.")
+          PY
+
       - name: Build native Android library
         shell: bash
         env:
