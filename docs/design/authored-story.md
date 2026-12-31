@@ -134,6 +134,63 @@ also recognising that sound action depends on understanding the situation.
 His story should test his judgement and his willingness to own its
 consequences, not frame his use of violence as a flaw he must simply overcome.
 
+## THE PROTAGONIST'S PERSONALITY AND RELATIONSHIPS
+
+Outside the use of violence, the protagonist is practical, observant, and
+self-contained. He tends to listen before speaking and prefers clear
+statements to elaborate explanations. He is not socially incapable or
+emotionally detached; he simply does not feel a need to fill silence or
+display every reaction. His humour is usually dry and understated, and is
+most visible around people with whom he is comfortable.
+
+He values competence, reliability, and people who mean what they say. He
+respects skill without automatically deferring to status, and is willing to
+challenge someone he trusts when he believes they are wrong. He is more
+comfortable offering practical help than discussing his own distress. He
+notices ordinary needs and often responds to them directly, without turning
+care into a speech or expecting gratitude.
+
+His independence is partly a strength and partly a defence. He is capable
+of working alone, making decisions under pressure, and accepting the
+consequences of a choice. He is also inclined to carry burdens privately and
+to treat asking for help as an unnecessary imposition. His years of atonement
+reinforce that habit: he can mistake enduring hardship for making amends.
+This does not make him grim at all times. He can enjoy food, humour,
+competition, companionship, and quiet ordinary pleasures, even if he rarely
+makes a point of seeking them.
+
+Anna is one of the few people who can reliably draw him out of that reserve.
+She is socially perceptive and expressive, quick to notice when someone is
+uncomfortable or concealing something, and more willing than he is to put
+an awkward truth into words. She is stubborn, lively, and quietly
+mischievous. She enjoys teasing people she knows well and is not impressed
+by solemn posturing. Her humour can be sharp, but she is not careless with
+other people's vulnerabilities.
+
+Anna is capable and determined, but does not define herself through
+competition with the protagonist. She has her own judgement and will argue
+when she disagrees with him. She is often quicker to understand the
+interpersonal consequences of a situation, while he is more likely to
+concentrate first on its practical dangers. Neither is invariably right;
+their different instincts help them catch what the other has missed.
+
+Their closeness is built from years of ordinary shared life rather than
+constant declarations of affection. They know each other's habits, moods,
+weak points, and familiar excuses. They can argue without fearing that the
+relationship will break, make jokes at each other's expense, and resume
+their companionship without needing a formal reconciliation. They have
+private references and small routines whose meaning would be lost on
+outsiders. Anna can challenge his tendency to take everything on himself;
+he can call her out when her confidence outruns the evidence. Their bond
+is familial and entirely platonic.
+
+The protagonist, Anna, and the other children do not spend every moment
+training or discussing the Order's purpose. Their shared childhood includes
+meals, chores, games, rivalries, celebrations, boredom, small acts of
+rebellion, and the ordinary irritations of living in a close community.
+These experiences are part of what makes the institution a home and the
+massacre a personal loss, rather than merely the destruction of a workplace.
+
 ## SERATHIEL THE ALL-MOTHER
 
 The central antagonist of the present-day story is the same being who
