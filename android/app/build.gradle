@@ -38,7 +38,7 @@ android {
 
     signingConfigs {
         if (hasReleaseSigning) {
-            release {
+            irondahl {
                 storeFile file(signingStoreFile)
                 storePassword signingStorePassword
                 keyAlias signingKeyAlias
@@ -48,11 +48,18 @@ android {
     }
 
     buildTypes {
+        debug {
+            // CI fast-dev APKs must remain update-compatible across runs and with releases.
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.irondahl
+            }
+        }
+
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (hasReleaseSigning) {
-                signingConfig signingConfigs.release
+                signingConfig signingConfigs.irondahl
             }
         }
     }

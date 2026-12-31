@@ -282,7 +282,6 @@ jobs:
           grep -n -A12 -B2 'androidComponents' android/app/build.gradle || true
 
       - name: Prepare signing keystore
-        if: needs.prepare.outputs.build_profile == 'release'
         shell: bash
         env:
           ACTION: ${{ inputs.action }}
@@ -293,45 +292,66 @@ jobs:
         run: |
           set -euo pipefail
 
+          secret_count=0
+          for secret_value in \
+            "$ANDROID_KEYSTORE_BASE64" \
+            "$ANDROID_KEYSTORE_PASSWORD" \
+            "$ANDROID_KEY_ALIAS" \
+            "$ANDROID_KEY_PASSWORD"; do
+            if [[ -n "$secret_value" ]]; then
+              secret_count=$((secret_count + 1))
+            fi
+          done
+
+          requires_persistent_signing=false
           if [[ "$GITHUB_EVENT_NAME" == "push" || "$ACTION" == "release" ]]; then
-            if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
-              echo "Android release signing secrets are not configured."
-              echo "Required: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD."
-              exit 1
-            fi
-
-            keystore_file="$RUNNER_TEMP/irondahl-release.keystore"
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_file"
-          else
-            if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
-              keystore_file="$RUNNER_TEMP/irondahl-release.keystore"
-              printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_file"
-            else
-              keystore_file="$RUNNER_TEMP/irondahl-ci.keystore"
-              store_password="$(openssl rand -hex 24)"
-              key_password="$(openssl rand -hex 24)"
-              key_alias="irondahl-ci"
-              keytool -genkeypair -noprompt \
-                -keystore "$keystore_file" \
-                -storepass "$store_password" \
-                -keypass "$key_password" \
-                -alias "$key_alias" \
-                -keyalg RSA \
-                -keysize 2048 \
-                -validity 1 \
-                -dname "CN=Irondahl CI,O=Right Ward,C=XX"
-
-              echo "ANDROID_KEYSTORE_PASSWORD=$store_password" >> "$GITHUB_ENV"
-              echo "ANDROID_KEY_ALIAS=$key_alias" >> "$GITHUB_ENV"
-              echo "ANDROID_KEY_PASSWORD=$key_password" >> "$GITHUB_ENV"
-            fi
+            requires_persistent_signing=true
           fi
 
-          echo "ANDROID_KEYSTORE_FILE=$keystore_file" >> "$GITHUB_ENV"
-          if [[ -n "$ANDROID_KEYSTORE_PASSWORD" ]]; then echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"; fi
-          if [[ -n "$ANDROID_KEY_ALIAS" ]]; then echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"; fi
-          if [[ -n "$ANDROID_KEY_PASSWORD" ]]; then echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"; fi
+          if [[ "$secret_count" -eq 4 ]]; then
+            signing_source=persistent
+            keystore_file="$RUNNER_TEMP/irondahl-release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_file"
+            store_password="$ANDROID_KEYSTORE_PASSWORD"
+            key_alias="$ANDROID_KEY_ALIAS"
+            key_password="$ANDROID_KEY_PASSWORD"
+          elif [[ "$secret_count" -eq 0 && "$requires_persistent_signing" == false ]]; then
+            signing_source=ephemeral
+            keystore_file="$RUNNER_TEMP/irondahl-ci.keystore"
+            store_password="$(openssl rand -hex 24)"
+            key_password="$(openssl rand -hex 24)"
+            key_alias="irondahl-ci"
+            keytool -genkeypair -noprompt \
+              -keystore "$keystore_file" \
+              -storepass "$store_password" \
+              -keypass "$key_password" \
+              -alias "$key_alias" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Irondahl CI,O=Right Ward,C=XX"
+          else
+            echo "Android signing secrets are incomplete or unavailable."
+            echo "Configure all four secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD."
+            exit 1
+          fi
 
+          if [[ ! -s "$keystore_file" ]]; then
+            echo "Android signing keystore is missing or empty: $keystore_file"
+            exit 1
+          fi
+          chmod 600 "$keystore_file"
+          keytool -list -keystore "$keystore_file" -storepass "$store_password" -alias "$key_alias" >/dev/null
+
+          {
+            echo "ANDROID_KEYSTORE_FILE=$keystore_file"
+            echo "ANDROID_KEYSTORE_PASSWORD=$store_password"
+            echo "ANDROID_KEY_ALIAS=$key_alias"
+            echo "ANDROID_KEY_PASSWORD=$key_password"
+            echo "ANDROID_SIGNING_KEY_SOURCE=$signing_source"
+          } >> "$GITHUB_ENV"
+
+          echo "Android APK signing source: $signing_source"
       - name: Build native Android library
         shell: bash
         env:
@@ -587,7 +607,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose "../$APK_NAME"
+          apksigner="$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner"
+          apk="../$APK_NAME"
+          signer_output="$("$apksigner" verify --verbose --print-certs "$apk")"
+          printf '%s\n' "$signer_output"
+
+          expected_fingerprint="$(keytool -list -v \
+            -keystore "$ANDROID_KEYSTORE_FILE" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -alias "$ANDROID_KEY_ALIAS" 2>/dev/null \
+            | sed -nE 's/^[[:space:]]*SHA256: ([0-9A-Fa-f:]+)$/\1/p' \
+            | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          actual_fingerprint="$(printf '%s\n' "$signer_output" \
+            | sed -nE 's/.*Signer #1 certificate SHA-256 digest: ([0-9A-Fa-f]+).*/\1/p' \
+            | head -n 1 | tr '[:lower:]' '[:upper:]')"
+
+          if [[ -z "$expected_fingerprint" || -z "$actual_fingerprint" ]]; then
+            echo "Could not determine the configured keystore or APK signer SHA-256 fingerprint."
+            exit 1
+          fi
+          if [[ "$expected_fingerprint" != "$actual_fingerprint" ]]; then
+            echo "APK signer does not match the configured Android signing keystore."
+            exit 1
+          fi
+
+          echo "APK signature verified against the configured $ANDROID_SIGNING_KEY_SOURCE signing key."
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v7.0.1
