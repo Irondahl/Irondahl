@@ -87,8 +87,32 @@ old age is beginning to catch up with him. He personally trains the children
 in combat while also guiding their character and conduct. He is morally good
 and caring, and serves as the household's moral compass and an important
 personal example for the children. He also has extensive experience and
-knowledge of the institution's codex and lore. His history and precise
-position within the institution remain undecided. The reason for his unusual
+knowledge of the institution's codex and lore.
+
+Aldren is composed under pressure and rarely needs to raise his voice to
+command a room. He focuses on what can still be done when circumstances turn
+bad. He is protective without being overprotective: he wants the children to
+become capable of surviving without him, and does not shield them from every
+hardship. He is demanding but fair, expecting discipline, honesty, and effort
+without humiliating children or punishing good-faith mistakes. He has a dry
+sense of humour and sometimes teases younger members, especially when they
+take themselves too seriously. His wisdom is practical and demonstrated
+through everyday decisions rather than speeches. He is quietly affectionate
+and does not hide that he cares.
+
+Aldren is not flawless. He carries too much responsibility and has difficulty
+delegating matters involving the children's safety. His experience can make
+him stubborn and sometimes overconfident in his judgement. He also tends to
+hide his own vulnerability, not wanting the younger members to worry about
+his declining physical condition. The children respect him, but some find him
+intimidating; being a good father figure does not make him endlessly
+agreeable.
+
+He recognises the protagonist's potential but does not regard him merely as
+a future weapon or chosen hero. He wants him to become a capable, decent
+person. Their relationship includes disagreements and ordinary shared life:
+meals, jokes, arguments, and conversations unrelated to training. Aldren can
+be wrong, and the protagonist is able to challenge him. The reason for his unusual
 longevity and youthful appearance is also unknown; neither his nature nor
 the cause of his slow ageing has been established.
 
