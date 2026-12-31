@@ -75,3 +75,8 @@ Keep screen responsibilities separate from gameplay mechanics. New UI work shoul
 ## Spatial interaction presentation direction
 
 Spatial interaction discovery exposes stable action/target descriptors independently of the UI. The current contextual prompt continues to activate the nearest eligible descriptor until the radial wheel in #405 is implemented. Conversation view data now carries generated portrait-layer selections for both the player and NPC; the existing overlay remains temporary, and the dedicated close-up two-character dialogue scene is future work. The weighted generator is renderer-neutral; the frontend is responsible for loading and compositing its resolved layers.
+
+
+## Graphics preferences
+
+The Options screen includes a Graphics tab for environmental detail density. Low, Medium, and High select budgets of 64, 128, and 256 decorative outdoor details, respectively; Medium is the default. The preference is persisted separately from interface and audio settings and applies to both streamed outdoor space and authored local-map decorations. It does not change terrain mesh quality, collision, or gameplay simulation.

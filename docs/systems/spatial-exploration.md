@@ -236,3 +236,8 @@ An NPC does not automatically transfer the report to the player. A separate dial
 ## Authored environmental presentation
 
 The spatial renderer loads the five transparent environment atlases through the mod-aware spatial asset resolver. Outdoor terrain tiles select the authored terrain atlas by sampled biome and terrain type; underground floors continue to use the dedicated geological tile atlas. Sparse deterministic outdoor decoration selects vegetation by biome and rock formations on mountainous rubble. Boats and docks are used as sparse surface-water decoration, while bridge and ford terrain cells receive matching crossing sprites. Discovered POIs whose titles explicitly identify a house/building, tower, arch, ruin/wall, or camp/tent may display a corresponding structure sprite. These sprites are presentation-only: they do not create collision, alter walkability, add travel links, or change world topology. The extracted artwork deliberately excludes lamps and signs. The GLB/player model pipeline is independent and unchanged.
+
+
+## Environmental detail preference
+
+Outdoor decorative vegetation, rocks, and shoreline details share the persistent Graphics setting in Options. Low, Medium, and High cap the combined detail count across streamed and authored local-map presentation at 64, 128, and 256 respectively; Medium is the default. The budget limits decoration entities only. Terrain ground coverage and atlas mesh quality remain unchanged at every setting.

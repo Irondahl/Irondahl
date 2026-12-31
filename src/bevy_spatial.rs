@@ -129,10 +129,6 @@ const MAX_MOVEMENT_FRAME_DELTA_SECONDS: f32 = 0.20;
 const MAX_MOVEMENT_STEP_DISTANCE: f32 = PLAYER_COLLISION_HALF_EXTENT * 0.5;
 const DEPTH_STEP: f32 = 0.08;
 const GROUND_TERRAIN_DEPTH: f32 = -1.0;
-#[cfg(target_os = "android")]
-const MAX_SURFACE_DETAILS_PER_MAP: usize = 64;
-#[cfg(not(target_os = "android"))]
-const MAX_SURFACE_DETAILS_PER_MAP: usize = 128;
 /// Physical elevation mapped into the current isometric screen-space vertical axis.
 const SURFACE_HEIGHT_SCREEN_SCALE: f32 = 0.08;
 // Provisional camera-coverage bounds for the current 4 m isometric local-map renderer.
@@ -5752,6 +5748,7 @@ fn update_spatial_world(
     mut state: ResMut<SpatialExplorationState>,
     navigation: Res<NavigationState>,
     runtime_state: Res<crate::bevy_gameplay::GameplayRuntimeState>,
+    graphics_settings: Res<crate::graphics_settings::GraphicsSettings>,
     assets: Res<SpatialRenderAssets>,
     mut camera: Query<
         (&mut Transform, &Camera),
@@ -6175,6 +6172,7 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
     } else {
         clear_surface_terrain_mesh_cache(&mut terrain_mesh_cache);
     }
+    let detail_limit = graphics_settings.environment_detail_limit();
     let mut global_surface_details_spawned = 0;
     if !benchmark_active {
         let presentation_origin = state.presentation_origin;
@@ -6201,13 +6199,13 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                 active_coordinates,
                 origin,
                 connector_offset,
+                detail_limit,
                 &mut global_surface_details_spawned,
             );
         }
     }
 
     let underground_material = state.geology.map(|(material, _)| material);
-    let mut surface_details_spawned = 0;
     for y in 0..map.height {
         for x in 0..map.width {
             let position = GridPosition { x, y };
@@ -6320,7 +6318,8 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                         discovered,
                         sample: surface_sample,
                     },
-                    &mut surface_details_spawned,
+                    detail_limit,
+                    &mut global_surface_details_spawned,
                 );
                 spawn_surface_crossing_art(
                     &mut commands,
@@ -9789,6 +9788,7 @@ fn spawn_global_surface_environment_details(
     active_coordinates: Vec<SurfaceChunkCoordinate>,
     origin: SpatialOrigin,
     presentation_offset: Vec2,
+    detail_limit: usize,
     details_spawned: &mut usize,
 ) {
     let tiles_per_chunk = SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM;
@@ -9848,7 +9848,7 @@ fn spawn_global_surface_environment_details(
                 }
 
                 let hash = global_surface_detail_hash(global_x_mm, global_z_mm, sample);
-                if *details_spawned < MAX_SURFACE_DETAILS_PER_MAP {
+                if *details_spawned < detail_limit {
                     spawn_global_surface_details(
                         commands,
                         assets,
@@ -9858,6 +9858,7 @@ fn spawn_global_surface_environment_details(
                         global,
                         surface,
                         hash,
+                        detail_limit,
                         details_spawned,
                     );
                 }
@@ -9884,9 +9885,10 @@ fn spawn_global_surface_details(
     global_position: GlobalSpatialPosition,
     surface: &LocalSurfaceMap,
     hash: u32,
+    detail_limit: usize,
     details_spawned: &mut usize,
 ) {
-    if *details_spawned >= MAX_SURFACE_DETAILS_PER_MAP {
+    if *details_spawned >= detail_limit {
         return;
     }
     if sample.water() != SurfaceWaterFeature::Land {
@@ -10026,6 +10028,7 @@ fn spawn_surface_details(
     commands: &mut Commands,
     assets: &SpatialRenderAssets,
     context: SurfaceDetailContext<'_>,
+    detail_limit: usize,
     details_spawned: &mut usize,
 ) {
     let SurfaceDetailContext {
@@ -10036,7 +10039,7 @@ fn spawn_surface_details(
         discovered,
         sample,
     } = context;
-    if *details_spawned >= MAX_SURFACE_DETAILS_PER_MAP
+    if *details_spawned >= detail_limit
         || map.layout_id.as_deref() == Some("shrine_chamber")
         || !discovered
         || map.entry == position

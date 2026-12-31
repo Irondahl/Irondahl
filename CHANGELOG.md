@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.143: Configurable environmental detail
+
+- Add a Graphics tab to Options with Low, Medium, and High environmental detail settings.
+- Set decorative outdoor vegetation, rocks, and shoreline detail budgets to 64, 128, and 256 respectively; Medium is the default.
+- Persist the selected setting in graphics_settings.json, independently of platform and terrain mesh rendering quality.
+- Apply one shared detail budget across streamed outdoor space and authored local-map terrain decorations.
+- Bump Rust and Android metadata to 0.53.143 / 5300143.
+
 ### v0.53.142: Repair streamed terrain coverage, performance, and character faces
 
 - Combine all active streamed outdoor chunks into one atlas-textured ground mesh and one draw call. Four-metre terrain tiles follow shared sampled edge elevations.
