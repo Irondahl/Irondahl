@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.141: Complete streamed outdoor ground presentation
+
+- Render biome/material-coloured backing geometry across every active outdoor chunk, including cells without calibrated land triangles, and fill elevation seams beneath local floor sprites.
+- Extend the bundled terrain atlas beyond the active authored local-map rectangle so streamed ground between locations no longer appears as a flat green field.
+- Add deterministic global-coordinate vegetation, rock, shoreline, and crossing details, preserving placement across chunk and location boundaries.
+- Keep all new ground presentation transient and renderer-only; no save schema, geography ruleset, local-map generator, collision, or route behavior changes.
+- Bump Rust and Android metadata to 0.53.141 / 5300141.
+
 ### v0.53.140: Standardize head geometry and refine facial hair
 
 - Use the Narrow 128×192 head silhouette as the sole head structure; remove Balanced and Broad choices and map legacy selections to Narrow.

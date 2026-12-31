@@ -2469,15 +2469,13 @@ fn setup_spatial_render_assets(
     // These shared materials give streamed terrain a complete ground layer.
     // The land relief sits behind authored floor sprites; the sea-level water
     // plane is presentation-only and does not imply known ocean bathymetry.
-    let terrain_material = materials.add(ColorMaterial::from_color(Color::srgba(
-        0.31, 0.38, 0.27, 0.98,
-    )));
+    // Ground meshes carry biome/material vertex colours. A white material keeps
+    // those authored sample colours intact instead of tinting every region green.
+    let terrain_material = materials.add(ColorMaterial::from_color(Color::WHITE));
     let water_material = materials.add(ColorMaterial::from_color(Color::srgba(
         0.10, 0.18, 0.22, 0.98,
     )));
-    let terrain_backdrop_material = materials.add(ColorMaterial::from_color(Color::srgba(
-        0.07, 0.09, 0.08, 1.0,
-    )));
+    let terrain_backdrop_material = materials.add(ColorMaterial::from_color(Color::WHITE));
 
     commands.insert_resource(SpatialRenderAssets {
         tile_images,
@@ -6187,6 +6185,29 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
     } else {
         clear_surface_terrain_mesh_cache(&mut terrain_mesh_cache);
     }
+    let mut global_surface_details_spawned = 0;
+    if !benchmark_active {
+        let presentation_origin = state.presentation_origin;
+        let connector_offset = state.connector_presentation_offset;
+        let residency = &state.surface_chunk_residency;
+        if let (Some(surface), Some(sampler), Some(origin)) = (
+            state.surface.as_ref(),
+            state.surface_sampler.as_mut(),
+            presentation_origin,
+        ) {
+            spawn_global_surface_ground(
+                &mut commands,
+                &assets,
+                surface,
+                sampler,
+                residency,
+                origin,
+                connector_offset,
+                &mut global_surface_details_spawned,
+            );
+        }
+    }
+
     let underground_material = state.geology.map(|(material, _)| material);
     let mut surface_details_spawned = 0;
     for y in 0..map.height {
@@ -9762,6 +9783,244 @@ struct SurfaceDetailContext<'a> {
     sample: Option<LocalSurfaceSample>,
 }
 
+fn spawn_global_surface_ground(
+    commands: &mut Commands,
+    assets: &SpatialRenderAssets,
+    surface: &LocalSurfaceMap,
+    sampler: &mut GlobalSurfaceSampler,
+    residency: &SurfaceChunkResidency,
+    origin: SpatialOrigin,
+    presentation_offset: Vec2,
+    details_spawned: &mut usize,
+) {
+    let tiles_per_chunk = SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM;
+    for coordinate in residency.active_coordinates() {
+        let Some((chunk_x_mm, chunk_z_mm)) = coordinate.origin_xz_mm() else {
+            continue;
+        };
+        for tile_z in 0..tiles_per_chunk {
+            for tile_x in 0..tiles_per_chunk {
+                let offset_x = tile_x * LOCAL_SURFACE_TILE_SIZE_MM
+                    + LOCAL_SURFACE_TILE_SIZE_MM / 2;
+                let offset_z = tile_z * LOCAL_SURFACE_TILE_SIZE_MM
+                    + LOCAL_SURFACE_TILE_SIZE_MM / 2;
+                let (Some(global_x_mm), Some(global_z_mm)) = (
+                    chunk_x_mm.checked_add(offset_x),
+                    chunk_z_mm.checked_add(offset_z),
+                ) else {
+                    continue;
+                };
+                let global = GlobalSpatialPosition::from_millimetres(
+                    global_x_mm, 0, global_z_mm,
+                );
+                // The active authored area already has mutable tile presentation.
+                // Global ground fills the streamed world beyond that rectangle.
+                if surface.map_offset_mm_at_global_position(global).is_some() {
+                    continue;
+                }
+                let Some(sample) = sampler.sample_at_global_position(global_x_mm, global_z_mm)
+                else {
+                    continue;
+                };
+                let terrain = crate::spatial::local_surface_terrain(sample);
+                let elevation = sample.height_above_sea_level_mm().unwrap_or_default();
+                let Some(world_position) = project_global_surface_position(
+                    GlobalSpatialPosition::from_millimetres(
+                        global_x_mm, elevation, global_z_mm,
+                    ),
+                    origin,
+                ) else {
+                    continue;
+                };
+                let world_position = world_position + presentation_offset;
+                let atlas_index = surface_ground_atlas_index(terrain, sample);
+                let atlas_available = assets.terrain_atlas.is_some()
+                    && assets.terrain_layout.is_some()
+                    && atlas_index.is_some();
+                let mut sprite = if atlas_available {
+                    Sprite::from_atlas_image(
+                        assets.terrain_atlas.clone().expect("checked atlas"),
+                        TextureAtlas {
+                            layout: assets.terrain_layout.clone().expect("checked layout"),
+                            index: atlas_index.expect("checked atlas index"),
+                        },
+                    )
+                } else if let Some(image) = assets.tile_images[terrain_image_index(terrain)].clone() {
+                    Sprite::from_image(image)
+                } else {
+                    continue;
+                };
+                sprite.custom_size =
+                    Some(Vec2::new(TILE_HALF_WIDTH * 2.0, TILE_HALF_HEIGHT * 2.0));
+                sprite.color = if atlas_available {
+                    Color::WHITE
+                } else {
+                    surface_terrain_tint(terrain, true, Some(sample))
+                        .unwrap_or_else(|| terrain_tint(terrain, true, Some(sample.biome())))
+                };
+                commands.spawn((
+                    SpatialWorldEntity,
+                    sprite,
+                    Transform::from_xyz(
+                        world_position.x, world_position.y, GROUND_TERRAIN_DEPTH,
+                    ),
+                ));
+
+                let hash = global_surface_detail_hash(global_x_mm, global_z_mm, sample);
+                if *details_spawned < MAX_SURFACE_DETAILS_PER_MAP {
+                    spawn_global_surface_details(
+                        commands, assets, terrain, sample, world_position,
+                        global, surface, hash, details_spawned,
+                    );
+                }
+                spawn_surface_crossing_art(
+                    commands, assets, terrain, Some(sample), world_position, hash, true,
+                );
+            }
+        }
+    }
+}
+
+fn spawn_global_surface_details(
+    commands: &mut Commands,
+    assets: &SpatialRenderAssets,
+    terrain: Terrain,
+    sample: LocalSurfaceSample,
+    world_position: Vec2,
+    global_position: GlobalSpatialPosition,
+    surface: &LocalSurfaceMap,
+    hash: u32,
+    details_spawned: &mut usize,
+) {
+    if *details_spawned >= MAX_SURFACE_DETAILS_PER_MAP {
+        return;
+    }
+    if sample.water() != SurfaceWaterFeature::Land {
+        if sample.water() == SurfaceWaterFeature::Ocean
+            && sample.is_shoreline()
+            && hash.is_multiple_of(4)
+        {
+            let mask = sample.shoreline_mask();
+            let vertical_normal = mask
+                & (crate::geography::coast::direction::NORTH
+                    | crate::geography::coast::direction::SOUTH) != 0;
+            let horizontal_normal = mask
+                & (crate::geography::coast::direction::EAST
+                    | crate::geography::coast::direction::WEST) != 0;
+            let angle = match (vertical_normal, horizontal_normal) {
+                (true, false) => 0.0,
+                (false, true) => std::f32::consts::FRAC_PI_2,
+                _ => std::f32::consts::FRAC_PI_4,
+            };
+            let foam =
+                Sprite::from_color(Color::srgba(0.66, 0.82, 0.86, 0.72), Vec2::new(13.0, 2.0));
+            *details_spawned += 1;
+            commands.spawn((
+                SpatialWorldEntity,
+                foam,
+                Transform::from_xyz(
+                    world_position.x, world_position.y + 1.0, GROUND_TERRAIN_DEPTH + 0.01,
+                )
+                .with_rotation(Quat::from_rotation_z(angle)),
+            ));
+        }
+        return;
+    }
+
+    let depth_position = surface
+        .unbounded_map_offset_mm_at_global_position(global_position)
+        .map(|(x_mm, z_mm)| {
+            Vec2::new(
+                x_mm as f32 / LOCAL_SURFACE_TILE_SIZE_MM as f32,
+                z_mm as f32 / LOCAL_SURFACE_TILE_SIZE_MM as f32,
+            )
+        })
+        .unwrap_or(Vec2::ZERO);
+    let depth = depth_for(depth_position) + 0.015;
+
+    if terrain == Terrain::Rubble
+        && (sample.is_mountain_barrier() || sample.biome() == Biome::Alpine)
+        && hash.is_multiple_of(3)
+    {
+        if let (Some(image), Some(layout)) = (
+            assets.rocks_props_atlas.clone(), assets.rocks_props_layout.clone(),
+        ) {
+            let index = [0_usize, 2, 3, 4, 5][(hash as usize >> 4) % 5];
+            let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
+            sprite.custom_size = Some(Vec2::new(27.0, 31.0));
+            sprite.color = Color::WHITE;
+            commands.spawn((
+                SpatialWorldEntity,
+                sprite,
+                Transform::from_xyz(world_position.x, world_position.y + 10.0, depth),
+            ));
+            *details_spawned += 1;
+        }
+    }
+    if terrain != Terrain::Floor {
+        return;
+    }
+    let chance = match sample.biome() {
+        Biome::TemperateForest => 3,
+        Biome::Taiga => 4,
+        Biome::Grassland if sample.moisture_q16() >= 28_000 => 9,
+        Biome::Tundra if sample.moisture_q16() >= 34_000 => 12,
+        _ => return,
+    };
+    if !hash.is_multiple_of(chance) {
+        return;
+    }
+    let (Some(image), Some(layout)) = (
+        assets.vegetation_atlas.clone(), assets.vegetation_layout.clone(),
+    ) else {
+        return;
+    };
+    let (index, size) = match sample.biome() {
+        Biome::TemperateForest => (
+            [2_usize, 7, 8, 9][(hash as usize >> 3) % 4],
+            Vec2::new(38.0, 48.0),
+        ),
+        Biome::Taiga => (
+            [1_usize, 5][(hash as usize >> 3) % 2],
+            Vec2::new(34.0, 48.0),
+        ),
+        Biome::Grassland => (
+            [10_usize, 11, 12, 14][(hash as usize >> 3) % 4],
+            Vec2::new(27.0, 28.0),
+        ),
+        Biome::Tundra => (
+            [13_usize, 14, 15][(hash as usize >> 3) % 3],
+            Vec2::new(25.0, 30.0),
+        ),
+        _ => return,
+    };
+    let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
+    sprite.custom_size = Some(size);
+    sprite.color = Color::WHITE;
+    commands.spawn((
+        SpatialWorldEntity,
+        sprite,
+        Transform::from_xyz(
+            world_position.x, world_position.y + size.y * 0.42, depth + 0.004,
+        ),
+    ));
+    *details_spawned += 1;
+}
+
+fn global_surface_detail_hash(x_mm: i64, z_mm: i64, sample: LocalSurfaceSample) -> u32 {
+    let mut value = (x_mm.div_euclid(LOCAL_SURFACE_TILE_SIZE_MM) as u64)
+        .wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        ^ (z_mm.div_euclid(LOCAL_SURFACE_TILE_SIZE_MM) as u64)
+            .wrapping_mul(0x85EB_CA6B_C2B2_AE35)
+        ^ sample.elevation_q16() as u64
+        ^ u64::from(sample.moisture_q16());
+    value ^= value >> 32;
+    value = value.wrapping_mul(0x7FEB_352D);
+    value ^= value >> 29;
+    value = value.wrapping_mul(0x846C_A68B);
+    (value ^ (value >> 32)) as u32
+}
+
 fn spawn_surface_details(
     commands: &mut Commands,
     assets: &SpatialRenderAssets,
@@ -10263,25 +10522,65 @@ fn map_to_world_on_global_surface(
     projected
 }
 
-/// Build one projected surface mesh from the same authoritative samples used by
-/// the renderer-neutral heightfield. Shared global vertices remain coincident.
-fn surface_chunk_backdrop_mesh(coordinate: SurfaceChunkCoordinate) -> Option<Mesh> {
+/// Build a complete, biome-coloured sea-level ground layer for the chunk.
+/// It remains visible through relief/tile seams and where calibrated land
+/// triangles are intentionally absent (for example, unknown ocean bathymetry).
+fn surface_chunk_backdrop_mesh(
+    coordinate: SurfaceChunkCoordinate,
+    chunk: Option<&SurfaceHeightfieldChunk>,
+) -> Option<Mesh> {
     let (origin_x_mm, origin_z_mm) = coordinate.origin_xz_mm()?;
     let chunk_origin = SpatialOrigin::new(GlobalSpatialPosition::from_millimetres(
         origin_x_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
         0,
         origin_z_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
     ));
-    let edge_mm = u16::try_from(SPATIAL_CHUNK_EDGE_MM).ok()?;
-    let mut positions = Vec::with_capacity(4);
-    for (x_mm, z_mm) in [(0, 0), (edge_mm, 0), (0, edge_mm), (edge_mm, edge_mm)] {
-        let global_x_mm = origin_x_mm.checked_add(i64::from(x_mm))?;
-        let global_z_mm = origin_z_mm.checked_add(i64::from(z_mm))?;
-        let projected = project_global_surface_position(
-            GlobalSpatialPosition::from_millimetres(global_x_mm, 0, global_z_mm),
-            chunk_origin,
-        )?;
-        positions.push([projected.x, projected.y, 0.0]);
+    let mut positions = Vec::new();
+    let mut colors = Vec::new();
+    let mut indices = Vec::new();
+
+    if let Some(chunk) = chunk {
+        positions.reserve(chunk.vertices.len());
+        colors.reserve(chunk.vertices.len());
+        for vertex in &chunk.vertices {
+            let global_x_mm = origin_x_mm.checked_add(i64::from(vertex.x_mm))?;
+            let global_z_mm = origin_z_mm.checked_add(i64::from(vertex.z_mm))?;
+            let projected = project_global_surface_position(
+                GlobalSpatialPosition::from_millimetres(global_x_mm, 0, global_z_mm),
+                chunk_origin,
+            )?;
+            positions.push([projected.x, projected.y, 0.0]);
+            colors.push(surface_vertex_ground_color(vertex));
+        }
+
+        let edge = usize::from(crate::spatial_streaming::SURFACE_CHUNK_VERTICES_PER_EDGE);
+        for row in 0..usize::from(crate::spatial_streaming::SURFACE_CHUNK_INTERVALS) {
+            for column in 0..usize::from(crate::spatial_streaming::SURFACE_CHUNK_INTERVALS) {
+                let top_left = u16::try_from(row * edge + column).ok()?;
+                let top_right = top_left.checked_add(1)?;
+                let bottom_left = u16::try_from((row + 1) * edge + column).ok()?;
+                let bottom_right = bottom_left.checked_add(1)?;
+                indices.extend([
+                    top_left, bottom_left, top_right,
+                    top_right, bottom_left, bottom_right,
+                ]);
+            }
+        }
+    } else {
+        // A neutral earth fallback is preferable to exposing the renderer's
+        // clear colour if a chunk cannot provide its source heightfield.
+        let edge_mm = u16::try_from(SPATIAL_CHUNK_EDGE_MM).ok()?;
+        for (x_mm, z_mm) in [(0, 0), (edge_mm, 0), (0, edge_mm), (edge_mm, edge_mm)] {
+            let global_x_mm = origin_x_mm.checked_add(i64::from(x_mm))?;
+            let global_z_mm = origin_z_mm.checked_add(i64::from(z_mm))?;
+            let projected = project_global_surface_position(
+                GlobalSpatialPosition::from_millimetres(global_x_mm, 0, global_z_mm),
+                chunk_origin,
+            )?;
+            positions.push([projected.x, projected.y, 0.0]);
+            colors.push([0.18, 0.16, 0.14, 1.0]);
+        }
+        indices.extend([0, 2, 1, 1, 2, 3]);
     }
 
     let mut mesh = Mesh::new(
@@ -10289,8 +10588,23 @@ fn surface_chunk_backdrop_mesh(coordinate: SurfaceChunkCoordinate) -> Option<Mes
         RenderAssetUsages::RENDER_WORLD,
     );
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
-    mesh.insert_indices(Indices::U16(vec![0, 2, 1, 1, 2, 3]));
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
+    mesh.insert_indices(Indices::U16(indices));
     Some(mesh)
+}
+
+fn surface_vertex_ground_color(vertex: &crate::spatial_streaming::SurfaceHeightfieldVertex) -> [f32; 4] {
+    let (terrain, biome) = if vertex.water != SurfaceWaterFeature::Land {
+        (Terrain::Water, None)
+    } else {
+        match vertex.biome {
+            Biome::Coast | Biome::Desert => (Terrain::Sand, Some(vertex.biome)),
+            Biome::Alpine => (Terrain::Rubble, Some(vertex.biome)),
+            _ => (Terrain::Floor, Some(vertex.biome)),
+        }
+    };
+    let color = terrain_tint(terrain, false, biome).to_linear();
+    [color.red, color.green, color.blue, color.alpha]
 }
 
 /// Project water cells as a flat reference-level surface. This is a visual
@@ -10365,6 +10679,7 @@ fn surface_heightfield_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
     ));
     let mut positions = Vec::with_capacity(chunk.vertices.len());
     let mut uvs = Vec::with_capacity(chunk.vertices.len());
+    let mut colors = Vec::with_capacity(chunk.vertices.len());
 
     for vertex in &chunk.vertices {
         let global_x_mm = origin_x_mm.checked_add(i64::from(vertex.x_mm))?;
@@ -10379,6 +10694,7 @@ fn surface_heightfield_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
             f32::from(vertex.x_mm) / SPATIAL_CHUNK_EDGE_MM as f32,
             f32::from(vertex.z_mm) / SPATIAL_CHUNK_EDGE_MM as f32,
         ]);
+        colors.push(surface_vertex_ground_color(vertex));
     }
 
     let indices = chunk
@@ -10396,6 +10712,7 @@ fn surface_heightfield_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
     );
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
     mesh.insert_indices(Indices::U16(indices));
     Some(mesh)
 }
@@ -10437,7 +10754,9 @@ fn update_surface_terrain_mesh_cache(
         if let std::collections::hash_map::Entry::Vacant(entry) =
             cache.backdrop_meshes.entry(coordinate)
         {
-            if let Some(mesh) = surface_chunk_backdrop_mesh(coordinate) {
+            if let Some(mesh) =
+                surface_chunk_backdrop_mesh(coordinate, resident_chunk.geometry.as_ref())
+            {
                 entry.insert(meshes.add(mesh));
             }
         }
