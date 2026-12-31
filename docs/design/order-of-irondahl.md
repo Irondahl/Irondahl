@@ -68,13 +68,17 @@ other responsibilities.
 One of the older sisters has lost both legs and remains at the institution,
 where she serves as a support figure and trains the pupils. She uses a wooden
 wheelchair, cannot move quickly, and cannot manage uneven ground. Her legs
-were eaten by a creature during an encounter; the creature's identity and
-species have not been established and should not be replaced with an invented
-entry from the bestiary. Her injury is the reason she remains based at the
-institution rather than continuing to take field contracts. Despite this,
-she remains an exceptionally precise marksman and archer. She teaches
-archery as well as willpower, composure under pressure, and the ability to
-remain calm.
+were eaten by a Manticore during a field contract. The Manticore is an
+established bestiary predator with a feline body and venomous defensive
+anatomy. Her group encountered it while dealing with a threat to travellers
+or a nearby settlement; the exact contract and location remain undecided.
+During the confrontation, she was caught and pinned by the creature, which
+mauled and fed on both her legs before her companions drove it away and
+rescued her. She survived, but her injuries ended her ability to serve as a
+field operative. This is the reason she remains based at the institution
+rather than continuing to take field contracts. Despite this, she remains
+an exceptionally precise marksman and archer. She teaches archery as well
+as willpower, composure under pressure, and the ability to remain calm.
 
 She is blunt and perceptive, quick to notice excuses, concealed fear, and
 posturing. She is competitive and enjoys seeing the children improve,
