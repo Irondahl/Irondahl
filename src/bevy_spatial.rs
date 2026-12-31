@@ -5748,7 +5748,6 @@ fn update_spatial_world(
     mut state: ResMut<SpatialExplorationState>,
     navigation: Res<NavigationState>,
     runtime_state: Res<crate::bevy_gameplay::GameplayRuntimeState>,
-    graphics_settings: Res<crate::graphics_settings::GraphicsSettings>,
     assets: Res<SpatialRenderAssets>,
     mut camera: Query<
         (&mut Transform, &Camera),
@@ -5956,6 +5955,7 @@ struct SpatialRenderScreenParams<'w, 's> {
     interactive_buttons:
         Query<'w, 's, SpatialInteractiveButtonData, SpatialInteractiveButtonFilter>,
     assets: Res<'w, SpatialRenderAssets>,
+    graphics_settings: Res<'w, crate::graphics_settings::GraphicsSettings>,
     celestial_art: Res<'w, CelestialArtAssets>,
     images: ResMut<'w, Assets<Image>>,
     meshes: ResMut<'w, Assets<Mesh>>,
@@ -5977,6 +5977,7 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
         control_touch,
         interactive_buttons,
         assets,
+        graphics_settings,
         celestial_art,
         mut images,
         mut meshes,
