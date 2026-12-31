@@ -185,20 +185,24 @@ fn extract_ui_text_outlines(
             }
             current_texture = Some(texture);
 
-            for offset_x in -width..=width {
-                let height = ((width_squared - offset_x.pow(2)).abs() as f32)
-                    .sqrt()
-                    .ceil() as i32;
-                for offset_y in -height..=height {
-                    if offset_x == 0 && offset_y == 0 {
-                        continue;
-                    }
-                    glyphs.push(ExtractedGlyph {
-                        color,
-                        translation: glyph.position + Vec2::new(offset_x as f32, offset_y as f32),
-                        rect: glyph.atlas_info.rect,
-                    });
-                }
+            // Eight directional samples retain a crisp contour while avoiding
+            // the 12–20 duplicated glyphs produced by filling a 2 px disk.
+            let radius = width as f32;
+            for offset in [
+                Vec2::new(-radius, -radius),
+                Vec2::new(-radius, 0.0),
+                Vec2::new(-radius, radius),
+                Vec2::new(0.0, -radius),
+                Vec2::new(0.0, radius),
+                Vec2::new(radius, -radius),
+                Vec2::new(radius, 0.0),
+                Vec2::new(radius, radius),
+            ] {
+                glyphs.push(ExtractedGlyph {
+                    color,
+                    translation: glyph.position + offset,
+                    rect: glyph.atlas_info.rect,
+                });
             }
         }
 
