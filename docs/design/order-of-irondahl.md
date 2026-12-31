@@ -185,6 +185,56 @@ the details of local relationships remain open.
 The Basalt Highlands is a provisional name for the region associated with
 the Order. It has not yet been confirmed as the final geographical name.
 
+## EVERYDAY LIFE AND THE CULTURE OF THE HOUSEHOLD
+
+The institution's children grow up in a shared household, not in isolated
+training cohorts or barracks. Age and experience create informal groups,
+but the children remain part of one community. Older pupils help younger
+ones with ordinary routines as well as training, and younger children learn
+from watching the older members long before they are ready for field work.
+These relationships are personal and enduring; they are not merely a
+formal mentoring system.
+
+Daily life has a practical rhythm. Lessons, physical conditioning, weapon
+practice, study, chores, meals, rest, and supervised free time all have
+their place. The schedule is demanding because the work ahead is dangerous,
+but the children are not kept in uninterrupted training. They need time to
+recover, form friendships, develop interests, and experience the ordinary
+parts of growing up. Rest and recreation are not rewards reserved for
+perfect performance; they are necessary parts of a sustainable upbringing.
+
+Education extends beyond combat and supernatural knowledge. Children learn
+to read, write, calculate, observe, remember details, assess claims, and
+understand the practical world beyond the institution. They need to deal
+with clients, settlements, merchants, authorities, unfamiliar customs, and
+people whose motives are not immediately clear. The Order's purpose makes
+these abilities useful, but they are also part of raising capable people
+rather than producing narrow instruments.
+
+Training is serious, but humiliation is not a teaching method. Mistakes
+should be examined honestly, especially when they expose a dangerous habit
+or misunderstanding. A child is expected to improve and take responsibility
+for their conduct, but a failed exercise is not treated as proof that they
+are worthless. Discipline is intended to develop judgement and self-control,
+not unquestioning obedience.
+
+The household is not free of friction. Children compete, fall out, form
+closer friendships, become jealous, make mistakes, and sometimes resent the
+demands placed on them. Older members can be strict or irritating, and
+younger members do not always appreciate the care behind a rule. Arguments
+and disagreements are ordinary features of a close family. What holds the
+community together is not an absence of conflict, but the expectation that
+people will continue to look after one another and repair harm where they
+can.
+
+Field members bring back stories, unfamiliar objects, reports, and
+knowledge from the wider world. These returns connect the children to
+places they have not yet seen and make the institution feel like part of a
+larger world. They can also bring difficult news, injuries, and reminders
+of the risks awaiting them. The household does not romanticise the work,
+but neither does it treat danger as a reason to make the children's world
+small and fearful.
+
 ## INSTITUTIONAL ECONOMY AND PROFESSIONAL AUTONOMY
 
 The institution is financially self-sustaining and earns money by providing
