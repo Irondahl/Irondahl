@@ -289,6 +289,39 @@ motivations include genuine belief in her promise, the desire to recover lost
 loved ones, personal advantage, or knowledge of what she has become. These
 are possibilities rather than a fixed roster or hierarchy.
 
+## SERATHIEL'S TEMPERAMENT AND WAY OF DEALING WITH OTHERS
+
+Serathiel is not defined by constant rage or theatrical displays of cruelty.
+She can be patient, composed, attentive, and persuasive. Her original life
+as a healer gave her experience listening to frightened and suffering
+people, and she retains the ability to make another person feel that they
+are being understood. These qualities make her more dangerous, not less:
+she can recognise what someone longs to hear without sharing their values
+or respecting their autonomy.
+
+Her self-image as the All-Mother is sincere. She thinks of herself as the
+one willing and able to end the oldest suffering of all. She does not
+understand her promise as a bargain in which individuals may reasonably
+refuse the price. In her view, resistance to the abolition of death is
+resistance to salvation itself. She therefore treats consent, grief, and
+individual preference as lesser concerns beside the future she intends to
+impose.
+
+Her cruelty is selective and purposeful rather than indiscriminate. She
+can be personally vindictive toward those she hates, especially the Order,
+but she does not need to be angry in order to destroy someone. She is
+capable of calm calculation, patient manipulation, and sudden brutality.
+She may offer comfort or speak tenderly while remaining wholly committed
+to an outcome that will devastate the person listening.
+
+Serathiel does not regard herself as having become evil. She believes that
+her willingness to do what others cannot is proof of her resolve. When
+people suffer because of her actions, she interprets that suffering as
+temporary, necessary, or the consequence of their failure to understand
+what she is offering. This conviction allows her to preserve a coherent
+image of herself as a saviour while committing acts that others recognise
+as monstrous.
+
 ## THE PRESENT-DAY STORY
 
 The present-day story begins with a strange contract. Unusually coloured
