@@ -576,6 +576,17 @@ fn spatial_layers_from_portrait(
         .into_iter()
         .filter_map(|layer| {
             let part = by_id.get(layer.id.as_str())?;
+            // Facial detail layers are portrait-only until matching directional
+            // artwork exists. Rendering their generic placeholders as body blocks
+            // obscures the spatial face rather than representing those details.
+            if part.spatial_asset.is_none()
+                && matches!(
+                    part.slot.as_str(),
+                    "eyes" | "eyebrows" | "mouth" | "facial_hair" | "scars" | "age"
+                )
+            {
+                return None;
+            }
             Some(CharacterSpatialLayer {
                 id: layer.id,
                 slot: layer.slot,
