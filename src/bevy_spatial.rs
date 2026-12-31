@@ -129,7 +129,10 @@ const MAX_MOVEMENT_FRAME_DELTA_SECONDS: f32 = 0.20;
 const MAX_MOVEMENT_STEP_DISTANCE: f32 = PLAYER_COLLISION_HALF_EXTENT * 0.5;
 const DEPTH_STEP: f32 = 0.08;
 const GROUND_TERRAIN_DEPTH: f32 = -1.0;
-const MAX_SURFACE_DETAILS_PER_MAP: usize = 256;
+#[cfg(target_os = "android")]
+const MAX_SURFACE_DETAILS_PER_MAP: usize = 64;
+#[cfg(not(target_os = "android"))]
+const MAX_SURFACE_DETAILS_PER_MAP: usize = 128;
 /// Physical elevation mapped into the current isometric screen-space vertical axis.
 const SURFACE_HEIGHT_SCREEN_SCALE: f32 = 0.08;
 // Provisional camera-coverage bounds for the current 4 m isometric local-map renderer.
@@ -404,26 +407,25 @@ struct CachedSpatialCharacterAtlas {
 struct SurfaceTerrainMeshCacheKey {
     world_seed: u64,
     ruleset_version: u32,
+    origin: GlobalSpatialPosition,
 }
 
 impl SurfaceTerrainMeshCacheKey {
-    fn new(surface: &LocalSurfaceMap) -> Self {
+    fn new(surface: &LocalSurfaceMap, origin: GlobalSpatialPosition) -> Self {
         Self {
             world_seed: surface.world_seed(),
             ruleset_version: surface.ruleset_version(),
+            origin,
         }
     }
 }
 
-/// Keeps render meshes only for chunks that remain in the bounded residency window.
-/// Prefetch-only chunks intentionally do not receive a mesh or GPU upload.
+/// Caches one combined ground mesh for the complete active outdoor view.
 #[derive(Resource, Default)]
 struct SurfaceTerrainMeshCache {
     key: Option<SurfaceTerrainMeshCacheKey>,
-    ground_meshes: HashMap<SurfaceChunkCoordinate, Handle<Mesh>>,
-    ground_underlay_meshes: HashMap<SurfaceChunkCoordinate, Handle<Mesh>>,
-    backdrop_meshes: HashMap<SurfaceChunkCoordinate, Handle<Mesh>>,
-    modification_signatures: HashMap<SurfaceChunkCoordinate, u64>,
+    ground_mesh: Option<Handle<Mesh>>,
+    active_signature: Vec<(SurfaceChunkCoordinate, u64)>,
 }
 
 #[derive(Default)]
@@ -6153,44 +6155,22 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             &state.surface_chunk_residency,
             &mut terrain_mesh_cache,
             &mut meshes,
+            state.presentation_origin,
         );
-        if let Some(origin) = state.presentation_origin {
-            for coordinate in state.surface_chunk_residency.active_coordinates() {
-                let offset = surface_chunk_presentation_offset(coordinate, origin)
-                    .unwrap_or(Vec2::ZERO)
-                    + state.connector_presentation_offset;
-                if let Some(mesh) = terrain_mesh_cache
-                    .ground_underlay_meshes
-                    .get(&coordinate)
-                    .cloned()
-                {
-                    commands.spawn((
-                        SpatialWorldEntity,
-                        Mesh2d(mesh),
-                        MeshMaterial2d(assets.terrain_backdrop_material.clone()),
-                        Transform::from_xyz(offset.x, offset.y, GROUND_TERRAIN_DEPTH - 0.003),
-                    ));
-                }
-                if let (Some(mesh), Some(material)) = (
-                    terrain_mesh_cache.ground_meshes.get(&coordinate).cloned(),
-                    assets.terrain_atlas_material.clone(),
-                ) {
-                    commands.spawn((
-                        SpatialWorldEntity,
-                        Mesh2d(mesh),
-                        MeshMaterial2d(material),
-                        Transform::from_xyz(offset.x, offset.y, GROUND_TERRAIN_DEPTH - 0.002),
-                    ));
-                }
-                if let Some(mesh) = terrain_mesh_cache.backdrop_meshes.get(&coordinate).cloned() {
-                    commands.spawn((
-                        SpatialWorldEntity,
-                        Mesh2d(mesh),
-                        MeshMaterial2d(assets.terrain_backdrop_material.clone()),
-                        Transform::from_xyz(offset.x, offset.y, GROUND_TERRAIN_DEPTH - 0.02),
-                    ));
-                }
-            }
+        if let (Some(mesh), Some(material)) = (
+            terrain_mesh_cache.ground_mesh.clone(),
+            assets.terrain_atlas_material.clone(),
+        ) {
+            commands.spawn((
+                SpatialWorldEntity,
+                Mesh2d(mesh),
+                MeshMaterial2d(material),
+                Transform::from_xyz(
+                    state.connector_presentation_offset.x,
+                    state.connector_presentation_offset.y,
+                    GROUND_TERRAIN_DEPTH - 0.002,
+                ),
+            ));
         }
     } else {
         clear_surface_terrain_mesh_cache(&mut terrain_mesh_cache);
@@ -10621,73 +10601,85 @@ fn surface_vertex_ground_color(
     [color.red, color.green, color.blue, color.alpha]
 }
 
-/// Build one textured, elevation-following terrain mesh per active chunk.
-///
-/// Each four-metre atlas tile is subdivided along the one-metre heightfield lattice.
-/// Adjacent quads therefore share exact sampled edge positions instead of leaving
-/// transparent sprite gaps wherever neighbouring tile centres have different heights.
-fn surface_chunk_ground_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
-    let (origin_x_mm, origin_z_mm) = chunk.coordinate.origin_xz_mm()?;
-    let chunk_origin = SpatialOrigin::new(GlobalSpatialPosition::from_millimetres(
-        origin_x_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
-        0,
-        origin_z_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
-    ));
-    let grid_edge = usize::from(crate::spatial_streaming::SURFACE_CHUNK_VERTICES_PER_EDGE);
-    let subdivisions = usize::try_from(LOCAL_SURFACE_TILE_SIZE_MM / 1_000).ok()?;
+/// Build one textured terrain mesh for the complete active outdoor view.
+/// All resident chunk quads share one vertex/index buffer and one draw call.
+fn surface_active_ground_mesh(
+    residency: &SurfaceChunkResidency,
+    origin: SpatialOrigin,
+) -> Option<Mesh> {
     let tiles_per_edge =
         usize::try_from(SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM).ok()?;
-    let mut positions = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 4);
-    let mut uvs = Vec::with_capacity(positions.capacity());
-    let mut indices = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 6);
+    let vertices_per_chunk = tiles_per_edge.checked_mul(tiles_per_edge)?.checked_mul(4)?;
+    let active = residency.active_coordinates().collect::<Vec<_>>();
+    let mut positions = Vec::with_capacity(active.len().checked_mul(vertices_per_chunk)?);
+    let mut uvs = Vec::with_capacity(active.len().checked_mul(vertices_per_chunk)?);
+    let mut indices = Vec::with_capacity(
+        active
+            .len()
+            .checked_mul(tiles_per_edge.checked_mul(tiles_per_edge)?.checked_mul(6)?)?,
+    );
 
-    for tile_z in 0..tiles_per_edge {
-        for tile_x in 0..tiles_per_edge {
-            let center_index = (tile_z * subdivisions + subdivisions / 2) * grid_edge
-                + tile_x * subdivisions
-                + subdivisions / 2;
-            let center = chunk.vertices.get(center_index)?;
-            let terrain = if center.water != SurfaceWaterFeature::Land {
-                Terrain::Water
-            } else {
-                match center.biome {
-                    Biome::Coast | Biome::Desert => Terrain::Sand,
-                    Biome::Alpine => Terrain::Rubble,
-                    _ => Terrain::Floor,
+    for coordinate in active {
+        let Some(chunk) = residency
+            .chunk(coordinate)
+            .and_then(|resident| resident.geometry.as_ref())
+        else {
+            continue;
+        };
+        let (origin_x_mm, origin_z_mm) = coordinate.origin_xz_mm()?;
+        let grid_edge = usize::from(crate::spatial_streaming::SURFACE_CHUNK_VERTICES_PER_EDGE);
+        let subdivisions = usize::try_from(LOCAL_SURFACE_TILE_SIZE_MM / 1_000).ok()?;
+
+        for tile_z in 0..tiles_per_edge {
+            for tile_x in 0..tiles_per_edge {
+                let center_index = (tile_z * subdivisions + subdivisions / 2) * grid_edge
+                    + tile_x * subdivisions
+                    + subdivisions / 2;
+                let center = chunk.vertices.get(center_index)?;
+                let terrain = if center.water != SurfaceWaterFeature::Land {
+                    Terrain::Water
+                } else {
+                    match center.biome {
+                        Biome::Coast | Biome::Desert => Terrain::Sand,
+                        Biome::Alpine => Terrain::Rubble,
+                        _ => Terrain::Floor,
+                    }
+                };
+                let atlas_index = surface_ground_atlas_index_for_biome(terrain, center.biome)?;
+                let atlas_column = atlas_index % 5;
+                let atlas_row = atlas_index / 5;
+                let u0 = atlas_column as f32 / 5.0;
+                let u1 = (atlas_column + 1) as f32 / 5.0;
+                // Atlas cells are 128×96, while the projected ground diamond is
+                // 2:1. Map the central 128×64 artwork strip onto the full quad.
+                let v0 = (atlas_row as f32 + 1.0 / 6.0) / 3.0;
+                let v1 = (atlas_row as f32 + 5.0 / 6.0) / 3.0;
+                let grid_x = tile_x * subdivisions;
+                let grid_z = tile_z * subdivisions;
+                let corners = [
+                    (grid_z, grid_x, u0, v0),
+                    (grid_z + subdivisions, grid_x, u0, v1),
+                    (grid_z, grid_x + subdivisions, u1, v0),
+                    (grid_z + subdivisions, grid_x + subdivisions, u1, v1),
+                ];
+                let base = u32::try_from(positions.len()).ok()?;
+                for (row, column, u, v) in corners {
+                    let vertex = chunk.vertices.get(row * grid_edge + column)?;
+                    let global_x_mm = origin_x_mm.checked_add(i64::from(vertex.x_mm))?;
+                    let global_z_mm = origin_z_mm.checked_add(i64::from(vertex.z_mm))?;
+                    let projected = project_global_surface_position(
+                        GlobalSpatialPosition::from_millimetres(
+                            global_x_mm,
+                            vertex.elevation_mm.unwrap_or_default(),
+                            global_z_mm,
+                        ),
+                        origin,
+                    )?;
+                    positions.push([projected.x, projected.y, 0.0]);
+                    uvs.push([u, v]);
                 }
-            };
-            let atlas_index = surface_ground_atlas_index_for_biome(terrain, center.biome)?;
-            let atlas_column = atlas_index % 5;
-            let atlas_row = atlas_index / 5;
-            let u0 = atlas_column as f32 / 5.0;
-            let u1 = (atlas_column + 1) as f32 / 5.0;
-            let v0 = atlas_row as f32 / 3.0;
-            let v1 = (atlas_row + 1) as f32 / 3.0;
-            let grid_x = tile_x * subdivisions;
-            let grid_z = tile_z * subdivisions;
-            let corners = [
-                (grid_z, grid_x, u0, v0),
-                (grid_z + subdivisions, grid_x, u0, v1),
-                (grid_z, grid_x + subdivisions, u1, v0),
-                (grid_z + subdivisions, grid_x + subdivisions, u1, v1),
-            ];
-            let base = u16::try_from(positions.len()).ok()?;
-            for (row, column, u, v) in corners {
-                let vertex = chunk.vertices.get(row * grid_edge + column)?;
-                let global_x_mm = origin_x_mm.checked_add(i64::from(vertex.x_mm))?;
-                let global_z_mm = origin_z_mm.checked_add(i64::from(vertex.z_mm))?;
-                let projected = project_global_surface_position(
-                    GlobalSpatialPosition::from_millimetres(
-                        global_x_mm,
-                        vertex.elevation_mm.unwrap_or_default(),
-                        global_z_mm,
-                    ),
-                    chunk_origin,
-                )?;
-                positions.push([projected.x, projected.y, 0.0]);
-                uvs.push([u, v]);
+                indices.extend([base, base + 1, base + 2, base + 2, base + 1, base + 3]);
             }
-            indices.extend([base, base + 1, base + 2, base + 2, base + 1, base + 3]);
         }
     }
 
@@ -10700,73 +10692,7 @@ fn surface_chunk_ground_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
     );
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
-    mesh.insert_indices(Indices::U16(indices));
-    Some(mesh)
-}
-
-/// Opaque biome/material ground beneath the transparent pixels of the atlas tiles.
-/// It follows the exact same corner positions as the textured mesh, so the art's
-/// transparent margins never reveal a displaced sea-level plane or renderer clear colour.
-fn surface_chunk_ground_underlay_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
-    let (origin_x_mm, origin_z_mm) = chunk.coordinate.origin_xz_mm()?;
-    let chunk_origin = SpatialOrigin::new(GlobalSpatialPosition::from_millimetres(
-        origin_x_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
-        0,
-        origin_z_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
-    ));
-    let grid_edge = usize::from(crate::spatial_streaming::SURFACE_CHUNK_VERTICES_PER_EDGE);
-    let subdivisions = usize::try_from(LOCAL_SURFACE_TILE_SIZE_MM / 1_000).ok()?;
-    let tiles_per_edge =
-        usize::try_from(SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM).ok()?;
-    let mut positions = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 4);
-    let mut colors = Vec::with_capacity(positions.capacity());
-    let mut indices = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 6);
-
-    for tile_z in 0..tiles_per_edge {
-        for tile_x in 0..tiles_per_edge {
-            let center_index = (tile_z * subdivisions + subdivisions / 2) * grid_edge
-                + tile_x * subdivisions
-                + subdivisions / 2;
-            let center = chunk.vertices.get(center_index)?;
-            let color = surface_vertex_ground_color(center);
-            let grid_x = tile_x * subdivisions;
-            let grid_z = tile_z * subdivisions;
-            let corners = [
-                (grid_z, grid_x),
-                (grid_z + subdivisions, grid_x),
-                (grid_z, grid_x + subdivisions),
-                (grid_z + subdivisions, grid_x + subdivisions),
-            ];
-            let base = u16::try_from(positions.len()).ok()?;
-            for (row, column) in corners {
-                let vertex = chunk.vertices.get(row * grid_edge + column)?;
-                let global_x_mm = origin_x_mm.checked_add(i64::from(vertex.x_mm))?;
-                let global_z_mm = origin_z_mm.checked_add(i64::from(vertex.z_mm))?;
-                let projected = project_global_surface_position(
-                    GlobalSpatialPosition::from_millimetres(
-                        global_x_mm,
-                        vertex.elevation_mm.unwrap_or_default(),
-                        global_z_mm,
-                    ),
-                    chunk_origin,
-                )?;
-                positions.push([projected.x, projected.y, 0.0]);
-                colors.push(color);
-            }
-            indices.extend([base, base + 1, base + 2, base + 2, base + 1, base + 3]);
-        }
-    }
-
-    if indices.is_empty() {
-        return None;
-    }
-    let mut mesh = Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::RENDER_WORLD,
-    );
-    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
-    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
-    mesh.insert_indices(Indices::U16(indices));
+    mesh.insert_indices(Indices::U32(indices));
     Some(mesh)
 }
 
@@ -10797,77 +10723,41 @@ fn surface_ground_atlas_index_for_biome(terrain: Terrain, biome: Biome) -> Optio
     })
 }
 
-/// Reuses mesh handles while chunks move between active and prefetch residency.
+/// Reuses one combined terrain mesh while the active chunk set is unchanged.
 fn update_surface_terrain_mesh_cache(
     surface: &LocalSurfaceMap,
     residency: &SurfaceChunkResidency,
     cache: &mut SurfaceTerrainMeshCache,
     meshes: &mut Assets<Mesh>,
+    origin: Option<SpatialOrigin>,
 ) {
-    let key = SurfaceTerrainMeshCacheKey::new(surface);
-    if cache.key != Some(key) {
-        clear_surface_terrain_mesh_cache(cache);
-        cache.key = Some(key);
+    let Some(origin) = origin else {
+        cache.ground_mesh = None;
+        cache.active_signature.clear();
+        cache.key = None;
+        return;
+    };
+    let key = SurfaceTerrainMeshCacheKey::new(surface, origin.global_position());
+    let active_signature = residency
+        .active_coordinates()
+        .filter_map(|coordinate| {
+            residency
+                .chunk(coordinate)
+                .map(|chunk| (coordinate, chunk.modification_signature))
+        })
+        .collect::<Vec<_>>();
+    if cache.key == Some(key) && cache.active_signature == active_signature {
+        return;
     }
 
-    let resident = residency.resident_coordinates().collect::<HashSet<_>>();
-    // Dropping the cached strong handle lets Bevy release the render-world asset
-    // after any previous scene entities using it have been despawned.
-    cache
-        .ground_meshes
-        .retain(|coordinate, _handle| resident.contains(coordinate));
-    cache
-        .ground_underlay_meshes
-        .retain(|coordinate, _handle| resident.contains(coordinate));
-    cache
-        .backdrop_meshes
-        .retain(|coordinate, _handle| resident.contains(coordinate));
-    cache
-        .modification_signatures
-        .retain(|coordinate, _signature| resident.contains(coordinate));
-
-    for coordinate in residency.active_coordinates() {
-        let Some(resident_chunk) = residency.chunk(coordinate) else {
-            continue;
-        };
-
-        if let std::collections::hash_map::Entry::Vacant(entry) =
-            cache.backdrop_meshes.entry(coordinate)
-        {
-            if let Some(mesh) =
-                surface_chunk_backdrop_mesh(coordinate, resident_chunk.geometry.as_ref())
-            {
-                entry.insert(meshes.add(mesh));
-            }
-        }
-
-        let signature = resident_chunk.modification_signature;
-        if cache.modification_signatures.get(&coordinate) == Some(&signature) {
-            continue;
-        }
-        cache.ground_meshes.remove(&coordinate);
-        cache.ground_underlay_meshes.remove(&coordinate);
-        cache.modification_signatures.remove(&coordinate);
-        let Some(chunk) = resident_chunk.geometry.as_ref() else {
-            continue;
-        };
-        if let Some(mesh) = surface_chunk_ground_mesh(chunk) {
-            cache.ground_meshes.insert(coordinate, meshes.add(mesh));
-        }
-        if let Some(mesh) = surface_chunk_ground_underlay_mesh(chunk) {
-            cache
-                .ground_underlay_meshes
-                .insert(coordinate, meshes.add(mesh));
-        }
-        cache.modification_signatures.insert(coordinate, signature);
-    }
+    cache.ground_mesh = surface_active_ground_mesh(residency, origin).map(|mesh| meshes.add(mesh));
+    cache.active_signature = active_signature;
+    cache.key = Some(key);
 }
 
 fn clear_surface_terrain_mesh_cache(cache: &mut SurfaceTerrainMeshCache) {
-    cache.ground_meshes.clear();
-    cache.ground_underlay_meshes.clear();
-    cache.backdrop_meshes.clear();
-    cache.modification_signatures.clear();
+    cache.ground_mesh = None;
+    cache.active_signature.clear();
     cache.key = None;
 }
 
