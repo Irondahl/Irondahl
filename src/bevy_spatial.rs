@@ -9800,19 +9800,15 @@ fn spawn_global_surface_ground(
         };
         for tile_z in 0..tiles_per_chunk {
             for tile_x in 0..tiles_per_chunk {
-                let offset_x = tile_x * LOCAL_SURFACE_TILE_SIZE_MM
-                    + LOCAL_SURFACE_TILE_SIZE_MM / 2;
-                let offset_z = tile_z * LOCAL_SURFACE_TILE_SIZE_MM
-                    + LOCAL_SURFACE_TILE_SIZE_MM / 2;
+                let offset_x = tile_x * LOCAL_SURFACE_TILE_SIZE_MM + LOCAL_SURFACE_TILE_SIZE_MM / 2;
+                let offset_z = tile_z * LOCAL_SURFACE_TILE_SIZE_MM + LOCAL_SURFACE_TILE_SIZE_MM / 2;
                 let (Some(global_x_mm), Some(global_z_mm)) = (
                     chunk_x_mm.checked_add(offset_x),
                     chunk_z_mm.checked_add(offset_z),
                 ) else {
                     continue;
                 };
-                let global = GlobalSpatialPosition::from_millimetres(
-                    global_x_mm, 0, global_z_mm,
-                );
+                let global = GlobalSpatialPosition::from_millimetres(global_x_mm, 0, global_z_mm);
                 // The active authored area already has mutable tile presentation.
                 // Global ground fills the streamed world beyond that rectangle.
                 if surface.map_offset_mm_at_global_position(global).is_some() {
@@ -9825,9 +9821,7 @@ fn spawn_global_surface_ground(
                 let terrain = crate::spatial::local_surface_terrain(sample);
                 let elevation = sample.height_above_sea_level_mm().unwrap_or_default();
                 let Some(world_position) = project_global_surface_position(
-                    GlobalSpatialPosition::from_millimetres(
-                        global_x_mm, elevation, global_z_mm,
-                    ),
+                    GlobalSpatialPosition::from_millimetres(global_x_mm, elevation, global_z_mm),
                     origin,
                 ) else {
                     continue;
@@ -9845,13 +9839,13 @@ fn spawn_global_surface_ground(
                             index: atlas_index.expect("checked atlas index"),
                         },
                     )
-                } else if let Some(image) = assets.tile_images[terrain_image_index(terrain)].clone() {
+                } else if let Some(image) = assets.tile_images[terrain_image_index(terrain)].clone()
+                {
                     Sprite::from_image(image)
                 } else {
                     continue;
                 };
-                sprite.custom_size =
-                    Some(Vec2::new(TILE_HALF_WIDTH * 2.0, TILE_HALF_HEIGHT * 2.0));
+                sprite.custom_size = Some(Vec2::new(TILE_HALF_WIDTH * 2.0, TILE_HALF_HEIGHT * 2.0));
                 sprite.color = if atlas_available {
                     Color::WHITE
                 } else {
@@ -9861,20 +9855,31 @@ fn spawn_global_surface_ground(
                 commands.spawn((
                     SpatialWorldEntity,
                     sprite,
-                    Transform::from_xyz(
-                        world_position.x, world_position.y, GROUND_TERRAIN_DEPTH,
-                    ),
+                    Transform::from_xyz(world_position.x, world_position.y, GROUND_TERRAIN_DEPTH),
                 ));
 
                 let hash = global_surface_detail_hash(global_x_mm, global_z_mm, sample);
                 if *details_spawned < MAX_SURFACE_DETAILS_PER_MAP {
                     spawn_global_surface_details(
-                        commands, assets, terrain, sample, world_position,
-                        global, surface, hash, details_spawned,
+                        commands,
+                        assets,
+                        terrain,
+                        sample,
+                        world_position,
+                        global,
+                        surface,
+                        hash,
+                        details_spawned,
                     );
                 }
                 spawn_surface_crossing_art(
-                    commands, assets, terrain, Some(sample), world_position, hash, true,
+                    commands,
+                    assets,
+                    terrain,
+                    Some(sample),
+                    world_position,
+                    hash,
+                    true,
                 );
             }
         }
@@ -9903,10 +9908,12 @@ fn spawn_global_surface_details(
             let mask = sample.shoreline_mask();
             let vertical_normal = mask
                 & (crate::geography::coast::direction::NORTH
-                    | crate::geography::coast::direction::SOUTH) != 0;
+                    | crate::geography::coast::direction::SOUTH)
+                != 0;
             let horizontal_normal = mask
                 & (crate::geography::coast::direction::EAST
-                    | crate::geography::coast::direction::WEST) != 0;
+                    | crate::geography::coast::direction::WEST)
+                != 0;
             let angle = match (vertical_normal, horizontal_normal) {
                 (true, false) => 0.0,
                 (false, true) => std::f32::consts::FRAC_PI_2,
@@ -9919,7 +9926,9 @@ fn spawn_global_surface_details(
                 SpatialWorldEntity,
                 foam,
                 Transform::from_xyz(
-                    world_position.x, world_position.y + 1.0, GROUND_TERRAIN_DEPTH + 0.01,
+                    world_position.x,
+                    world_position.y + 1.0,
+                    GROUND_TERRAIN_DEPTH + 0.01,
                 )
                 .with_rotation(Quat::from_rotation_z(angle)),
             ));
@@ -9943,7 +9952,8 @@ fn spawn_global_surface_details(
         && hash.is_multiple_of(3)
     {
         if let (Some(image), Some(layout)) = (
-            assets.rocks_props_atlas.clone(), assets.rocks_props_layout.clone(),
+            assets.rocks_props_atlas.clone(),
+            assets.rocks_props_layout.clone(),
         ) {
             let index = [0_usize, 2, 3, 4, 5][(hash as usize >> 4) % 5];
             let mut sprite = Sprite::from_atlas_image(image, TextureAtlas { layout, index });
@@ -9971,7 +9981,8 @@ fn spawn_global_surface_details(
         return;
     }
     let (Some(image), Some(layout)) = (
-        assets.vegetation_atlas.clone(), assets.vegetation_layout.clone(),
+        assets.vegetation_atlas.clone(),
+        assets.vegetation_layout.clone(),
     ) else {
         return;
     };
@@ -10001,7 +10012,9 @@ fn spawn_global_surface_details(
         SpatialWorldEntity,
         sprite,
         Transform::from_xyz(
-            world_position.x, world_position.y + size.y * 0.42, depth + 0.004,
+            world_position.x,
+            world_position.y + size.y * 0.42,
+            depth + 0.004,
         ),
     ));
     *details_spawned += 1;
@@ -10010,8 +10023,7 @@ fn spawn_global_surface_details(
 fn global_surface_detail_hash(x_mm: i64, z_mm: i64, sample: LocalSurfaceSample) -> u32 {
     let mut value = (x_mm.div_euclid(LOCAL_SURFACE_TILE_SIZE_MM) as u64)
         .wrapping_mul(0x9E37_79B9_7F4A_7C15)
-        ^ (z_mm.div_euclid(LOCAL_SURFACE_TILE_SIZE_MM) as u64)
-            .wrapping_mul(0x85EB_CA6B_C2B2_AE35)
+        ^ (z_mm.div_euclid(LOCAL_SURFACE_TILE_SIZE_MM) as u64).wrapping_mul(0x85EB_CA6B_C2B2_AE35)
         ^ sample.elevation_q16() as u64
         ^ u64::from(sample.moisture_q16());
     value ^= value >> 32;
@@ -10561,8 +10573,12 @@ fn surface_chunk_backdrop_mesh(
                 let bottom_left = u16::try_from((row + 1) * edge + column).ok()?;
                 let bottom_right = bottom_left.checked_add(1)?;
                 indices.extend([
-                    top_left, bottom_left, top_right,
-                    top_right, bottom_left, bottom_right,
+                    top_left,
+                    bottom_left,
+                    top_right,
+                    top_right,
+                    bottom_left,
+                    bottom_right,
                 ]);
             }
         }
@@ -10593,7 +10609,9 @@ fn surface_chunk_backdrop_mesh(
     Some(mesh)
 }
 
-fn surface_vertex_ground_color(vertex: &crate::spatial_streaming::SurfaceHeightfieldVertex) -> [f32; 4] {
+fn surface_vertex_ground_color(
+    vertex: &crate::spatial_streaming::SurfaceHeightfieldVertex,
+) -> [f32; 4] {
     let (terrain, biome) = if vertex.water != SurfaceWaterFeature::Land {
         (Terrain::Water, None)
     } else {
