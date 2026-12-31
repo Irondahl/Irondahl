@@ -6193,9 +6193,14 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             .surface_chunk_residency
             .active_coordinates()
             .collect::<Vec<_>>();
+        let SpatialExplorationState {
+            surface,
+            surface_sampler,
+            ..
+        } = &mut *state;
         if let (Some(surface), Some(sampler), Some(origin)) = (
-            state.surface.as_ref(),
-            state.surface_sampler.as_mut(),
+            surface.as_ref(),
+            surface_sampler.as_mut(),
             presentation_origin,
         ) {
             spawn_global_surface_ground(
