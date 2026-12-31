@@ -66,17 +66,36 @@ who can no longer fight may instead remain at the institution and take on
 other responsibilities.
 
 One of the older sisters has lost both legs and remains at the institution,
-committed to training the pupils. She uses a wooden wheelchair, cannot move
-quickly, and cannot manage uneven ground. Despite this, she remains an
-exceptionally precise marksman and archer. She teaches archery as well as
-willpower, composure under pressure, and the ability to remain calm. She is
-stern during lessons, partly because she does not want to be regarded as a
-liability. She has accepted her disability without resentment and refuses to
-let it define her; she understands her limitations, adapts to them, and
-expects to be judged by what she can do. Away from training she is quietly
-affectionate and caring toward the children. Her name and the circumstances
-of her injury have not yet been decided. She is among the institution's
-survivors. After the massacre, the institution no longer exists as a functioning
+where she serves as a support figure and trains the pupils. She uses a wooden
+wheelchair, cannot move quickly, and cannot manage uneven ground. Her legs
+were eaten by a creature during an encounter; the creature's identity and
+species have not been established and should not be replaced with an invented
+entry from the bestiary. Her injury is the reason she remains based at the
+institution rather than continuing to take field contracts. Despite this,
+she remains an exceptionally precise marksman and archer. She teaches
+archery as well as willpower, composure under pressure, and the ability to
+remain calm.
+
+She is blunt and perceptive, quick to notice excuses, concealed fear, and
+posturing. She is competitive and enjoys seeing the children improve,
+sometimes challenging them beyond what they expect of themselves. Her stern
+manner is leavened by dry wit and occasional sarcasm, especially around
+people she knows well. Away from training she is quietly affectionate and
+caring: she remembers the children's preferences, checks on their ordinary
+needs, and looks after them without making a performance of it. She accepts
+practical help when necessary but dislikes pity or being treated as helpless.
+She has accepted her disability without resentment and refuses to let it
+define her; she understands her limitations, adapts to them, and expects to
+be judged by what she can do. Her disability is part of her circumstances,
+not her entire personality or a source of constant inspirational lessons.
+
+She has a close, familiar relationship with the protagonist. Having known
+him through years of life and training at the institution, she can recognise
+when he is frustrated, overconfident, or pushing himself too hard. She can
+challenge him directly, tease him, and tell him things others might hesitate
+to say; he can talk back without their relationship becoming formal or
+distant. Her name and the exact circumstances of the encounter remain
+undecided. She is among the institution's survivors. After the massacre, the institution no longer exists as a functioning
 establishment; the surviving members may inhabit the ruins, but this is not a
 restoration of the old institution. Above them is one central
 father figure, Aldren: like the other members raised by the institution, he
