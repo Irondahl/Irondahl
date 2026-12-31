@@ -676,7 +676,8 @@
       "layer": 20,
       "material_masks": {
         "skin": "characters/masks/face_ashen_skin.png"
-      }
+      },
+      "selection": "explicit"
     },
     {
       "id": "portrait.face.olive",
@@ -686,7 +687,8 @@
       "layer": 20,
       "material_masks": {
         "skin": "characters/masks/face_olive_skin.png"
-      }
+      },
+      "selection": "explicit"
     },
     {
       "id": "portrait.face.pale",
@@ -696,7 +698,204 @@
       "layer": 20,
       "material_masks": {
         "skin": "characters/masks/face_pale_skin.png"
+      },
+      "selection": "explicit"
+    },
+    {
+      "id": "portrait.head_shape.narrow",
+      "slot": "head_shape",
+      "selection": "appearance",
+      "asset": "characters/parts/face/head_shape_narrow.png",
+      "weight": 1,
+      "layer": 20,
+      "material_masks": {
+        "skin": "characters/masks/head_shape_narrow_skin.png"
       }
+    },
+    {
+      "id": "portrait.eyes.almond",
+      "slot": "eyes",
+      "selection": "appearance",
+      "asset": "characters/parts/face/eyes_almond.png",
+      "weight": 3,
+      "layer": 22,
+      "material_masks": {
+        "iris": "characters/masks/eyes_almond_iris.png"
+      }
+    },
+    {
+      "id": "portrait.eyes.deep_set",
+      "slot": "eyes",
+      "selection": "appearance",
+      "asset": "characters/parts/face/eyes_deep_set.png",
+      "weight": 2,
+      "layer": 22,
+      "material_masks": {
+        "iris": "characters/masks/eyes_deep_set_iris.png"
+      }
+    },
+    {
+      "id": "portrait.eyes.narrow",
+      "slot": "eyes",
+      "selection": "appearance",
+      "asset": "characters/parts/face/eyes_narrow.png",
+      "weight": 1,
+      "layer": 22,
+      "material_masks": {
+        "iris": "characters/masks/eyes_narrow_iris.png"
+      }
+    },
+    {
+      "id": "portrait.eyebrows.natural",
+      "slot": "eyebrows",
+      "selection": "appearance",
+      "asset": "characters/parts/face/eyebrows_natural.png",
+      "weight": 3,
+      "layer": 23,
+      "material_masks": {
+        "hair": "characters/masks/eyebrows_natural_hair.png"
+      }
+    },
+    {
+      "id": "portrait.eyebrows.straight",
+      "slot": "eyebrows",
+      "selection": "appearance",
+      "asset": "characters/parts/face/eyebrows_straight.png",
+      "weight": 2,
+      "layer": 23,
+      "material_masks": {
+        "hair": "characters/masks/eyebrows_straight_hair.png"
+      }
+    },
+    {
+      "id": "portrait.eyebrows.heavy",
+      "slot": "eyebrows",
+      "selection": "appearance",
+      "asset": "characters/parts/face/eyebrows_heavy.png",
+      "weight": 1,
+      "layer": 23,
+      "material_masks": {
+        "hair": "characters/masks/eyebrows_heavy_hair.png"
+      }
+    },
+    {
+      "id": "portrait.mouth.neutral",
+      "slot": "mouth",
+      "selection": "appearance",
+      "asset": "characters/parts/face/mouth_neutral.png",
+      "weight": 3,
+      "layer": 24
+    },
+    {
+      "id": "portrait.mouth.firm",
+      "slot": "mouth",
+      "selection": "appearance",
+      "asset": "characters/parts/face/mouth_firm.png",
+      "weight": 2,
+      "layer": 24
+    },
+    {
+      "id": "portrait.mouth.slight_smile",
+      "slot": "mouth",
+      "selection": "appearance",
+      "asset": "characters/parts/face/mouth_slight_smile.png",
+      "weight": 1,
+      "layer": 24
+    },
+    {
+      "id": "portrait.facial_hair.moustache",
+      "slot": "facial_hair",
+      "selection": "appearance",
+      "asset": "characters/parts/face/facial_hair_moustache.png",
+      "weight": 1,
+      "layer": 25,
+      "material_masks": {
+        "hair": "characters/masks/facial_hair_moustache_hair.png"
+      }
+    },
+    {
+      "id": "portrait.facial_hair.stubble",
+      "slot": "facial_hair",
+      "selection": "appearance",
+      "asset": "characters/parts/face/facial_hair_stubble.png",
+      "weight": 2,
+      "layer": 25,
+      "material_masks": {
+        "hair": "characters/masks/facial_hair_stubble_hair.png"
+      }
+    },
+    {
+      "id": "portrait.facial_hair.short_beard",
+      "slot": "facial_hair",
+      "selection": "appearance",
+      "asset": "characters/parts/face/facial_hair_short_beard.png",
+      "weight": 2,
+      "layer": 25,
+      "material_masks": {
+        "hair": "characters/masks/facial_hair_short_beard_hair.png"
+      }
+    },
+    {
+      "id": "portrait.facial_hair.full_beard",
+      "slot": "facial_hair",
+      "selection": "appearance",
+      "asset": "characters/parts/face/facial_hair_full_beard.png",
+      "weight": 1,
+      "layer": 25,
+      "material_masks": {
+        "hair": "characters/masks/facial_hair_full_beard_hair.png"
+      }
+    },
+    {
+      "id": "portrait.facial_hair.goatee",
+      "slot": "facial_hair",
+      "selection": "appearance",
+      "asset": "characters/parts/face/facial_hair_goatee.png",
+      "weight": 1,
+      "layer": 25,
+      "material_masks": {
+        "hair": "characters/masks/facial_hair_goatee_hair.png"
+      }
+    },
+    {
+      "id": "portrait.scars.cheek",
+      "slot": "scars",
+      "selection": "appearance",
+      "asset": "characters/parts/face/scars_cheek.png",
+      "weight": 1,
+      "layer": 26
+    },
+    {
+      "id": "portrait.scars.brow",
+      "slot": "scars",
+      "selection": "appearance",
+      "asset": "characters/parts/face/scars_brow.png",
+      "weight": 1,
+      "layer": 26
+    },
+    {
+      "id": "portrait.scars.lip",
+      "slot": "scars",
+      "selection": "appearance",
+      "asset": "characters/parts/face/scars_lip.png",
+      "weight": 1,
+      "layer": 26
+    },
+    {
+      "id": "portrait.age.mature",
+      "slot": "age",
+      "selection": "appearance",
+      "asset": "characters/parts/face/age_mature.png",
+      "weight": 1,
+      "layer": 27
+    },
+    {
+      "id": "portrait.age.weathered",
+      "slot": "age",
+      "selection": "appearance",
+      "asset": "characters/parts/face/age_weathered.png",
+      "weight": 1,
+      "layer": 27
     },
     {
       "id": "portrait.hair.charcoal_short",

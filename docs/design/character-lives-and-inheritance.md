@@ -19,7 +19,7 @@ The central principle is: **the world remembers each life, but a successor does 
 
 The current code already provides:
 
-- A Character model with name/title, HP, Might, Insight, Endurance, inventory, conditions, experience, level, notes, and exploration state.
+- A Character model with a personal name, an optional title/epithet, HP, Might, Insight, Endurance, inventory, conditions, experience, level, notes, and exploration state.
 - Experience awards and automatic level advancement in character progression.
 - Fatal combat, corpse creation, corpse inventory recovery, and death records in world history.
 - Save/load with versioning and default values for compatibility.
@@ -31,14 +31,14 @@ The design should extend these mechanisms. Important gaps include meaningful lev
 
 A character has a persistent identity and a life-specific progression record. Initial creation should support:
 
-- Name and initial title/epithet.
+- First and last name. A title is not selected during creation; future epithets are earned through the character's deeds and the world's response.
 - A data-driven background that describes starting circumstances and gives modest, non-exclusive benefits.
 - Attribute allocation and initial circumstances.
 - Starting equipment and optional contextual details, such as a rumor or contact, when the relevant systems exist.
 
 Use the current attributes—Might, Insight, and Endurance—as the initial foundation. Proposed starting balance: begin each attribute at 1, distribute two additional points, and cap starting attributes at 3. Treat these numbers as initial balance values that can be tested and tuned, not a permanent restriction on future progression.
 
-Backgrounds should not lock a character into a class or activity. A former soldier could become a scholar or merchant; a healer could become a ruler or monster hunter. Titles may change in response to deeds, but the original background remains part of the life record.
+Backgrounds should not lock a character into a class or activity. A former soldier could become a scholar or merchant; a healer could become a ruler or monster hunter. Titles are not assigned at creation. When the future earned-title system exists, epithets should emerge from deeds, reputation, and relationships, and may change as the character's life develops. The original background remains part of the life record.
 
 Keep initial traits modest. Do not add large lists of personality traits until dialogue, relationships, or other systems can respond to them mechanically.
 

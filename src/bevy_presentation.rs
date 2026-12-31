@@ -67,6 +67,24 @@ pub(crate) const UI_START_MENU_ACTION_MIN_WIDTH_PX: f32 = 240.0;
 pub struct UiSurface;
 
 #[derive(Component)]
+struct UiOptionRow;
+
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+enum UiWorkspaceRegion {
+    Split,
+    Primary,
+    Inspector,
+    InspectorExpanded,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct UiWorkspaceParts {
+    pub(crate) root: Entity,
+    pub(crate) primary: Entity,
+    pub(crate) inspector: Entity,
+}
+
+#[derive(Component)]
 pub struct UiOverlayRoot;
 
 #[derive(Component)]
@@ -171,6 +189,9 @@ struct UiGothicScrollbarTrack {
 struct UiGothicScrollbarThumb {
     track: Entity,
 }
+
+#[derive(Component)]
+struct UiGothicScrollbarDiamond;
 
 #[derive(Component)]
 pub(crate) struct LifecycleTextField {
@@ -573,6 +594,8 @@ pub(crate) fn muted_font_size() -> FontSize {
 
 pub fn install(app: &mut App) {
     app.add_systems(Update, update_presentation_transitions);
+    app.add_systems(PostUpdate, adapt_workspace_layout.before(UiSystems::Layout));
+    app.add_systems(PostUpdate, adapt_option_rows.before(UiSystems::Layout));
     app.add_message::<UiButtonActivation>()
         .add_observer(queue_button_activation)
         .init_resource::<SemanticInputQueue>()
@@ -1013,6 +1036,382 @@ pub fn spawn_scrollable_list(commands: &mut Commands, parent: Entity) -> Entity 
     list
 }
 
+/// Creates the shared primary-canvas and contextual-inspector workspace.
+pub(crate) fn spawn_workspace(commands: &mut Commands, parent: Entity) -> UiWorkspaceParts {
+    spawn_workspace_with_primary_visibility(commands, parent, true)
+}
+
+/// Creates a workspace whose inspector expands when its primary canvas is hidden.
+pub(crate) fn spawn_workspace_with_primary_visibility(
+    commands: &mut Commands,
+    parent: Entity,
+    primary_visible: bool,
+) -> UiWorkspaceParts {
+    let root = commands
+        .spawn(Node {
+            width: percent(100),
+            min_width: px(0),
+            min_height: px(0),
+            flex_grow: 1.0,
+            flex_shrink: 1.0,
+            flex_direction: FlexDirection::Column,
+            row_gap: responsive_compact_gap(),
+            ..default()
+        })
+        .id();
+    let split = commands
+        .spawn((
+            UiWorkspaceRegion::Split,
+            Node {
+                width: percent(100),
+                min_width: px(0),
+                min_height: px(0),
+                flex_grow: 1.0,
+                flex_shrink: 1.0,
+                flex_direction: FlexDirection::Row,
+                column_gap: responsive_compact_gap(),
+                row_gap: responsive_compact_gap(),
+                ..default()
+            },
+        ))
+        .id();
+    let primary = commands
+        .spawn((
+            UiWorkspaceRegion::Primary,
+            UiSurface,
+            TouchScrollablePanel,
+            Node {
+                width: percent(0),
+                height: percent(100),
+                min_width: px(0),
+                min_height: px(0),
+                flex_basis: px(0),
+                flex_grow: 1.0,
+                flex_shrink: 1.0,
+                display: if primary_visible {
+                    Display::Flex
+                } else {
+                    Display::None
+                },
+                padding: UiRect::all(responsive_surface_padding()),
+                flex_direction: FlexDirection::Column,
+                row_gap: panel_gap(),
+                overflow: Overflow::scroll(),
+                scrollbar_width: UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX,
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(4)),
+                ..default()
+            },
+            BorderColor::all(THEME_BORDER),
+            BackgroundColor(THEME_SURFACE),
+        ))
+        .id();
+    let inspector = commands
+        .spawn((
+            if primary_visible {
+                UiWorkspaceRegion::Inspector
+            } else {
+                UiWorkspaceRegion::InspectorExpanded
+            },
+            UiSurface,
+            TouchScrollablePanel,
+            Node {
+                width: if primary_visible {
+                    percent(36)
+                } else {
+                    percent(100)
+                },
+                height: percent(100),
+                min_width: if primary_visible { px(220) } else { px(0) },
+                max_width: if primary_visible {
+                    px(420)
+                } else {
+                    percent(100)
+                },
+                min_height: px(0),
+                flex_grow: if primary_visible { 0.0 } else { 1.0 },
+                flex_shrink: if primary_visible { 0.0 } else { 1.0 },
+                padding: UiRect::all(responsive_surface_padding()),
+                flex_direction: FlexDirection::Column,
+                row_gap: panel_gap(),
+                overflow: Overflow::scroll(),
+                scrollbar_width: UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX,
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(4)),
+                ..default()
+            },
+            BorderColor::all(THEME_BORDER),
+            BackgroundColor(THEME_SURFACE),
+        ))
+        .id();
+    commands.entity(split).add_children(&[primary, inspector]);
+    commands.entity(root).add_child(split);
+    commands.entity(parent).add_child(root);
+
+    UiWorkspaceParts {
+        root,
+        primary,
+        inspector,
+    }
+}
+
+/// Creates a non-scrolling action area that wraps controls to the available width.
+pub(crate) fn spawn_workspace_action_bar(commands: &mut Commands, parent: Entity) -> Entity {
+    let bar = commands
+        .spawn((
+            UiSurface,
+            Node {
+                width: percent(100),
+                min_width: px(0),
+                min_height: touch_target_size(),
+                flex_direction: FlexDirection::Row,
+                flex_wrap: FlexWrap::Wrap,
+                column_gap: responsive_compact_gap(),
+                row_gap: responsive_compact_gap(),
+                justify_content: JustifyContent::End,
+                align_items: AlignItems::Center,
+                padding: UiRect::all(responsive_compact_gap()),
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(4)),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            BorderColor::all(THEME_BORDER),
+            BackgroundColor(THEME_SURFACE),
+        ))
+        .id();
+    commands.entity(parent).add_child(bar);
+    bar
+}
+
+fn adapt_workspace_layout(
+    window: Single<&Window, With<PrimaryWindow>>,
+    mut nodes: Query<(&mut Node, &UiWorkspaceRegion)>,
+) {
+    const COMPACT_WIDTH: f32 = 440.0;
+    const WIDE_INSPECTOR_BREAKPOINT: f32 = 760.0;
+    const LANDSCAPE_RATIO: f32 = 1.25;
+    let compact =
+        window.width() < COMPACT_WIDTH || window.width() < window.height() * LANDSCAPE_RATIO;
+    let narrow_landscape = !compact && window.width() < WIDE_INSPECTOR_BREAKPOINT;
+
+    for (mut node, region) in &mut nodes {
+        match region {
+            UiWorkspaceRegion::Split => {
+                let direction = if compact {
+                    FlexDirection::Column
+                } else {
+                    FlexDirection::Row
+                };
+                if node.flex_direction != direction {
+                    node.flex_direction = direction;
+                }
+            }
+            UiWorkspaceRegion::Primary => {
+                let width = if compact { percent(100) } else { percent(0) };
+                let height = if compact { percent(56) } else { percent(100) };
+                if node.width != width {
+                    node.width = width;
+                }
+                if node.height != height {
+                    node.height = height;
+                }
+                if node.flex_basis != px(0) {
+                    node.flex_basis = px(0);
+                }
+                if node.flex_grow != 1.0 {
+                    node.flex_grow = 1.0;
+                }
+                if node.flex_shrink != 1.0 {
+                    node.flex_shrink = 1.0;
+                }
+            }
+            UiWorkspaceRegion::Inspector => {
+                let width = if compact {
+                    percent(100)
+                } else if narrow_landscape {
+                    percent(48)
+                } else {
+                    percent(36)
+                };
+                let height = if compact { percent(44) } else { percent(100) };
+                let min_width = if compact {
+                    px(0)
+                } else if narrow_landscape {
+                    px(200)
+                } else {
+                    px(220)
+                };
+                let max_width = if compact {
+                    percent(100)
+                } else if narrow_landscape {
+                    px(340)
+                } else {
+                    px(420)
+                };
+                let min_height = if compact { px(144) } else { px(0) };
+                if node.width != width {
+                    node.width = width;
+                }
+                if node.height != height {
+                    node.height = height;
+                }
+                if node.min_width != min_width {
+                    node.min_width = min_width;
+                }
+                if node.max_width != max_width {
+                    node.max_width = max_width;
+                }
+                if node.min_height != min_height {
+                    node.min_height = min_height;
+                }
+                if node.flex_basis != px(0) {
+                    node.flex_basis = px(0);
+                }
+                if node.flex_grow != 0.0 {
+                    node.flex_grow = 0.0;
+                }
+                if node.flex_shrink != 0.0 {
+                    node.flex_shrink = 0.0;
+                }
+            }
+            UiWorkspaceRegion::InspectorExpanded => {
+                if node.width != percent(100) {
+                    node.width = percent(100);
+                }
+                if node.height != percent(100) {
+                    node.height = percent(100);
+                }
+                if node.min_width != px(0) {
+                    node.min_width = px(0);
+                }
+                if node.max_width != percent(100) {
+                    node.max_width = percent(100);
+                }
+                if node.min_height != px(0) {
+                    node.min_height = px(0);
+                }
+                if node.flex_basis != px(0) {
+                    node.flex_basis = px(0);
+                }
+                if node.flex_grow != 1.0 {
+                    node.flex_grow = 1.0;
+                }
+                if node.flex_shrink != 1.0 {
+                    node.flex_shrink = 1.0;
+                }
+            }
+        }
+    }
+}
+
+type AdaptOptionRowsQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static mut Node,
+        &'static ComputedNode,
+        Option<&'static ChildOf>,
+        Option<&'static UiOptionRow>,
+        Option<&'static OptionRowLabelSlot>,
+        Option<&'static OptionRowControlsSlot>,
+    ),
+    Or<(
+        With<UiOptionRow>,
+        With<OptionRowLabelSlot>,
+        With<OptionRowControlsSlot>,
+    )>,
+>;
+
+fn adapt_option_rows(
+    mut nodes: AdaptOptionRowsQuery<'_, '_>,
+    parent_nodes: Query<(&ComputedNode, Option<&ChildOf>, Has<UiOptionRow>)>,
+) {
+    const STACKED_ROW_BREAKPOINT_PX: f32 = 360.0;
+
+    for (mut node, computed, parent, row, label, controls) in &mut nodes {
+        // Resolve the row's containing panel for the row and both of its slots.
+        // A label/control's immediate parent is the row itself, whose intrinsic
+        // width can change when its direction changes. Using that width would
+        // feed the layout result back into the next frame's breakpoint and
+        // make the row oscillate between horizontal and stacked layouts.
+        let available_width = parent
+            .and_then(|parent| parent_nodes.get(parent.parent()).ok())
+            .and_then(|(parent_node, parent_parent, parent_is_row)| {
+                let container_node = if parent_is_row {
+                    parent_parent
+                        .and_then(|parent| parent_nodes.get(parent.parent()).ok())
+                        .map(|(node, _, _)| node)
+                } else {
+                    Some(parent_node)
+                }?;
+                Some(container_node.size.x * container_node.inverse_scale_factor)
+            })
+            .filter(|width| width.is_finite() && *width > 0.0)
+            .unwrap_or(computed.size.x * computed.inverse_scale_factor);
+        let stacked = available_width < STACKED_ROW_BREAKPOINT_PX;
+
+        if row.is_some() {
+            let direction = if stacked {
+                FlexDirection::Column
+            } else {
+                FlexDirection::Row
+            };
+            let alignment = if stacked {
+                AlignItems::Stretch
+            } else {
+                AlignItems::Center
+            };
+            if node.flex_direction != direction {
+                node.flex_direction = direction;
+            }
+            if node.align_items != alignment {
+                node.align_items = alignment;
+            }
+            if stacked {
+                node.justify_content = JustifyContent::Start;
+                node.row_gap = responsive_compact_gap();
+            } else {
+                node.justify_content = JustifyContent::SpaceBetween;
+            }
+        } else if label.is_some() {
+            let width = if stacked { percent(100) } else { Val::Auto };
+            let grow = if stacked { 0.0 } else { 1.0 };
+            if node.width != width {
+                node.width = width;
+            }
+            if node.flex_grow != grow {
+                node.flex_grow = grow;
+            }
+            if node.flex_shrink != 1.0 {
+                node.flex_shrink = 1.0;
+            }
+        } else if controls.is_some() {
+            let width = if stacked { percent(100) } else { Val::Auto };
+            if node.width != width {
+                node.width = width;
+            }
+            if node.flex_direction != FlexDirection::Row {
+                node.flex_direction = FlexDirection::Row;
+            }
+            let wrap = if stacked {
+                FlexWrap::Wrap
+            } else {
+                FlexWrap::NoWrap
+            };
+            if node.flex_wrap != wrap {
+                node.flex_wrap = wrap;
+            }
+            if node.flex_shrink != 0.0 {
+                node.flex_shrink = 0.0;
+            }
+            if node.justify_content != JustifyContent::End {
+                node.justify_content = JustifyContent::End;
+            }
+        }
+    }
+}
+
 fn option_footer_node() -> Node {
     Node {
         width: percent(100),
@@ -1044,8 +1443,39 @@ pub fn spawn_tab_strip(
     labels: &[&str],
     selected: usize,
 ) -> Entity {
+    spawn_tab_strip_with_offset(commands, parent, labels, selected, 0)
+}
+
+/// Creates a reusable tab strip with a semantic index offset for nested sections.
+pub(crate) fn spawn_tab_strip_with_offset(
+    commands: &mut Commands,
+    parent: Entity,
+    labels: &[&str],
+    selected: usize,
+    index_offset: usize,
+) -> Entity {
+    spawn_tab_strip_with_offset_display(
+        commands,
+        parent,
+        labels,
+        selected,
+        index_offset,
+        Display::Flex,
+    )
+}
+
+/// Creates a nested tab strip whose layout visibility can follow its parent section.
+pub(crate) fn spawn_tab_strip_with_offset_display(
+    commands: &mut Commands,
+    parent: Entity,
+    labels: &[&str],
+    selected: usize,
+    index_offset: usize,
+    display: Display,
+) -> Entity {
     let tab_strip = commands
         .spawn(Node {
+            display,
             width: percent(100),
             min_width: px(0),
             flex_direction: FlexDirection::Row,
@@ -1063,8 +1493,12 @@ pub fn spawn_tab_strip(
                 Button,
                 Hovered::default(),
                 UiTouchTargetShape::MinimumHeight,
-                ChoiceButton { index },
-                UiTabButton { index },
+                ChoiceButton {
+                    index: index.saturating_add(index_offset),
+                },
+                UiTabButton {
+                    index: index.saturating_add(index_offset),
+                },
                 UiStyledButton,
                 Node {
                     width: Val::Auto,
@@ -1094,13 +1528,13 @@ pub fn spawn_tab_strip(
     tab_strip
 }
 
-pub(crate) fn update_tab_strip_selection(
+pub(crate) fn update_tab_strip_selections(
     commands: &mut Commands,
     tabs: &Query<(Entity, &UiTabButton)>,
-    selected: usize,
+    selected_indices: &[usize],
 ) {
     for (entity, tab) in tabs {
-        if tab.index == selected {
+        if selected_indices.contains(&tab.index) {
             commands.entity(entity).insert(UiSelected);
         } else {
             commands.entity(entity).remove::<UiSelected>();
@@ -1123,7 +1557,7 @@ pub fn spawn_label(commands: &mut Commands, parent: Entity, text: impl Into<Stri
         .spawn((
             Text::new(text.into()),
             standalone_label_node(),
-            TextLayout::new(Justify::Left, LineBreak::WordOrCharacter),
+            TextLayout::new(Justify::Left, LineBreak::WordBoundary),
             TextContent,
             TextFont::from_font_size(label_font_size()),
             TextColor(THEME_TEXT),
@@ -1142,7 +1576,7 @@ pub fn spawn_muted_label(
         .spawn((
             Text::new(text.into()),
             standalone_label_node(),
-            TextLayout::new(Justify::Left, LineBreak::WordOrCharacter),
+            TextLayout::new(Justify::Left, LineBreak::WordBoundary),
             TextContent,
             TextFont::from_font_size(muted_font_size()),
             TextColor(THEME_MUTED),
@@ -1583,12 +2017,281 @@ fn compact_action_button_node() -> Node {
 fn option_value_node() -> Node {
     Node {
         min_width: px(58),
+        max_width: px(220),
         min_height: touch_target_size(),
-        flex_shrink: 0.0,
+        flex_grow: 1.0,
+        flex_shrink: 1.0,
         justify_content: JustifyContent::Center,
         align_items: AlignItems::Center,
         ..default()
     }
+}
+
+/// Creates a grouped four-way cursor control without presenting movement as a menu list.
+pub(crate) fn spawn_directional_pad(
+    commands: &mut Commands,
+    parent: Entity,
+    west_index: usize,
+    east_index: usize,
+    north_index: usize,
+    south_index: usize,
+    selected: usize,
+) -> Entity {
+    let pad = commands
+        .spawn(Node {
+            width: percent(100),
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            row_gap: responsive_compact_gap(),
+            ..default()
+        })
+        .id();
+    let top = commands
+        .spawn(Node {
+            width: percent(100),
+            flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::Center,
+            ..default()
+        })
+        .id();
+    let middle = commands
+        .spawn(Node {
+            width: percent(100),
+            flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::Center,
+            column_gap: responsive_compact_gap(),
+            ..default()
+        })
+        .id();
+    let bottom = commands
+        .spawn(Node {
+            width: percent(100),
+            flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::Center,
+            ..default()
+        })
+        .id();
+    commands.entity(pad).add_children(&[top, middle, bottom]);
+
+    let north = spawn_compact_action_button(commands, top, north_index, "North");
+    let west = spawn_compact_action_button(commands, middle, west_index, "West");
+    let east = spawn_compact_action_button(commands, middle, east_index, "East");
+    let south = spawn_compact_action_button(commands, bottom, south_index, "South");
+    for (entity, index) in [
+        (west, west_index),
+        (east, east_index),
+        (north, north_index),
+        (south, south_index),
+    ] {
+        if selected == index {
+            commands.entity(entity).insert(UiSelected);
+        }
+    }
+
+    commands.entity(parent).add_child(pad);
+    pad
+}
+
+/// Creates a text-based choice row with shared touch-sized previous/next actions.
+pub(crate) fn spawn_inline_selector(
+    commands: &mut Commands,
+    parent: Entity,
+    label: impl Into<String>,
+    value: impl Into<String>,
+    previous_index: usize,
+    next_index: usize,
+    selected: usize,
+) -> Entity {
+    let slots = spawn_option_row(commands, parent);
+    spawn_label(commands, slots.label, label);
+    spawn_option_value(commands, slots.controls, value);
+    let previous = spawn_icon_action_button(commands, slots.controls, previous_index, "back");
+    let next = spawn_icon_action_button(commands, slots.controls, next_index, "continue");
+    if selected == previous_index {
+        commands.entity(previous).insert(UiSelected);
+    }
+    if selected == next_index {
+        commands.entity(next).insert(UiSelected);
+    }
+    slots.row
+}
+
+/// Creates a reusable character preview with portrait and spatial representations.
+pub(crate) struct CharacterPreviewRegions {
+    pub(crate) portrait_region: Entity,
+    pub(crate) portrait_canvas: Entity,
+    pub(crate) spatial_region: Entity,
+    pub(crate) spatial_canvas: Entity,
+}
+
+pub(crate) fn spawn_character_preview_pair(
+    commands: &mut Commands,
+    parent: Entity,
+) -> CharacterPreviewRegions {
+    let pair = commands
+        .spawn(Node {
+            width: percent(100),
+            height: percent(100),
+            min_width: px(0),
+            min_height: px(0),
+            flex_grow: 1.0,
+            flex_shrink: 1.0,
+            flex_direction: FlexDirection::Row,
+            column_gap: px(4),
+            align_self: AlignSelf::Center,
+            align_items: AlignItems::Stretch,
+            ..default()
+        })
+        .id();
+
+    let portrait_region = spawn_character_preview_region(commands, pair, "PORTRAIT", 58.0);
+    let spatial_region = spawn_character_preview_region(commands, pair, "SPATIAL MODEL", 42.0);
+    let portrait_canvas = spawn_character_preview_canvas(commands, portrait_region, 94.0);
+    let spatial_canvas = spawn_character_preview_canvas(commands, spatial_region, 82.0);
+    commands.entity(parent).add_child(pair);
+
+    CharacterPreviewRegions {
+        portrait_region,
+        portrait_canvas,
+        spatial_region,
+        spatial_canvas,
+    }
+}
+
+fn spawn_character_preview_region(
+    commands: &mut Commands,
+    parent: Entity,
+    heading: &str,
+    width_percent: f32,
+) -> Entity {
+    let region = commands
+        .spawn(Node {
+            width: percent(width_percent),
+            height: percent(100),
+            min_width: px(0),
+            min_height: px(0),
+            flex_grow: 1.0,
+            flex_shrink: 1.0,
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            row_gap: px(2),
+            ..default()
+        })
+        .id();
+    spawn_label(commands, region, heading);
+    commands.entity(parent).add_child(region);
+    region
+}
+
+fn spawn_character_preview_canvas(
+    commands: &mut Commands,
+    parent: Entity,
+    height_percent: f32,
+) -> Entity {
+    let canvas = commands
+        .spawn((
+            Node {
+                width: Val::Auto,
+                height: percent(height_percent),
+                max_width: percent(100),
+                min_width: px(0),
+                min_height: px(0),
+                aspect_ratio: Some(2.0 / 3.0),
+                align_self: AlignSelf::Center,
+                position_type: PositionType::Relative,
+                overflow: Overflow::clip(),
+                flex_shrink: 1.0,
+                ..default()
+            },
+            BackgroundColor(THEME_SURFACE_STRONG),
+            BorderColor::all(THEME_BORDER),
+        ))
+        .id();
+    commands.entity(parent).add_child(canvas);
+    canvas
+}
+
+/// Creates a text-based choice with a heading, prominent selected value,
+/// and a separate row of touch-sized previous/next actions.
+pub(crate) fn spawn_stacked_option_selector(
+    commands: &mut Commands,
+    parent: Entity,
+    label: impl Into<String>,
+    value: impl Into<String>,
+    previous_index: usize,
+    next_index: usize,
+    selected: usize,
+) -> Entity {
+    let selector = commands
+        .spawn((
+            UiSurface,
+            Node {
+                width: percent(100),
+                min_width: px(0),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                row_gap: responsive_compact_gap(),
+                padding: UiRect::all(responsive_surface_padding()),
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(4)),
+                ..default()
+            },
+            BorderColor::all(THEME_BORDER),
+            BackgroundColor(THEME_SURFACE),
+        ))
+        .id();
+    spawn_muted_label(commands, selector, label);
+    let value = spawn_label(commands, selector, value);
+    commands.entity(value).insert((
+        Node {
+            width: percent(100),
+            min_width: px(0),
+            ..default()
+        },
+        TextLayout::new(Justify::Center, LineBreak::WordBoundary),
+    ));
+    let actions = commands
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            column_gap: responsive_compact_gap(),
+            ..default()
+        })
+        .id();
+    let previous = spawn_icon_action_button(commands, actions, previous_index, "back");
+    let next = spawn_icon_action_button(commands, actions, next_index, "continue");
+    if selected == previous_index {
+        commands.entity(previous).insert(UiSelected);
+    }
+    if selected == next_index {
+        commands.entity(next).insert(UiSelected);
+    }
+    commands.entity(selector).add_child(actions);
+    commands.entity(parent).add_child(selector);
+    selector
+}
+
+/// Creates a text-based value row with one contextual action.
+pub(crate) fn spawn_inline_value_control(
+    commands: &mut Commands,
+    parent: Entity,
+    label: impl Into<String>,
+    value: impl Into<String>,
+    action_index: usize,
+    action_icon: impl Into<String>,
+    selected: usize,
+) -> Entity {
+    let slots = spawn_option_row(commands, parent);
+    spawn_label(commands, slots.label, label);
+    spawn_option_value(commands, slots.controls, value);
+    let action = spawn_icon_action_button(commands, slots.controls, action_index, action_icon);
+    if selected == action_index {
+        commands.entity(action).insert(UiSelected);
+    }
+    slots.row
 }
 
 /// Creates the shared landscape option row: the option name stays on the left
@@ -1596,6 +2299,7 @@ fn option_value_node() -> Node {
 pub fn spawn_option_row(commands: &mut Commands, parent: Entity) -> OptionRowSlots {
     let row = commands
         .spawn((
+            UiOptionRow,
             UiSurface,
             option_row_node(),
             BorderColor::all(THEME_BORDER),
@@ -1630,7 +2334,7 @@ pub fn spawn_option_value(
         .spawn((
             Text::new(text.into()),
             option_value_node(),
-            TextLayout::new(Justify::Center, LineBreak::WordOrCharacter),
+            TextLayout::new(Justify::Center, LineBreak::WordBoundary),
             TextContent,
             TextFont::from_font_size(muted_font_size()),
             TextColor(THEME_TEXT),
@@ -1721,6 +2425,7 @@ struct UiGothicAssets {
     health_gauge_frame: Option<Handle<Image>>,
     scrollbar_track: Option<Handle<Image>>,
     scrollbar_thumb: Option<Handle<Image>>,
+    scrollbar_thumb_diamond: Option<Handle<Image>>,
     corner_arch_left: Option<Handle<Image>>,
     corner_arch_right: Option<Handle<Image>>,
     divider_ornate: Option<Handle<Image>>,
@@ -1823,6 +2528,8 @@ struct UiGothicAssetTargets<'w, 's> {
     corners: Query<'w, 's, (Entity, &'static UiGothicCorner), Without<ImageNode>>,
     scrollbar_tracks: Query<'w, 's, Entity, (With<UiGothicScrollbarTrack>, Without<ImageNode>)>,
     scrollbar_thumbs: Query<'w, 's, Entity, (With<UiGothicScrollbarThumb>, Without<ImageNode>)>,
+    scrollbar_thumb_diamonds:
+        Query<'w, 's, Entity, (With<UiGothicScrollbarDiamond>, Without<ImageNode>)>,
 }
 
 fn resolve_ui_gothic_assets(
@@ -1938,6 +2645,18 @@ fn resolve_ui_gothic_assets(
             Err(_) => {}
         }
     }
+    if cache.scrollbar_thumb_diamond.is_none() {
+        match crate::asset_loading::load_image_from_data(
+            &mut images,
+            "ui/scrollbar_thumb_diamond.png",
+        ) {
+            Ok(image) => cache.scrollbar_thumb_diamond = Some(image),
+            Err(error) if logged_missing.insert("ui/scrollbar_thumb_diamond.png".to_string()) => {
+                warn!("Could not load Gothic scrollbar diamond: {error}");
+            }
+            Err(_) => {}
+        }
+    }
     if cache.health_gauge_frame.is_none() {
         match crate::asset_loading::load_image_from_data(&mut images, "ui/health_gauge_gothic.png")
         {
@@ -2011,6 +2730,14 @@ fn resolve_ui_gothic_assets(
                     ..default()
                 })
                 .remove::<(BackgroundColor, BorderColor)>();
+        }
+    }
+
+    if let Some(image) = cache.scrollbar_thumb_diamond.as_ref() {
+        for entity in &targets.scrollbar_thumb_diamonds {
+            commands
+                .entity(entity)
+                .insert(ImageNode::new(image.clone()));
         }
     }
 
@@ -2293,102 +3020,6 @@ pub(crate) fn spawn_icon_action_button(
     button
 }
 
-pub fn spawn_action_button_with_detail(
-    commands: &mut Commands,
-    parent: Entity,
-    index: usize,
-    icon: impl Into<String>,
-    label: impl Into<String>,
-    detail: impl Into<String>,
-) -> Entity {
-    spawn_action_button_with_detail_layout(commands, parent, index, icon, label, detail, true)
-}
-
-fn spawn_action_button_with_detail_layout(
-    commands: &mut Commands,
-    parent: Entity,
-    index: usize,
-    icon: impl Into<String>,
-    label: impl Into<String>,
-    detail: impl Into<String>,
-    stacked: bool,
-) -> Entity {
-    let label = label.into();
-    let detail = detail.into();
-    let mut button = commands.spawn((
-        Button,
-        Hovered::default(),
-        UiTouchTargetShape::MinimumHeight,
-        ChoiceButton { index },
-        UiActionButton,
-        UiStyledButton,
-        action_button_node(),
-        BorderColor::all(THEME_BORDER),
-        BackgroundColor(THEME_SURFACE),
-        children![(
-            Node {
-                width: Val::Auto,
-                flex_direction: FlexDirection::Row,
-                column_gap: responsive_compact_gap(),
-                align_items: AlignItems::Center,
-                ..default()
-            },
-            children![
-                (
-                    Node {
-                        width: px(22),
-                        height: px(22),
-                        min_width: px(22),
-                        min_height: px(22),
-                        flex_shrink: 0.0,
-                        ..default()
-                    },
-                    UiIconName(icon.into()),
-                ),
-                (
-                    Node {
-                        width: Val::Auto,
-                        flex_grow: 0.0,
-                        flex_shrink: 1.0,
-                        flex_direction: FlexDirection::Column,
-                        row_gap: px(2),
-                        ..default()
-                    },
-                    children![
-                        (
-                            Text::new(label),
-                            Node {
-                                width: Val::Auto,
-                                ..default()
-                            },
-                            TextLayout::new(Justify::Left, LineBreak::WordBoundary),
-                            TextContent,
-                            TextFont::from_font_size(label_font_size()),
-                            TextColor(THEME_TEXT),
-                        ),
-                        (
-                            Text::new(detail),
-                            Node {
-                                width: Val::Auto,
-                                ..default()
-                            },
-                            TextLayout::new(Justify::Left, LineBreak::WordBoundary),
-                            TextContent,
-                            TextFont::from_font_size(muted_font_size()),
-                            TextColor(THEME_MUTED),
-                        ),
-                    ],
-                ),
-            ],
-        )],
-    ));
-    if stacked {
-        button.insert(UiStackedActionButton);
-    }
-    let button = button.id();
-    commands.entity(parent).add_child(button);
-    button
-}
 pub fn spawn_menu_button(
     commands: &mut Commands,
     parent: Entity,
@@ -3094,9 +3725,12 @@ fn restore_rebuilt_scroll_positions(
 }
 
 pub(crate) const UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX: f32 = 18.0;
+pub(crate) const UI_GOTHIC_SCROLLBAR_GUTTER_WIDTH_PX: f32 =
+    UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX + 12.0;
 const UI_GOTHIC_SCROLLBAR_THUMB_WIDTH_PX: f32 = 24.0;
 const UI_GOTHIC_SCROLLBAR_THUMB_HEIGHT_PX: f32 = 44.0;
-const UI_GOTHIC_SCROLLBAR_RIGHT_INSET_PX: f32 = 2.0;
+const UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_WIDTH_PX: f32 = 14.4;
+const UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_HEIGHT_PX: f32 = 18.0;
 const UI_GOTHIC_SCROLLBAR_VERTICAL_INSET_PX: f32 = 4.0;
 
 fn gothic_scrollbar_max_scroll(panel: &ComputedNode) -> f32 {
@@ -3129,10 +3763,23 @@ fn gothic_scrollbar_pointer_progress(
 
 fn mount_gothic_scrollbars(
     mut commands: Commands,
-    panels: Query<Entity, With<TouchScrollablePanel>>,
+    mut panels: Query<(Entity, &mut Node), With<TouchScrollablePanel>>,
     tracks: Query<&UiGothicScrollbarTrack>,
 ) {
-    for panel in &panels {
+    for (panel, mut panel_node) in &mut panels {
+        // Reserve more width than the visible rail itself. The additional
+        // gutter keeps text and controls clear of the custom overlay thumb.
+        // Reserve a dedicated empty region with panel padding. Bevy's native
+        // scrollbar-width reservation does not move this custom absolute track
+        // outside the content layout, so it must not be used as the gutter.
+        let gutter = px(UI_GOTHIC_SCROLLBAR_GUTTER_WIDTH_PX + 8.0);
+        if panel_node.padding.right != gutter {
+            panel_node.padding.right = gutter;
+        }
+        if panel_node.scrollbar_width != 0.0 {
+            panel_node.scrollbar_width = 0.0;
+        }
+
         // Content refreshes intentionally despawn every direct child of some
         // retained scroll panels. Reconcile against the actual track entity,
         // not a marker on the panel that can outlive the track it once owned.
@@ -3151,12 +3798,31 @@ fn mount_gothic_scrollbars(
                     top: px(0.0),
                     width: px(UI_GOTHIC_SCROLLBAR_THUMB_WIDTH_PX),
                     height: px(UI_GOTHIC_SCROLLBAR_THUMB_HEIGHT_PX),
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
                     ..default()
                 },
                 BackgroundColor(Color::srgba(0.28, 0.22, 0.14, 0.86)),
                 BorderColor::all(Color::srgba(0.72, 0.59, 0.39, 0.92)),
             ))
             .id();
+        let diamond = commands
+            .spawn((
+                UiGothicScrollbarDiamond,
+                Node {
+                    width: px(UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_WIDTH_PX),
+                    height: px(UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_HEIGHT_PX),
+                    min_width: px(UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_WIDTH_PX),
+                    min_height: px(UI_GOTHIC_SCROLLBAR_THUMB_DIAMOND_HEIGHT_PX),
+                    aspect_ratio: Some(0.8),
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+            ))
+            .id();
+        commands.entity(thumb).add_child(diamond);
+
         let track = commands
             .spawn((
                 UiGothicScrollbarTrack { panel, thumb },
@@ -3164,7 +3830,7 @@ fn mount_gothic_scrollbars(
                 ZIndex(20),
                 Node {
                     position_type: PositionType::Absolute,
-                    right: px(UI_GOTHIC_SCROLLBAR_RIGHT_INSET_PX),
+                    right: px(8.0),
                     top: px(UI_GOTHIC_SCROLLBAR_VERTICAL_INSET_PX),
                     bottom: px(UI_GOTHIC_SCROLLBAR_VERTICAL_INSET_PX),
                     width: px(UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX),

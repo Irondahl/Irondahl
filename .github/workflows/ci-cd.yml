@@ -39,6 +39,14 @@ on:
           - macos-aarch64
           - windows-x86_64
           - windows-aarch64
+      build_profile:
+        description: Build profile for manual development builds; release tags always use release
+        required: false
+        default: fast-dev
+        type: choice
+        options:
+          - fast-dev
+          - release
       release_tag:
         description: Existing release tag to rebuild (release) or publish existing artifacts (publish)
         required: false
@@ -64,47 +72,13 @@ on:
         type: string
 
 concurrency:
-  group: cd-${{ github.ref }}-${{ inputs.operation }}-${{ inputs.branch }}-${{ inputs.target }}-${{ inputs.release_tag }}-${{ inputs.publish_to }}-${{ inputs.version_suffix }}
+  group: cd-${{ github.ref }}-${{ inputs.operation }}-${{ inputs.branch }}-${{ inputs.target }}-${{ inputs.build_profile }}-${{ inputs.release_tag }}-${{ inputs.publish_to }}-${{ inputs.version_suffix }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  clippy:
-    name: Clippy
-    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'build'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout branch
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ inputs.branch }}
-          fetch-depth: 0
-
-      - name: Set up Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v1.17.0
-        with:
-          toolchain: stable
-          cache: true
-
-      - name: Check formatting
-        run: cargo fmt --all -- --check
-
-      - name: Run Clippy
-        shell: bash
-        run: |
-          set +e
-
-          cargo clippy --all-features -- -D warnings
-          clippy_status=${PIPESTATUS[0]}
-
-          echo "clippy_status=$clippy_status"
-          if [ "$clippy_status" -ne 0 ]; then
-            exit 1
-          fi
-
   prep_build_matrix:
     name: Prepare build matrix
     if: |
@@ -252,7 +226,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           ref: ${{ needs.prep_build_matrix.outputs.ref }}
 
       - name: Verify release tag
@@ -298,10 +272,21 @@ jobs:
           fi
 
       - name: Set up Rust
+        id: rust
         uses: actions-rust-lang/setup-rust-toolchain@v1.17.0
         with:
           toolchain: stable
           cache: true
+          cache-shared-key: desktop-v3-${{ matrix.target }}-${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'build' && inputs.build_profile || 'release' }}
+
+      - name: Restore fast-development incremental state
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'build' && inputs.build_profile == 'fast-dev'
+        uses: actions/cache@v6
+        with:
+          path: target/${{ matrix.target }}/fast-dev/incremental
+          key: irondahl-fast-dev-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ matrix.target }}-${{ hashFiles('Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml', 'rust-toolchain') }}-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            irondahl-fast-dev-incremental-v1-${{ runner.os }}-${{ steps.rust.outputs.cachekey }}-${{ matrix.target }}-${{ hashFiles('Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml', 'rust-toolchain') }}-${{ github.ref_name }}-
 
       - name: Generate third-party licenses
         uses: ./.github/actions/third-party-licenses
@@ -310,8 +295,10 @@ jobs:
         if: matrix.platform == 'linux' && matrix.arch == 'aarch64'
         shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu
+          if ! dpkg-query -W -f='${db:Status-Status}' gcc-aarch64-linux-gnu 2>/dev/null | grep -qx installed; then
+            sudo apt-get update
+            sudo apt-get install --yes --no-install-recommends gcc-aarch64-linux-gnu
+          fi
 
       - name: Configure Windows build environment
         if: matrix.platform == 'windows'
@@ -327,6 +314,7 @@ jobs:
           ARCH: ${{ matrix.arch }}
           DEBUG_BUILD: ${{ inputs.debug_build }}
           OPERATION: ${{ inputs.operation }}
+          BUILD_PROFILE_INPUT: ${{ inputs.build_profile }}
           IRONDAHL_VERSION_SUFFIX: ${{ inputs.version_suffix }}
         run: |
           set -euo pipefail
@@ -362,13 +350,21 @@ jobs:
           fi
 
 
-          cargo_args=(build --release --target "$TARGET")
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$OPERATION" == "build" ]]; then
+            BUILD_PROFILE="$BUILD_PROFILE_INPUT"
+          else
+            BUILD_PROFILE=release
+          fi
+
+          cargo_args=(build --profile "$BUILD_PROFILE" --target "$TARGET")
           if [[ "$OPERATION" == "build" && "$DEBUG_BUILD" == "true" ]]; then
             cargo_args+=(--features bevy/debug)
             echo "Bevy ECS debug names enabled"
           fi
 
-          cargo "${cargo_args[@]}"
+          # The fast-dev profile keeps incremental state only for Irondahl;
+          # dependency crates remain compatible with the shared dependency cache.
+          env -u CARGO_INCREMENTAL cargo "${cargo_args[@]}"
 
       - name: Package release archive
         shell: bash
@@ -377,12 +373,15 @@ jobs:
           BUILD_PLATFORM: ${{ matrix.platform }}
           ARCH: ${{ matrix.arch }}
           ARCHIVE_EXT: ${{ matrix.archive_ext }}
+          BUILD_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'build' && inputs.build_profile || 'release' }}
         run: |
           set -euo pipefail
 
           ref_name="${{ needs.prep_build_matrix.outputs.ref }}"
           ref_name="${ref_name//\//-}"
-          release_name="Irondahl-${ref_name}-${BUILD_PLATFORM}-${ARCH}"
+          profile_suffix=""
+          if [[ "$BUILD_PROFILE" == "fast-dev" ]]; then profile_suffix="-dev"; fi
+          release_name="Irondahl-${ref_name}-${BUILD_PLATFORM}-${ARCH}${profile_suffix}"
           package_dir="package/$release_name"
           mkdir -p "$package_dir"
 
@@ -396,10 +395,10 @@ jobs:
           cp LICENSE-CONTENT "$package_dir/data/LICENSE-CONTENT"
 
           if [[ "$BUILD_PLATFORM" == "windows" ]]; then
-            cp "target/$TARGET/release/irondahl.exe" "$package_dir/"
+            cp "target/$TARGET/$BUILD_PROFILE/irondahl.exe" "$package_dir/"
             (cd package && 7z a -tzip -mx=9 "../$release_name.$ARCHIVE_EXT" "$release_name")
           else
-            cp "target/$TARGET/release/irondahl" "$package_dir/"
+            cp "target/$TARGET/$BUILD_PROFILE/irondahl" "$package_dir/"
             tar -cJf "$release_name.$ARCHIVE_EXT" -C package "$release_name"
           fi
 

@@ -2207,7 +2207,11 @@ impl Character {
     }
 
     pub fn display_name(&self) -> String {
-        format!("{} the {}", self.name, self.title)
+        if self.title.trim().is_empty() {
+            self.name.clone()
+        } else {
+            format!("{} the {}", self.name, self.title)
+        }
     }
 
     pub fn knows_evidence(&self, evidence_id: &str) -> bool {

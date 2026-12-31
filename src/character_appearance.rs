@@ -13,11 +13,38 @@ use crate::rng::DeterministicRng;
 /// renderer-neutral so NPC generation, character creation, and Character Lab
 /// agree on which layers are optional.
 pub(crate) fn appearance_slot_has_none_choice(slot: &str) -> bool {
-    matches!(slot, "headgear" | "accessory")
+    matches!(
+        slot,
+        "headgear" | "accessory" | "facial_hair" | "scars" | "age"
+    )
 }
 
-/// Stable save marker for an explicit empty choice. Missing markers retain the
-/// legacy behavior of resolving to the slot's first available part.
+/// Optional facial details default to an unadorned appearance for new and legacy saves.
+pub(crate) fn appearance_slot_defaults_to_none(slot: &str) -> bool {
+    matches!(slot, "facial_hair" | "scars" | "age")
+}
+
+fn appearance_slot_none_weight(slot: &str) -> u64 {
+    match slot {
+        "headgear" | "accessory" => 1,
+        "facial_hair" => 4,
+        "scars" => 7,
+        "age" => 5,
+        _ => 0,
+    }
+}
+
+fn preferred_default_part_id(slot: &str) -> Option<&'static str> {
+    match slot {
+        "eyes" => Some("portrait.eyes.almond"),
+        "eyebrows" => Some("portrait.eyebrows.natural"),
+        "mouth" => Some("portrait.mouth.neutral"),
+        _ => None,
+    }
+}
+
+/// Stable save marker for an explicit empty choice. Missing markers preserve
+/// legacy fallback behavior for equipment slots; new facial slots default empty.
 pub(crate) fn appearance_slot_none_id(slot: &str) -> String {
     format!("none:irondahl:{slot}")
 }
@@ -40,8 +67,17 @@ pub(crate) fn material_palette(material: &str) -> &'static [(&'static str, [u8; 
     const SKIN: &[(&str, [u8; 3])] = &[
         ("Pale", [230, 199, 174]),
         ("Olive", [185, 138, 101]),
-        ("Umber", [131, 86, 63]),
         ("Deep", [84, 55, 46]),
+    ];
+    const IRIS: &[(&str, [u8; 3])] = &[
+        ("Blue", [68, 112, 166]),
+        ("Ice blue", [112, 174, 204]),
+        ("Green", [76, 132, 91]),
+        ("Emerald", [38, 126, 91]),
+        ("Hazel", [139, 111, 66]),
+        ("Amber", [184, 125, 43]),
+        ("Grey", [112, 125, 137]),
+        ("Dark brown", [91, 61, 43]),
     ];
     const HAIR: &[(&str, [u8; 3])] = &[
         ("Charcoal", [41, 38, 39]),
@@ -88,6 +124,7 @@ pub(crate) fn material_palette(material: &str) -> &'static [(&'static str, [u8; 
     ];
     match material.to_ascii_lowercase().as_str() {
         "skin" | "flesh" => SKIN,
+        "iris" => IRIS,
         "hair" | "fur" => HAIR,
         "cloth" | "fabric" | "wool" | "linen" => FABRIC,
         "leather" => LEATHER,
@@ -100,6 +137,16 @@ pub(crate) fn material_palette(material: &str) -> &'static [(&'static str, [u8; 
 
 pub(crate) fn default_material_colour(material: &str) -> [u8; 3] {
     material_palette(material)[0].1
+}
+
+/// Keep the removed Umber skin value from resurfacing in older saved portraits.
+pub(crate) fn normalize_material_colour(material: &str, colour: [u8; 3]) -> [u8; 3] {
+    if matches!(material.to_ascii_lowercase().as_str(), "skin" | "flesh") && colour == [131, 86, 63]
+    {
+        [84, 55, 46]
+    } else {
+        colour
+    }
 }
 
 /// Materials offered in character creation, derived from eligible portrait parts.
@@ -128,12 +175,20 @@ pub(crate) struct CharacterPortraitLayer {
 }
 
 /// Stable, non-random defaults used for new players and saves created before
-/// player appearance selection existed. One valid part is chosen per slot.
+/// player appearance selection existed. Optional facial slots receive explicit empty markers.
 pub(crate) fn default_character_appearance_ids(parts: &[CharacterPartContent]) -> Vec<String> {
-    let mut selected = selectable_player_parts(parts)
-        .values()
-        .filter_map(|candidates| candidates.first().map(|part| part.id.clone()))
-        .collect::<Vec<_>>();
+    let mut selected = Vec::new();
+    for (slot, candidates) in selectable_player_parts(parts) {
+        if appearance_slot_defaults_to_none(&slot) {
+            selected.push(appearance_slot_none_id(&slot));
+            continue;
+        }
+        let preferred = preferred_default_part_id(&slot)
+            .and_then(|id| candidates.iter().find(|part| part.id == id).copied());
+        if let Some(part) = preferred.or_else(|| candidates.first().copied()) {
+            selected.push(part.id.clone());
+        }
+    }
     selected.extend(
         selectable_spatial_appearance_parts(parts)
             .values()
@@ -193,8 +248,8 @@ pub(crate) fn player_appearance_choice_count(
 }
 
 /// Resolve a player's explicitly selected part IDs without invoking NPC portrait
-/// generation. Missing IDs fall back to the first valid part in their slot so
-/// old saves and saves with unavailable mod content still render consistently.
+/// generation. Missing IDs use stable defaults; new optional facial slots remain
+/// empty when older saves have no selection for them.
 pub(crate) fn resolve_character_portrait(
     parts: &[CharacterPartContent],
     selected_ids: &[String],
@@ -215,10 +270,21 @@ pub(crate) fn resolve_character_portrait(
         if has_none_choice {
             continue;
         }
+        if appearance_slot_defaults_to_none(&slot)
+            && !candidates
+                .iter()
+                .any(|part| selected_ids.contains(part.id.as_str()))
+        {
+            continue;
+        }
         let chosen = candidates
             .iter()
             .find(|part| selected_ids.contains(part.id.as_str()))
             .copied()
+            .or_else(|| {
+                preferred_default_part_id(&slot)
+                    .and_then(|id| candidates.iter().find(|part| part.id == id).copied())
+            })
             .or_else(|| candidates.first().copied());
         let Some(chosen) = chosen else {
             continue;
@@ -231,9 +297,29 @@ pub(crate) fn resolve_character_portrait(
             material_masks: chosen.material_masks.clone(),
         });
     }
+    // Head geometry is fixed: always compose the single Narrow base head, but
+    // do not expose it as a selectable appearance slot.
+    if let Some(head) = parts.iter().find(|part| {
+        part.id == "portrait.head_shape.narrow"
+            && part.slot == "head_shape"
+            && part.selection == crate::content::CharacterPartSelection::Appearance
+            && !part.asset.trim().is_empty()
+    }) {
+        selected.push(CharacterPortraitLayer {
+            id: head.id.clone(),
+            slot: head.slot.clone(),
+            asset: head.asset.clone(),
+            layer: head.layer,
+            material_masks: head.material_masks.clone(),
+        });
+    }
     for part in parts.iter().filter(|part| {
         part.selection == crate::content::CharacterPartSelection::Explicit
             && selected_ids.contains(part.id.as_str())
+            && !matches!(
+                part.id.as_str(),
+                "portrait.face.ashen" | "portrait.face.olive" | "portrait.face.pale"
+            )
             && !part.id.trim().is_empty()
             && !part.asset.trim().is_empty()
     }) {
@@ -264,6 +350,7 @@ fn selectable_player_parts(
             && part.requires_tags.is_empty()
             && part.excludes_tags.is_empty()
             && part.selection == crate::content::CharacterPartSelection::Appearance
+            && part.slot != "head_shape"
             && part.requires_conditions.is_empty()
             && part.excludes_conditions.is_empty()
     }) {
@@ -646,11 +733,7 @@ pub(crate) fn generate_character_portrait(
         }
         // One additional unit of weight represents choosing no layer. This is
         // deterministic per actor seed and only applies to the optional slots.
-        let none_weight = if appearance_slot_has_none_choice(&slot) {
-            1
-        } else {
-            0
-        };
+        let none_weight = appearance_slot_none_weight(&slot);
         let selection_weight = total_weight + none_weight;
         let mut draw = rng.next_u64() % selection_weight;
         if draw >= total_weight {

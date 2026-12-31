@@ -107,7 +107,12 @@
     "scrollbar_thumb": {
       "file": "scrollbar_thumb.png",
       "source": "Generated procedurally for Irondahl",
-      "processing": "RGBA PNG with a dark metallic thumb, aged-bronze bevels, and a central Gothic diamond ornament"
+      "processing": "Indexed PNG with transparency; ornament-free dark metallic thumb frame, recessed centre, aged-bronze bevels, and preserved end details. Rendered with nine-slice scaling."
+    },
+    "scrollbar_thumb_diamond": {
+      "file": "scrollbar_thumb_diamond.png",
+      "source": "Generated procedurally for Irondahl",
+      "processing": "Indexed transparent 32×40 PNG containing only the Gothic diamond ornament. Rendered as a fixed 14.4×18 logical-pixel child centered inside the moving scrollbar thumb."
     }
   },
   "fonts": {

@@ -480,8 +480,8 @@ fn default_creation_values_match_legacy_flow() {
     let state = LifecycleState::default();
     assert_eq!(state.world_name, "The Ashen Crown");
     assert_eq!(state.creation_tab, 0);
-    assert!(state.character_name.is_empty());
-    assert_eq!(state.character_title, "The Oathbound");
+    assert_eq!(state.character_first_name, "Michael");
+    assert_eq!(state.character_last_name, "Blackwood");
 }
 
 #[test]
@@ -543,19 +543,22 @@ fn creation_confirmation_advances_through_world_character_and_start_tabs() {
 }
 
 #[test]
-fn empty_creation_values_keep_the_existing_effective_defaults() {
+fn default_creation_values_use_the_selected_character_identity() {
     let mut lifecycle = LifecycleState::default();
     assert_eq!(lifecycle.effective_world_name(), "The Ashen Crown");
-    assert!(lifecycle.character_name.is_empty());
-    assert_eq!(lifecycle.effective_character_name(), "Elias");
-    assert_eq!(lifecycle.effective_character_title(), "The Oathbound");
+    assert_eq!(lifecycle.character_first_name, "Michael");
+    assert_eq!(lifecycle.character_last_name, "Blackwood");
+    assert_eq!(lifecycle.effective_character_name(), "Michael Blackwood");
+    assert_eq!(lifecycle.effective_heir_name(), "Michael Blackwood");
 
     lifecycle.world_name = "  My World  ".to_string();
-    lifecycle.character_name = "  My Character  ".to_string();
-    lifecycle.character_title = "  My Title  ".to_string();
+    lifecycle.character_first_name = "  My First  ".to_string();
+    lifecycle.character_last_name = "  My Last  ".to_string();
     assert_eq!(lifecycle.effective_world_name(), "My World");
-    assert_eq!(lifecycle.effective_character_name(), "My Character");
-    assert_eq!(lifecycle.effective_character_title(), "My Title");
+    assert_eq!(lifecycle.effective_character_name(), "My First My Last");
+
+    lifecycle.character_last_name.clear();
+    assert_eq!(lifecycle.effective_character_name(), "My First");
 }
 
 #[test]

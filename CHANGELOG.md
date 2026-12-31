@@ -4,6 +4,136 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.140: Standardize head geometry and refine facial hair
+
+- Use the Narrow 128×192 head silhouette as the sole head structure; remove Balanced and Broad choices and map legacy selections to Narrow.
+- Redraw stubble to follow the Narrow cheeks, jaw, and chin without obscuring the mouth.
+- Redraw short and full beards for continuous cheek-to-cheek jaw coverage; the full beard extends below the chin.
+- Redraw moustaches with downward-tapering ends. Short and full beard layers include an integrated moustache.
+- Update the portrait generator, aligned hair masks, content, design documentation, and version metadata.
+- Bump Rust and Android metadata to 0.53.140 / 5300140.
+
+
+### v0.53.139: Add independent iris colour customization
+
+- Add an eight-colour iris palette independent of eye shape, skin tone, and hair colour.
+- Add aligned iris masks to all three eye shapes, preserving the dark pupil and catchlight while recolouring only the iris.
+- Store iris RGB in the existing appearance material map so player portraits, dialogue, and death snapshots retain the selected colour; NPCs use the palette default.
+- Update character-creation and portrait-pipeline specifications.
+- Bump Rust and Android metadata to 0.53.139 / 5300139.
+
+### v0.53.138: Expand layered portrait customization
+
+- Replace the redundant skin-tinted face presets with independent 128×192 head-shape, eye, eyebrow, mouth, facial-hair, scar, and age-detail layers.
+- Author the head silhouettes directly at 128×192; keep the nose fixed in the base head art and eye spacing fixed.
+- Enlarge the character-creation portrait preview relative to the spatial model while keeping spatial artwork and its dimensions independent.
+- Keep Character Lab's expanded facial selectors in a dedicated touch-scrollable list beside the portrait so the additional slots do not overlap at mobile heights.
+- Remove Umber from the skin palette while retaining Pale, Olive, and Deep; normalize the legacy Umber skin RGB to Deep in rendered portraits and leave every other material palette unchanged.
+- Preserve legacy face IDs by resolving existing saved selections to the fixed Narrow head shape and retaining saved skin colours.
+- Add a deterministic Pillow generator for the new portrait layers and their aligned skin/hair masks.
+
+### v0.53.137: Set the default Northlander character identity
+
+- Set the new-character identity defaults to Michael Blackwood while keeping both name fields editable and the last name optional.
+- Update the character-creation design specification and existing lifecycle expectations.
+- Bump Rust and Android metadata to 0.53.137 / 5300137.
+
+### v0.53.136: Separate character names from earned titles
+
+- Replace the player-assigned character title with separate First name and Last name fields; the optional last name is composed into the existing persisted character name.
+- Start new characters and heirs without a predefined title. Existing saved titles remain readable, and display names omit the title cleanly when none exists.
+- Reserve future titles for an earned system derived from deeds, reputation, and relationships rather than character-creation input.
+- Rename the Appearance categories to Anatomy and Colors.
+- Update character-creation and identity design documentation and lifecycle coverage.
+- Bump Rust and Android metadata to 0.53.136 / 5300136.
+
+### v0.53.135: Focus character previews on Appearance and Review
+
+- Show the portrait and spatial character previews only on the Appearance and Review sections.
+- Let World and Identity use the full workspace width instead of reserving an empty preview region.
+- Tighten the preview pair's outer width and gap, and increase the artwork canvas area to reduce unused space.
+- Keep both preview representations side by side and preserve their existing composition and selection behavior.
+- Bump Rust and Android metadata to 0.53.135 / 5300135.
+
+### v0.53.134: Scope appearance categories to the Appearance section
+
+- Show the clothing, body, spatial-anatomy, head-and-face, and material-colour category strip only while the general Appearance tab is active.
+- Keep the category strip directly beneath the four general creation tabs and outside the scrolling inspector; fully collapse it on World, Identity, and Review.
+- Update the retained navigation strip's display state during section changes, rather than relying on the initial screen render.
+- Preserve the selected category and independent highlighting for both navigation levels.
+- Bump Rust and Android metadata to 0.53.134 / 5300134.
+
+### v0.53.133: Restore fixed category navigation and isolate scrollbar gutters
+
+- Move New Game appearance-category tabs out of the scrolling inspector and place them directly beneath the overall World, Identity, Appearance, and Review tabs.
+- Reserve the custom Gothic scrollbar's right-side gutter through explicit shared panel padding, with the rail inset inside that empty region rather than occupying the same layout space as content.
+- Disable the redundant native scrollbar-width reservation for shared custom-scrollbar panels.
+- Add a `fast-dev` Cargo profile for iterative builds, preserving incremental state for Irondahl while reusing cached non-incremental dependencies.
+- Cache Clippy incremental compiler state per PR and use the same all-feature validation command; avoid running the same Clippy pass again in the manually dispatched desktop build.
+- Cache the pinned Android NDK and retain the existing Gradle dependency cache between Android builds.
+- Make manually dispatched desktop and Android development builds use `fast-dev` by default, while tag-triggered release builds remain optimized and signed as before.
+- Document the CI cache layout, profile boundaries, and release-build guarantees.
+- Bump Rust and Android metadata to 0.53.133 / 5300133.
+
+### v0.53.132: Persistent dual character previews and clearer selectors
+
+- Keep the detailed portrait and the actual composed south-facing spatial character preview visible throughout all four New Game creation sections.
+- Build the spatial preview from the selected authored spatial appearance layers through the same composition cache and resolver used by gameplay, rather than substituting portrait artwork.
+- Reuse shared character-preview regions and a stacked text selector with a clear heading, prominent selected value, and separate previous/next actions.
+- Reflow appearance controls into a readable vertical selection layout while retaining existing keyboard, pointer, and touch action indices.
+- Preserve creation state, appearance IDs, material colours, and campaign initialization behavior.
+
+### v0.53.131: Stabilize responsive scroll-panel layouts
+
+- Base shared inline-selector stacking decisions on the containing panel's computed width, not the selector row's own width.
+- Prevent responsive rows from feeding their changed intrinsic width back into the next frame's breakpoint decision, eliminating horizontal/stacked layout oscillation.
+- Keep the shared behavior consistent across Character Creation, Character Lab, World Lab, and other screens using the same row primitives.
+- Bump Rust and Android metadata to 0.53.131 / 5300131.
+
+### v0.53.130: Separate the Gothic scrollbar thumb ornament
+
+- Remove the central diamond from the stretchable scrollbar-thumb artwork.
+- Add the diamond as a separate transparent sprite attached to the moving thumb and centered at a fixed 14.4×18 logical-pixel size.
+- Preserve the handle's nine-sliced frame while keeping the diamond's proportions constant at every scrollbar length.
+- Update the UI asset manifest and scrollbar presentation documentation.
+- Bump Rust and Android metadata to 0.53.130 / 5300130.
+
+### v0.53.129: Correct character assets and editor text layout
+
+- Replace the fur-collar portrait with a valid 64×96 PNG whose IHDR, IDAT, and IEND chunk checksums validate; retain the existing fabric-mask silhouette and recolourable region.
+- This supersedes the earlier fur-collar replacement from v0.53.127, which was later found to have an invalid IDAT CRC.
+- Reserve a wider content gutter for custom Gothic scrollbars and move the rail flush to the panel's right edge.
+- Reflow narrow shared selector rows vertically and use word-boundary wrapping to prevent one-character text columns in Character Lab, World Lab, and New Game appearance controls.
+- Group headgear and wearable accessories with clothing while keeping hair and face choices under HEAD & FACE; preserve stable slot IDs and none-choice markers.
+- Update the UI presentation and character-creation specifications.
+- Bump Rust and Android metadata to 0.53.129 / 5300129.
+
+### v0.53.128: Introduce shared adaptive workspaces
+
+- Add reusable responsive workspace composition with a persistent primary region, contextual inspector, and wrapping action bar.
+- Add shared inline text selectors and offset tab strips so nested categories reuse the existing semantic input and styling pipeline.
+- Reorganize New Game appearance editing into category-specific text selectors while keeping the detailed portrait visible; no thumbnail gallery is required.
+- Rework World Lab generation, editing, and fixture browsing around the shared map-preview/inspector workspace and fixed action area; expose cell movement as a grouped directional pad and keep terrain/tool/value controls contextual.
+- Migrate Character Lab to the same adaptive workspace foundation.
+- Preserve gameplay, generation, fixture, appearance-ID, material-colour, and save contracts.
+- Update the UI architecture and character-creation specifications.
+- Bump Rust and Android metadata to 0.53.128 / 5300128.
+
+### v0.53.127: Repair the fur-collar portrait asset
+
+- Replace the truncated fur-collar PNG, whose IDAT chunk ended before the declared image data and caused Bevy's decoder to report an unexpected end of file.
+- Rebuild the 64×96 RGBA collar using the existing authored fabric-mask silhouette, preserving the stable appearance ID and recolourable fabric region.
+- Bump Rust and Android metadata to 0.53.127 / 5300127.
+
+### v0.53.126: Clarify appearance choices and repair cropped-hair recolouring
+
+- Present bundled hair choices by cut/length rather than baked-in colour names; keep colour selection in the hair palette.
+- Label outfit layers as clothing, distinct from spatial anatomy, and clarify common bundled clothing/accessory labels.
+- Regenerate the malformed russet-cropped hair mask as a valid aligned RGBA PNG so its material palette can recolour the hair.
+- Preserve stable appearance IDs and save compatibility.
+- Bump Rust and Android metadata to 0.53.126 / 5300126.
+
+
 ### v0.53.125: Mark intentional application exits cleanly for Crashview
 
 - Clear Crashview's running sentinel when Bevy emits an application-exit event, after the application-exit save system has run and before Android finishes the Activity.

@@ -115,6 +115,7 @@ fn benchmark_asset_references(scale: u8) -> &'static [&'static str] {
     }
 }
 
+#[cfg(test)]
 fn lab_workspace_node() -> Node {
     Node {
         width: percent(100),
@@ -129,6 +130,7 @@ fn lab_workspace_node() -> Node {
     }
 }
 
+#[cfg(test)]
 fn lab_panel_node() -> Node {
     Node {
         width: percent(50),
@@ -146,21 +148,6 @@ fn lab_panel_node() -> Node {
         scrollbar_width: bevy_presentation::UI_GOTHIC_SCROLLBAR_TRACK_WIDTH_PX,
         ..default()
     }
-}
-
-fn spawn_world_lab_panel(commands: &mut Commands, parent: Entity) -> Entity {
-    let panel = commands
-        .spawn((
-            bevy::input_focus::tab_navigation::TabGroup::modal(),
-            bevy_presentation::TouchScrollablePanel,
-            lab_panel_node(),
-            bevy_presentation::UiSurface,
-            BorderColor::all(bevy_presentation::THEME_BORDER),
-            BackgroundColor(bevy_presentation::THEME_SURFACE),
-        ))
-        .id();
-    commands.entity(parent).add_child(panel);
-    panel
 }
 
 fn spawn_world_lab_map_preview(
@@ -2497,40 +2484,17 @@ fn render_character_lab(
             root,
             "Temporary portrait sandbox. Changes never touch campaign characters or content files.",
         );
-
-        let workspace = commands
-            .spawn((CharacterLabWorkspace, lab_workspace_node()))
-            .id();
-        commands.entity(root).add_child(workspace);
-
-        let viewer = commands
-            .spawn((
-                CharacterLabViewerHost,
-                Node {
-                    width: percent(50),
-                    height: percent(100),
-                    min_width: px(0),
-                    min_height: px(0),
-                    flex_grow: 1.0,
-                    flex_shrink: 1.0,
-                    ..default()
-                },
-            ))
-            .id();
-        commands.entity(workspace).add_child(viewer);
-
-        let controls = commands
-            .spawn((
-                CharacterLabControlsHost,
-                bevy_presentation::TouchScrollablePanel,
-                lab_panel_node(),
-                bevy_presentation::UiSurface,
-                BackgroundColor(bevy_presentation::THEME_SURFACE),
-                BorderColor::all(bevy_presentation::THEME_BORDER),
-            ))
-            .id();
-        commands.entity(workspace).add_child(controls);
-        (root, workspace, viewer, controls)
+        let workspace = bevy_presentation::spawn_workspace(commands, root);
+        commands
+            .entity(workspace.root)
+            .insert(CharacterLabWorkspace);
+        commands
+            .entity(workspace.primary)
+            .insert(CharacterLabViewerHost);
+        commands
+            .entity(workspace.inspector)
+            .insert(CharacterLabControlsHost);
+        (root, workspace.root, workspace.primary, workspace.inspector)
     };
 
     let portrait = build_preview_portrait(&state.slots);
@@ -3637,52 +3601,73 @@ fn render_world_lab(
         root,
         "Disposable spatial sandbox. Nothing here is written to campaign worlds or saves.",
     );
-
-    let workspace = commands.spawn(lab_workspace_node()).id();
-    commands.entity(root).add_child(workspace);
-    let preview_panel = spawn_world_lab_panel(commands, workspace);
-    let controls = spawn_world_lab_panel(commands, workspace);
+    let workspace = bevy_presentation::spawn_workspace(commands, root);
+    let preview_panel = workspace.primary;
+    let controls = workspace.inspector;
+    let action_bar = bevy_presentation::spawn_workspace_action_bar(commands, root);
 
     let (width, height) =
         WORLD_LAB_SIZES[state.world_lab.size_index.min(WORLD_LAB_SIZES.len() - 1)];
     bevy_presentation::spawn_label(commands, controls, "GENERATION SETTINGS");
-    bevy_presentation::spawn_muted_label(
+    bevy_presentation::spawn_inline_selector(
         commands,
         controls,
-        format!("World seed: {}", state.world_lab.seed),
+        "World seed",
+        state.world_lab.seed.to_string(),
+        0,
+        1,
+        navigation.selected,
+    );
+    bevy_presentation::spawn_inline_value_control(
+        commands,
+        controls,
+        "Map dimensions",
+        format!("{width} × {height}"),
+        2,
+        "display",
+        navigation.selected,
+    );
+    bevy_presentation::spawn_inline_value_control(
+        commands,
+        controls,
+        "Spatial layout",
+        if state.world_lab.shrine_layout {
+            "Old Shrine chamber"
+        } else {
+            "Procedural"
+        },
+        3,
+        "choice",
+        navigation.selected,
     );
     if let Some(scenario) = state.world_lab_scenario.as_ref() {
         if let Some(location) = scenario.world.locations.get(state.world_lab.location_index) {
-            bevy_presentation::spawn_muted_label(
+            bevy_presentation::spawn_inline_value_control(
                 commands,
                 controls,
+                "World location",
                 format!(
-                    "World location {}/{}: {} (ID {})",
+                    "{}/{} · {}",
                     state.world_lab.location_index + 1,
                     scenario.world.locations.len(),
-                    location.name,
-                    location.id
+                    location.name
                 ),
+                4,
+                "choice",
+                navigation.selected,
             );
         }
+    } else {
+        bevy_presentation::spawn_inline_value_control(
+            commands,
+            controls,
+            "World location",
+            format!("Location {}", state.world_lab.location_index + 1),
+            4,
+            "choice",
+            navigation.selected,
+        );
     }
-    bevy_presentation::spawn_muted_label(
-        commands,
-        controls,
-        format!("Map dimensions: {width} x {height}"),
-    );
-    bevy_presentation::spawn_muted_label(
-        commands,
-        controls,
-        format!(
-            "Spatial layout: {}",
-            if state.world_lab.shrine_layout {
-                "Old Shrine chamber"
-            } else {
-                "Procedural"
-            }
-        ),
-    );
 
     let map = bevy_spatial::sandbox_map(spatial);
     let map_is_current =
@@ -3729,9 +3714,29 @@ fn render_world_lab(
         bevy_presentation::spawn_muted_label(commands, controls, status);
     }
 
-    for (index, (icon, label)) in WORLD_LAB_ACTIONS.iter().enumerate() {
-        let button =
-            bevy_presentation::spawn_action_button(commands, controls, index, *icon, *label);
+    bevy_presentation::spawn_label(commands, controls, "OTHER TOOLS");
+    let utility_bar = bevy_presentation::spawn_option_footer(commands, controls);
+    for index in [8, 9, 10] {
+        let button = bevy_presentation::spawn_compact_action_button(
+            commands,
+            utility_bar,
+            index,
+            WORLD_LAB_ACTIONS[index].1,
+        );
+        if navigation.selected == index {
+            commands
+                .entity(button)
+                .insert(bevy_presentation::UiSelected);
+        }
+    }
+
+    for index in [5, 6, 7, 11] {
+        let button = bevy_presentation::spawn_compact_action_button(
+            commands,
+            action_bar,
+            index,
+            WORLD_LAB_ACTIONS[index].1,
+        );
         if navigation.selected == index {
             commands
                 .entity(button)
@@ -3750,49 +3755,83 @@ fn render_world_lab_editor(
     bevy_presentation::spawn_muted_label(
         commands,
         root,
-        "Changes affect only this temporary map. Edit terrain, props, discoveries, passages to connected world locations, and placements for real sandbox NPCs/remains.",
+        "Changes affect only this temporary map. Select a tool, inspect the current cell, and use the editor controls.",
     );
-
-    let workspace = commands.spawn(lab_workspace_node()).id();
-    commands.entity(root).add_child(workspace);
-    let preview_panel = spawn_world_lab_panel(commands, workspace);
-    let controls = spawn_world_lab_panel(commands, workspace);
+    let workspace = bevy_presentation::spawn_workspace(commands, root);
+    let preview_panel = workspace.primary;
+    let controls = workspace.inspector;
+    let action_bar = bevy_presentation::spawn_workspace_action_bar(commands, root);
 
     if let Some(map) = bevy_spatial::sandbox_map(spatial) {
         let cursor = world_lab_cursor(state, map);
+        let terrain = map
+            .terrain_at(cursor)
+            .map(world_lab_terrain_name)
+            .unwrap_or("Outside map");
+        let selected_value = match state.world_lab_editor_tool {
+            WorldLabEditorTool::Prop => {
+                world_lab_prop_name(state.world_lab_prop_kind.unwrap_or(SpatialPropKind::Pillar))
+                    .to_string()
+            }
+            WorldLabEditorTool::PointOfInterest => "Point of interest".to_string(),
+            WorldLabEditorTool::Passage => selected_world_lab_destination(state)
+                .map(|(_, name)| name.to_string())
+                .unwrap_or_else(|| "No destination".to_string()),
+            WorldLabEditorTool::Actor => selected_world_lab_actor(state)
+                .map(|actor| actor.label.clone())
+                .unwrap_or_else(|| "No actor selected".to_string()),
+            WorldLabEditorTool::Room => format!("Room group {}", state.world_lab_room_index + 1),
+            WorldLabEditorTool::Door => format!("{:?}", state.world_lab_door_state),
+        };
+
         bevy_presentation::spawn_label(commands, controls, "SELECTED CELL");
         bevy_presentation::spawn_muted_label(
             commands,
             controls,
             world_lab_cell_details(map, cursor),
         );
-        bevy_presentation::spawn_muted_label(
+        bevy_presentation::spawn_inline_value_control(
             commands,
             controls,
-            format!(
-                "Editor tool: {}",
-                world_lab_editor_tool_name(state.world_lab_editor_tool)
-            ),
+            "Terrain",
+            terrain,
+            4,
+            "display",
+            navigation.selected,
         );
+        bevy_presentation::spawn_inline_value_control(
+            commands,
+            controls,
+            "Selected value",
+            selected_value,
+            5,
+            "choice",
+            navigation.selected,
+        );
+        bevy_presentation::spawn_inline_value_control(
+            commands,
+            controls,
+            "Editor tool",
+            world_lab_editor_tool_name(state.world_lab_editor_tool),
+            6,
+            "display",
+            navigation.selected,
+        );
+        bevy_presentation::spawn_label(commands, controls, "MOVE SELECTION");
+        bevy_presentation::spawn_directional_pad(
+            commands,
+            controls,
+            0,
+            1,
+            2,
+            3,
+            navigation.selected,
+        );
+
         match state.world_lab_editor_tool {
-            WorldLabEditorTool::Prop => {
-                let prop_kind = state.world_lab_prop_kind.unwrap_or(SpatialPropKind::Pillar);
-                bevy_presentation::spawn_muted_label(
-                    commands,
-                    controls,
-                    format!("Prop type: {}", world_lab_prop_name(prop_kind)),
-                );
-            }
+            WorldLabEditorTool::Prop => {}
             WorldLabEditorTool::Passage => {
-                if let Some((destination_id, destination_name)) =
-                    selected_world_lab_destination(state)
-                {
-                    bevy_presentation::spawn_muted_label(
-                        commands,
-                        controls,
-                        format!("Selected destination: {destination_name} (world location {destination_id})"),
-                    );
-                } else {
+                if selected_world_lab_destination(state).is_none() {
                     bevy_presentation::spawn_muted_label(
                         commands,
                         controls,
@@ -3801,16 +3840,7 @@ fn render_world_lab_editor(
                 }
             }
             WorldLabEditorTool::Actor => {
-                if let Some(actor) = selected_world_lab_actor(state) {
-                    bevy_presentation::spawn_muted_label(
-                        commands,
-                        controls,
-                        format!(
-                            "Selected world actor: {} (entity {})",
-                            actor.label, actor.entity_id
-                        ),
-                    );
-                } else {
+                if selected_world_lab_actor(state).is_none() {
                     bevy_presentation::spawn_muted_label(
                         commands,
                         controls,
@@ -3823,11 +3853,6 @@ fn render_world_lab_editor(
                 bevy_presentation::spawn_muted_label(
                     commands,
                     controls,
-                    format!("Selected room group: {}", state.world_lab_room_index + 1),
-                );
-                bevy_presentation::spawn_muted_label(
-                    commands,
-                    controls,
                     "Place assigns the selected walkable cell. Remove clears its membership.",
                 );
             }
@@ -3835,9 +3860,8 @@ fn render_world_lab_editor(
                 bevy_presentation::spawn_muted_label(
                     commands,
                     controls,
-                    format!("New door state: {:?}", state.world_lab_door_state),
+                    "Place creates a door on an available east/south boundary between different rooms.",
                 );
-                bevy_presentation::spawn_muted_label(commands, controls, "Place creates a door on an available east/south boundary between different rooms.");
             }
         }
         if let Some(held_id) = state.world_lab_held_prop.as_deref() {
@@ -3846,8 +3870,10 @@ fn render_world_lab_editor(
                     commands,
                     controls,
                     format!(
-                        "Moving {} from ({}, {}). Move the cursor, then choose Pick up / drop selected object.",
-                        world_lab_prop_name(prop.kind), prop.position.x, prop.position.y
+                        "Moving {} from ({}, {}). Move the cursor, then drop the selected object.",
+                        world_lab_prop_name(prop.kind),
+                        prop.position.x,
+                        prop.position.y
                     ),
                 );
             }
@@ -3862,7 +3888,7 @@ fn render_world_lab_editor(
                     commands,
                     controls,
                     format!(
-                        "Moving {} from ({}, {}). Move the cursor, then choose Pick up / drop selected object.",
+                        "Moving {} from ({}, {}). Choose another cell and drop it.",
                         point.title, point.position.x, point.position.y
                     ),
                 );
@@ -3912,7 +3938,7 @@ fn render_world_lab_editor(
         spawn_world_lab_map_preview(
             commands,
             preview_panel,
-            "EDIT PREVIEW",
+            "MAP CANVAS",
             "Legend: X cursor | H prop | Q discovery | D passage | A actor | @ entry | ? discovery | E passage | N NPC | C remains | P prop | # wall | . floor | : ash | % rubble",
             Some(preview),
             "Generate a map first.",
@@ -3921,7 +3947,7 @@ fn render_world_lab_editor(
         spawn_world_lab_map_preview(
             commands,
             preview_panel,
-            "EDIT PREVIEW",
+            "MAP CANVAS",
             "",
             None,
             "Generate a map first.",
@@ -3931,9 +3957,9 @@ fn render_world_lab_editor(
     if let Some(status) = state.world_lab_status.as_deref() {
         bevy_presentation::spawn_muted_label(commands, controls, status);
     }
-    for (index, (icon, label)) in WORLD_LAB_EDITOR_ACTIONS.iter().enumerate() {
+    for (index, (_, label)) in WORLD_LAB_EDITOR_ACTIONS.iter().enumerate().skip(7) {
         let button =
-            bevy_presentation::spawn_action_button(commands, controls, index, *icon, *label);
+            bevy_presentation::spawn_compact_action_button(commands, action_bar, index, *label);
         if navigation.selected == index {
             commands
                 .entity(button)
@@ -3953,21 +3979,17 @@ fn render_world_lab_fixtures(
         root,
         "Reusable spatial maps are stored separately from campaign saves. Import validates a fixture before it replaces the temporary sandbox.",
     );
-
-    let workspace = commands.spawn(lab_workspace_node()).id();
-    commands.entity(root).add_child(workspace);
-    let preview_panel = spawn_world_lab_panel(commands, workspace);
-    let controls = spawn_world_lab_panel(commands, workspace);
-
+    let workspace = bevy_presentation::spawn_workspace(commands, root);
+    let preview_panel = workspace.primary;
+    let controls = workspace.inspector;
+    let action_bar = bevy_presentation::spawn_workspace_action_bar(commands, root);
     let selected_fixture = state.world_lab_fixtures.get(navigation.selected);
     spawn_world_lab_map_preview(
         commands,
         preview_panel,
         "FIXTURE PREVIEW",
         "Legend: @ entry | ? discovery | E passage | N NPC | C remains | P prop | # wall | . floor | : ash | % rubble",
-        selected_fixture
-            .and_then(|fixture| fixture.map.as_ref())
-            .map(world_lab_map_preview),
+        selected_fixture.and_then(|fixture| fixture.map.as_ref()).map(world_lab_map_preview),
         "Select a valid fixture to preview its map.",
     );
     if let Some(fixture) = selected_fixture {
@@ -3983,7 +4005,6 @@ fn render_world_lab_fixtures(
             "No fixtures are available yet. Save a generated map or import a .json fixture.",
         );
     }
-
     if state.world_lab_fixtures.is_empty() {
         bevy_presentation::spawn_muted_label(
             commands,
@@ -3992,31 +4013,26 @@ fn render_world_lab_fixtures(
         );
     }
     for (index, fixture) in state.world_lab_fixtures.iter().enumerate() {
-        let button = bevy_presentation::spawn_action_button_with_detail(
+        let button = bevy_presentation::spawn_compact_action_button(
             commands,
             controls,
             index,
-            if fixture.error.is_some() {
-                "cancel"
-            } else {
-                "folder"
-            },
             &fixture.name,
-            &fixture.details,
         );
         if navigation.selected == index {
             commands
                 .entity(button)
                 .insert(bevy_presentation::UiSelected);
         }
+        if fixture.error.is_some() {
+            bevy_presentation::spawn_muted_label(commands, controls, &fixture.details);
+        }
     }
-
     let import_index = state.world_lab_fixtures.len();
-    let import = bevy_presentation::spawn_action_button(
+    let import = bevy_presentation::spawn_compact_action_button(
         commands,
-        controls,
+        action_bar,
         import_index,
-        "folder",
         "Import fixture",
     );
     if navigation.selected == import_index {
@@ -4025,12 +4041,11 @@ fn render_world_lab_fixtures(
             .insert(bevy_presentation::UiSelected);
     }
     let refresh_index = import_index + 1;
-    let refresh = bevy_presentation::spawn_action_button(
+    let refresh = bevy_presentation::spawn_compact_action_button(
         commands,
-        controls,
+        action_bar,
         refresh_index,
-        "continue",
-        "Refresh fixture list",
+        "Refresh list",
     );
     if navigation.selected == refresh_index {
         commands
@@ -4038,11 +4053,10 @@ fn render_world_lab_fixtures(
             .insert(bevy_presentation::UiSelected);
     }
     let back_index = refresh_index + 1;
-    let back = bevy_presentation::spawn_action_button(
+    let back = bevy_presentation::spawn_compact_action_button(
         commands,
-        controls,
+        action_bar,
         back_index,
-        "back",
         "Back to World Lab",
     );
     if navigation.selected == back_index {

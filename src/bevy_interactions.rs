@@ -1009,10 +1009,13 @@ fn load_portrait_layer_image(
 
     let mut cache_key = layer.asset.clone();
     for (material, mask_reference) in &layer.material_masks {
-        let colour = material_colors
-            .get(material)
-            .copied()
-            .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+        let colour = crate::character_appearance::normalize_material_colour(
+            material,
+            material_colors
+                .get(material)
+                .copied()
+                .unwrap_or_else(|| crate::character_appearance::default_material_colour(material)),
+        );
         cache_key.push_str(&format!(
             "|{material}:{mask_reference}:{}-{}-{}",
             colour[0], colour[1], colour[2]
@@ -1083,10 +1086,13 @@ fn load_portrait_layer_image(
         let Some(mask_pixels) = mask_image.data.as_ref() else {
             continue;
         };
-        let colour = material_colors
-            .get(material)
-            .copied()
-            .unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+        let colour = crate::character_appearance::normalize_material_colour(
+            material,
+            material_colors
+                .get(material)
+                .copied()
+                .unwrap_or_else(|| crate::character_appearance::default_material_colour(material)),
+        );
         recolour_portrait_material(&mut pixels, mask_pixels, colour);
         applied = true;
     }
@@ -1150,24 +1156,18 @@ pub(crate) fn portrait_slot_order_rank(slot: &str) -> u8 {
     match slot.to_ascii_lowercase().as_str() {
         "headgear" => 0,
         "hair" => 1,
-        "face" => 2,
-        "accessory" => 3,
-        "body" => 4,
-        "arms" => 5,
-        "legs" => 6,
-        _ => 7,
-    }
-}
-
-pub(crate) fn portrait_slot_anchor(slot: &str, index: usize, total: usize) -> f32 {
-    match slot.to_ascii_lowercase().as_str() {
-        "headgear" => 7.0,
-        "hair" => 20.0,
-        "face" => 34.0,
-        "accessory" => 53.0,
-        "body" => 72.0,
-        _ if total > 0 => 8.0 + 78.0 * ((index as f32 + 0.5) / total as f32),
-        _ => 50.0,
+        "face" | "head_shape" => 2,
+        "eyebrows" => 3,
+        "eyes" => 4,
+        "age" => 5,
+        "scars" => 6,
+        "mouth" => 7,
+        "facial_hair" => 8,
+        "accessory" => 9,
+        "body" => 10,
+        "arms" => 11,
+        "legs" => 12,
+        _ => 13,
     }
 }
 
@@ -1227,7 +1227,7 @@ pub(crate) fn render_character_portrait(
     populate_portrait_canvas(commands, canvas, panel, portrait, fallback, images, cache);
 }
 
-/// Renders a portrait with slot controls beside the matching body regions.
+/// Renders a portrait beside a scrollable list of touch-friendly appearance selectors.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn render_character_appearance_viewer(
     commands: &mut Commands,
@@ -1328,29 +1328,28 @@ pub(crate) fn render_character_appearance_viewer(
             height: percent(100),
             min_width: px(0),
             min_height: px(0),
-            position_type: PositionType::Relative,
+            flex_direction: FlexDirection::Column,
+            flex_grow: 1.0,
             flex_shrink: 1.0,
+            row_gap: px(3),
             ..default()
         })
         .id();
     commands.entity(stage).add_child(controls);
+    bevy_presentation::spawn_muted_label(commands, controls, "APPEARANCE PARTS");
+    let control_list = bevy_presentation::spawn_scrollable_list(commands, controls);
 
-    for (index, control) in slot_controls.iter().enumerate() {
+    for control in slot_controls {
         if control.choice_count == 0 {
             continue;
         }
         let row = commands
             .spawn(Node {
-                position_type: PositionType::Absolute,
-                left: px(0),
-                right: px(0),
-                top: percent(portrait_slot_anchor(
-                    &control.name,
-                    index,
-                    slot_controls.len(),
-                )),
+                width: percent(100),
                 height: bevy_presentation::touch_target_size(),
                 min_width: px(0),
+                min_height: bevy_presentation::touch_target_size(),
+                flex_shrink: 0.0,
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::SpaceBetween,
@@ -1358,7 +1357,7 @@ pub(crate) fn render_character_appearance_viewer(
                 ..default()
             })
             .id();
-        commands.entity(controls).add_child(row);
+        commands.entity(control_list).add_child(row);
 
         let previous = bevy_presentation::spawn_icon_action_button(
             commands,
@@ -1386,7 +1385,7 @@ pub(crate) fn render_character_appearance_viewer(
                     flex_shrink: 1.0,
                     ..default()
                 },
-                TextLayout::new(Justify::Center, LineBreak::WordOrCharacter),
+                TextLayout::new(Justify::Center, LineBreak::WordBoundary),
                 TextContent,
                 TextFont::from_font_size(bevy_presentation::muted_font_size()),
                 TextColor(bevy_presentation::THEME_TEXT),
@@ -1411,7 +1410,7 @@ pub(crate) fn render_character_appearance_viewer(
     {
         bevy_presentation::spawn_muted_label(
             commands,
-            controls,
+            control_list,
             "No editable portrait slots are available.",
         );
     }
