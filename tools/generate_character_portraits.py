@@ -64,8 +64,8 @@ def feature(draw_fn, material: str | None = None) -> tuple[Image.Image, Image.Im
     draw_fn(ImageDraw.Draw(image))
     if material is None:
         return image, None
-    mask = Image.new("RGBA", CANVAS, (255, 255, 255, 0))
-    mask.putalpha(image.getchannel("A"))
+    # The source layer's alpha bounds visible pixels; a full white mask recolours only that art.
+    mask = Image.new("RGBA", CANVAS, (255, 255, 255, 255))
     return image, mask
 
 
@@ -129,14 +129,16 @@ def build() -> dict[str, Image.Image]:
         draw.point((65, 101), fill=(128, 95, 90, 255))
 
     def moustache(draw):
-        # The centre follows the upper lip; both tapered ends descend toward the mouth corners.
-        draw.polygon([(55, 91), (59, 91), (63, 93), (64, 95), (65, 93), (69, 91), (73, 91),
-                      (76, 93), (75, 96), (72, 98), (69, 97), (66, 95), (64, 95),
-                      (62, 95), (59, 97), (56, 98), (53, 96), (54, 93)], fill=hair)
-        draw.line([(55, 94), (59, 95), (62, 94)], fill=(64, 58, 58, 255), width=1)
-        draw.line([(66, 94), (69, 95), (73, 94)], fill=(64, 58, 58, 255), width=1)
-        draw.point((55, 97), fill=deep)
-        draw.point((74, 97), fill=deep)
+        # A broad upper-lip centre with two clearly descending tapered handles.
+        draw.polygon([(56, 91), (60, 91), (63, 93), (64, 95), (61, 96), (59, 99),
+                      (56, 101), (54, 99), (53, 96), (54, 93)], fill=hair)
+        draw.polygon([(72, 91), (68, 91), (65, 93), (64, 95), (67, 96), (69, 99),
+                      (72, 101), (74, 99), (75, 96), (74, 93)], fill=hair)
+        draw.polygon([(59, 92), (69, 92), (68, 96), (64, 97), (60, 96)], fill=hair)
+        draw.line([(55, 95), (58, 96), (60, 95)], fill=(64, 58, 58, 255), width=1)
+        draw.line([(68, 95), (70, 96), (73, 95)], fill=(64, 58, 58, 255), width=1)
+        draw.point((54, 99), fill=deep)
+        draw.point((73, 99), fill=deep)
 
     def stubble(draw):
         rows = {
