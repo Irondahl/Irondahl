@@ -211,6 +211,7 @@ fn options_input(
     mut options: ResMut<OptionsState>,
     mut ui_settings: ResMut<crate::ui_settings::UiSettings>,
     mut audio_settings: ResMut<crate::audio_settings::AudioSettings>,
+    mut graphics_settings: ResMut<crate::graphics_settings::GraphicsSettings>,
     mut input_queue: ResMut<GameplayInputQueue>,
 ) {
     if !matches!(
@@ -245,14 +246,14 @@ fn options_input(
                 options.selected = index.min(options_selection_end(&options));
                 options.pending_remove_id = None;
             }
-            InputEvent::SelectTab(tab) if tab < 3 => {
+            InputEvent::SelectTab(tab) if tab < 4 => {
                 options.tab = tab;
                 options.selected = 0;
                 options.message = None;
                 options.pending_remove_id = None;
             }
             InputEvent::Tab => {
-                options.tab = (options.tab + 1) % 3;
+                options.tab = (options.tab + 1) % 4;
                 options.selected = 0;
                 options.message = None;
                 options.pending_remove_id = None;
@@ -271,6 +272,12 @@ fn options_input(
                     &mut lifecycle,
                     &mut navigation,
                 ),
+                3 => activate_graphics_action(
+                    &mut options,
+                    &mut graphics_settings,
+                    &mut lifecycle,
+                    &mut navigation,
+                ),
                 _ => {}
             },
             InputEvent::Cancel => close_options(&mut lifecycle, &mut navigation, &mut options),
@@ -286,6 +293,7 @@ fn options_selection_end(options: &OptionsState) -> usize {
         0 => mod_back_action_index(options.mods.len()),
         1 => 5,
         2 => 7,
+        3 => 3,
         _ => 0,
     }
 }
@@ -439,6 +447,39 @@ fn activate_audio_action(
     }
 }
 
+fn activate_graphics_action(
+    options: &mut OptionsState,
+    settings: &mut crate::graphics_settings::GraphicsSettings,
+    lifecycle: &mut LifecycleState,
+    navigation: &mut NavigationState,
+) {
+    let changed = match options.selected {
+        0 => settings.set_environment_detail(crate::graphics_settings::EnvironmentDetail::Low),
+        1 => settings.set_environment_detail(crate::graphics_settings::EnvironmentDetail::Medium),
+        2 => settings.set_environment_detail(crate::graphics_settings::EnvironmentDetail::High),
+        3 => {
+            close_options(lifecycle, navigation, options);
+            return;
+        }
+        _ => false,
+    };
+    if changed {
+        match settings.save() {
+            Ok(()) => {
+                options.message = Some(format!(
+                    "Environmental detail: {}.",
+                    settings.environment_detail().label()
+                ))
+            }
+            Err(error) => {
+                options.message = Some(format!("Could not save graphics settings: {error}"))
+            }
+        }
+    } else {
+        options.message = Some("The selected graphics setting is already active.".to_string());
+    }
+}
+
 fn import_mod(options: &mut OptionsState) {
     #[cfg(not(target_os = "android"))]
     {
@@ -495,6 +536,7 @@ fn render_if_active(
     mut options: ResMut<OptionsState>,
     ui_settings: Res<crate::ui_settings::UiSettings>,
     audio_settings: Res<crate::audio_settings::AudioSettings>,
+    graphics_settings: Res<crate::graphics_settings::GraphicsSettings>,
     roots: Query<Entity, With<BevyScreenRoot>>,
     options_screens: Query<(), With<OptionsScreen>>,
     options_content: Query<(Entity, &OptionsContent)>,
@@ -532,6 +574,7 @@ fn render_if_active(
                     &options,
                     &ui_settings,
                     &audio_settings,
+                    &graphics_settings,
                     &children,
                     &mod_rows,
                     &empty_states,
@@ -553,6 +596,15 @@ fn render_if_active(
                     2 => {
                         bevy_presentation::clear_content_host(&mut commands, hosts.rows, &children);
                         render_audio_tab(&mut commands, hosts.rows, &options, &audio_settings);
+                    }
+                    3 => {
+                        bevy_presentation::clear_content_host(&mut commands, hosts.rows, &children);
+                        render_graphics_tab(
+                            &mut commands,
+                            hosts.rows,
+                            &options,
+                            &graphics_settings,
+                        );
                     }
                     _ => {}
                 }
@@ -585,7 +637,7 @@ fn render_if_active(
     bevy_presentation::spawn_tab_strip(
         &mut commands,
         panel,
-        &["Mods", "Interface", "Audio"],
+        &["Mods", "Interface", "Audio", "Graphics"],
         options.tab,
     );
     bevy_presentation::spawn_gothic_divider(
@@ -602,6 +654,7 @@ fn render_if_active(
         &options,
         &ui_settings,
         &audio_settings,
+        &graphics_settings,
         &children,
         &mod_rows,
         &empty_states,
@@ -683,6 +736,7 @@ fn render_options_list_content(
     options: &OptionsState,
     ui_settings: &crate::ui_settings::UiSettings,
     audio_settings: &crate::audio_settings::AudioSettings,
+    graphics_settings: &crate::graphics_settings::GraphicsSettings,
     children: &Query<&Children>,
     mod_rows: &Query<(Entity, &ModListRow)>,
     empty_states: &Query<(), With<OptionsEmptyState>>,
@@ -691,6 +745,7 @@ fn render_options_list_content(
         0 => render_mods_tab(commands, rows, options, children, mod_rows, empty_states),
         1 => render_interface_tab(commands, rows, options, ui_settings),
         2 => render_audio_tab(commands, rows, options, audio_settings),
+        3 => render_graphics_tab(commands, rows, options, graphics_settings),
         _ => {}
     }
 }
@@ -715,6 +770,7 @@ fn render_options_aux_content(
         0 => render_mods_footer(commands, footer, options),
         1 => render_interface_footer(commands, footer, options),
         2 => render_audio_footer(commands, footer, options),
+        3 => spawn_option_control_button(commands, footer, 3, "Back", options.selected == 3),
         _ => {}
     }
 }
@@ -956,6 +1012,48 @@ fn render_audio_tab(
             "+",
             options.selected == increase,
         );
+    }
+}
+
+fn render_graphics_tab(
+    commands: &mut Commands,
+    list: Entity,
+    options: &OptionsState,
+    settings: &crate::graphics_settings::GraphicsSettings,
+) {
+    bevy_presentation::spawn_label(commands, list, "GRAPHICS");
+    bevy_presentation::spawn_muted_label(
+        commands,
+        list,
+        "Controls decorative outdoor vegetation, rocks, and shoreline details.",
+    );
+    let row = bevy_presentation::spawn_option_row(commands, list);
+    bevy_presentation::spawn_label(commands, row.label, "Details limit");
+    let selected = settings.environment_detail();
+    for (index, (detail, label)) in [
+        (crate::graphics_settings::EnvironmentDetail::Low, "Low (64)"),
+        (
+            crate::graphics_settings::EnvironmentDetail::Medium,
+            "Mid (128)",
+        ),
+        (
+            crate::graphics_settings::EnvironmentDetail::High,
+            "High (256)",
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let button =
+            bevy_presentation::spawn_compact_action_button(commands, row.controls, index, label);
+        if selected == detail {
+            commands
+                .entity(button)
+                .insert(bevy_presentation::UiWarmButton);
+        }
+        if options.selected == index {
+            commands.entity(button).insert(UiSelected);
+        }
     }
 }
 

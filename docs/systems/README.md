@@ -19,6 +19,7 @@ These documents describe current implementation behavior, data ownership, runtim
 - [Android lifecycle](android-lifecycle.md) — Bevy AppExit, Java Activity teardown, process termination, and the Android relaunch constraint.
 - [UI](ui.md) — current screen flow, navigation, contextual overlays, menus, and presentation ownership.
 - [UI presentation](ui-presentation.md) — renderer-facing UI composition and presentation implementation details.
+- [Graphics settings](graphics-settings.md) — persistent environmental-detail preference and its rendering budget.
 
 ## World and development infrastructure
 

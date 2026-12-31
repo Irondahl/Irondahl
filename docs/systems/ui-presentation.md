@@ -71,3 +71,8 @@ The Load screen retains its viewport, keyed save-row host, message region, and f
 The retained-shell and keyed-row migration across the current high-churn screens has been completed and owner-validated through playtesting. New dynamic collections and screen regions should adopt the same stable-host and keyed-identity contract as they are introduced or migrated.
 
 Desktop and Android behavior must remain equivalent. Stable hosts should preserve scroll position, focus, selection, and touch-gesture ownership across content updates.
+
+
+## Runtime UI efficiency
+
+Shared button visuals stop updating their ECS components once hover/press/selection transitions reach their target colours. Sliced button skins use discrete atlas states and bypass colour interpolation. Responsive option rows are recalculated only when a row is created or its computed bounds change. Scroll-position snapshots are captured only when navigation or a scroll position changes, rather than allocating and sorting a full snapshot every frame. UI text contours use eight directional glyph samples at the configured one-to-two-device-pixel radius instead of filling the entire outline disk; this bounds the extra glyph instances while retaining the restrained contour treatment.

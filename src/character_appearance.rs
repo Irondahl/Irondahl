@@ -576,6 +576,17 @@ fn spatial_layers_from_portrait(
         .into_iter()
         .filter_map(|layer| {
             let part = by_id.get(layer.id.as_str())?;
+            // Facial detail layers are portrait-only until matching directional
+            // artwork exists. Rendering their generic placeholders as body blocks
+            // obscures the spatial face rather than representing those details.
+            if part.spatial_asset.is_none()
+                && matches!(
+                    part.slot.as_str(),
+                    "eyes" | "eyebrows" | "mouth" | "facial_hair" | "scars" | "age"
+                )
+            {
+                return None;
+            }
             Some(CharacterSpatialLayer {
                 id: layer.id,
                 slot: layer.slot,
@@ -600,7 +611,7 @@ pub(crate) fn spatial_placeholder_color(slot: &str) -> [u8; 4] {
     match slot.to_ascii_lowercase().as_str() {
         "body" | "torso" => [78, 86, 96, 255],
         "arms" | "legs" => [166, 119, 91, 255],
-        "face" | "skin" | "head" => [166, 119, 91, 255],
+        "face" | "skin" | "head" | "head_shape" => [166, 119, 91, 255],
         "hair" => [42, 39, 39, 255],
         "headgear" | "armour" => [93, 101, 111, 255],
         "accessory" | "cloak" => [105, 48, 48, 255],

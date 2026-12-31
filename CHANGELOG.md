@@ -4,6 +4,34 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.144: Streamline graphics controls and UI responsiveness
+
+- Replace three environmental-detail rows with one Details limit row containing Low (64), Mid (128), and High (256) choices; retain the persistent preference and Mid default.
+- Stop updating shared button ECS/render components after visual transitions settle; sliced button skins use discrete atlas states without redundant colour animation.
+- Capture scroll-position snapshots only when navigation or scroll positions change, and recalculate responsive option rows only when created or resized.
+- Reduce UI text-outline glyph duplication from a filled multi-pixel disk to eight directional samples.
+- Bump Rust and Android metadata to 0.53.144 / 5300144.
+
+### v0.53.143: Configurable environmental detail
+
+- Add a Graphics tab to Options with Low, Medium, and High environmental detail settings.
+- Set decorative outdoor vegetation, rocks, and shoreline detail budgets to 64, 128, and 256 respectively; Medium is the default.
+- Persist the selected setting in graphics_settings.json, independently of platform and terrain mesh rendering quality.
+- Apply one shared detail budget across streamed outdoor space and authored local-map terrain decorations.
+- Bump Rust and Android metadata to 0.53.143 / 5300143.
+
+### v0.53.142: Repair streamed terrain coverage, performance, and character faces
+
+- Combine all active streamed outdoor chunks into one atlas-textured ground mesh and one draw call. Four-metre terrain tiles follow shared sampled edge elevations.
+- Correct the atlas UV crop to map the central 128×64 artwork area of each 128×96 cell onto the 2:1 projected ground diamond; remove the redundant per-chunk underlay and backing draw entities.
+- Preserve full active-view coverage beneath authored local tiles and between locations, with camera-corner-aware chunk residency.
+- Cap deterministic environmental detail sprites at 64 on Android and 128 on other targets to bound scene entity and draw-call pressure.
+- Preserve fixed Narrow head geometry in the full New Game appearance catalogue even though it is not a selectable slot; include its skin palette in creation and compose the same structural head in portrait and spatial previews.
+- Render the fixed head as a skin-coloured face placeholder in the directional spatial atlas until authored spatial face artwork exists. Gameplay and creation use the same resolved structural part.
+- Keep all changes renderer-only or creation-preview composition; no save schema, geography ruleset, local-map generator, collision, route, or authoritative world-state changes.
+- Bump Rust and Android metadata to 0.53.142 / 5300142.
+
+
 ### v0.53.140: Standardize head geometry and refine facial hair
 
 - Use the Narrow 128×192 head silhouette as the sole head structure; remove Balanced and Broad choices and map legacy selections to Narrow.

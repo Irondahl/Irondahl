@@ -29,6 +29,7 @@ mod events;
 mod game;
 mod game_paths;
 pub mod geography;
+mod graphics_settings;
 mod input;
 mod interaction_actions;
 mod mod_manager;

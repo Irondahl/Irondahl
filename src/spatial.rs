@@ -3011,7 +3011,9 @@ fn river_width_rank(width: RiverWidthClass) -> u8 {
     }
 }
 
-fn local_surface_terrain(sample: crate::geography::local_surface::LocalSurfaceSample) -> Terrain {
+pub(crate) fn local_surface_terrain(
+    sample: crate::geography::local_surface::LocalSurfaceSample,
+) -> Terrain {
     match sample.water() {
         SurfaceWaterFeature::Ocean | SurfaceWaterFeature::Lake => Terrain::Water,
         SurfaceWaterFeature::Land => match sample.biome() {
