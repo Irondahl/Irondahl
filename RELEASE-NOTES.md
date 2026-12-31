@@ -2,7 +2,7 @@
 
 Irondahl's v0.53.x line establishes a continuous, traversable world. Travel beyond authored locations, cross between outdoor areas and interiors, follow physical passages through caves, and reach frontier regions on foot. Movement and transitions preserve the character's global position across the streamed world.
 
-The streamed outdoor renderer now draws biome-appropriate terrain as a batched, elevation-following atlas mesh per active chunk. Adjacent tile edges share sampled positions, an opaque biome/material underlay fills transparent atlas margins at matching elevations, the ground continues beneath authored local tiles and through the spaces between locations, and viewport-derived chunk coverage reaches the visible camera corners. Sparse vegetation, rock formations, shoreline details, and crossing art remain deterministic in global coordinates without spawning a separate ground sprite for every streamed tile.
+The streamed outdoor renderer combines all active chunks into one elevation-following atlas mesh and one draw call. The atlas crop matches the 2:1 projected tile diamond, adjacent tiles share sampled edge positions, and the ground continues beneath authored local tiles and through the spaces between locations. Deterministic environmental detail sprites are bounded to keep mobile scene complexity controlled.
 
 New Game now retains the fixed Narrow head structure in its full appearance catalogue, so the portrait preview receives its skin-recolourable base and the spatial preview receives its face placeholder. Gameplay resolves the same fixed head structure. The spatial face remains a geometric placeholder until dedicated directional face artwork is authored.
 

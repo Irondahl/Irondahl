@@ -16,7 +16,7 @@ Authored visual asset production is deliberately separate from functional develo
 
 ## Current development line — v0.53.x: world topology and spatial-world expansion
 
-**Added in v0.53.141:** complete streamed outdoor ground presentation. Active chunks now have continuous biome/material-coloured backing geometry beneath relief and local floor sprites, closing the visual gaps exposed by elevation changes and uncalibrated cells. The terrain atlas, deterministic vegetation/rock details, shoreline accents, and crossing art now continue beyond the current authored local-map rectangle using stable global coordinates. No gameplay, save, or geography-generation contract changes.
+**Added in v0.53.142:** batch streamed outdoor terrain into one active-view atlas mesh, correct the terrain-atlas UV crop to match the 2:1 projected tile diamond, and remove redundant per-chunk ground draw entities. Limit deterministic environmental detail sprites to 64 on Android and 128 on other targets. The full active ground remains covered beneath authored local tiles and between locations, using shared sampled edge elevations. No gameplay, save, or geography-generation contract changes.
 
 **Added in v0.53.140:** standardize portraits on the Narrow head silhouette, remove selectable head-shape variants, and refine stubble, jaw-covering short/full beards, and downward-tapering moustaches. Legacy head-shape selections resolve to Narrow.
 

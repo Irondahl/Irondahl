@@ -6,9 +6,10 @@ This file records completed work in the current unreleased development line. Old
 
 ### v0.53.142: Repair streamed terrain coverage, performance, and character faces
 
-- Replace per-tile streamed ground sprites with one atlas-textured mesh per active chunk. Four-metre terrain tiles follow shared sampled edge elevations, eliminating independent sprite gaps while keeping draw-call and entity counts bounded.
-- Render the batched terrain beneath authored local tiles across the complete chunk, including the spaces between authored locations. An elevation-following biome/material underlay fills transparent atlas margins; active chunk coverage derives from both viewport axes so the isometric ground reaches the camera corners.
-- Retain deterministic sparse vegetation, rock, shoreline, and crossing details without creating a ground sprite for every streamed tile.
+- Combine all active streamed outdoor chunks into one atlas-textured ground mesh and one draw call. Four-metre terrain tiles follow shared sampled edge elevations.
+- Correct the atlas UV crop to map the central 128×64 artwork area of each 128×96 cell onto the 2:1 projected ground diamond; remove the redundant per-chunk underlay and backing draw entities.
+- Preserve full active-view coverage beneath authored local tiles and between locations, with camera-corner-aware chunk residency.
+- Cap deterministic environmental detail sprites at 64 on Android and 128 on other targets to bound scene entity and draw-call pressure.
 - Preserve fixed Narrow head geometry in the full New Game appearance catalogue even though it is not a selectable slot; include its skin palette in creation and compose the same structural head in portrait and spatial previews.
 - Render the fixed head as a skin-coloured face placeholder in the directional spatial atlas until authored spatial face artwork exists. Gameplay and creation use the same resolved structural part.
 - Keep all changes renderer-only or creation-preview composition; no save schema, geography ruleset, local-map generator, collision, route, or authoritative world-state changes.

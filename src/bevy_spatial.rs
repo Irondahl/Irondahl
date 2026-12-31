@@ -10435,19 +10435,6 @@ fn project_global_surface_position(
     (x.is_finite() && y.is_finite()).then_some(Vec2::new(x, y))
 }
 
-fn surface_chunk_presentation_offset(
-    coordinate: SurfaceChunkCoordinate,
-    origin: SpatialOrigin,
-) -> Option<Vec2> {
-    let (chunk_x_mm, chunk_z_mm) = coordinate.origin_xz_mm()?;
-    let center = GlobalSpatialPosition::from_millimetres(
-        chunk_x_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
-        0,
-        chunk_z_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
-    );
-    project_global_surface_position(center, origin)
-}
-
 fn map_to_world_in_area_frame(
     position: Vec2,
     map: &LocalMap,
