@@ -1044,7 +1044,10 @@ fn render_graphics_tab(
             index,
             label,
         );
-        if selected == detail || options.selected == index {
+        if selected == detail {
+            commands.entity(button).insert(bevy_presentation::UiWarmButton);
+        }
+        if options.selected == index {
             commands.entity(button).insert(UiSelected);
         }
     }
