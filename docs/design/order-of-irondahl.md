@@ -74,8 +74,8 @@ anatomy. Her group encountered it while dealing with a threat to travellers
 or a nearby settlement; the exact contract and location remain undecided.
 During the confrontation, a less experienced member of the group was caught
 in the Manticore's path. Agnes intervened to get them clear and was caught
-and pinned herself. The creature mauled and fed on both her legs before the
-others drove it away and rescued her. The person she saved survived and
+and pinned herself. The creature mauled and fed on both her legs before Agnes managed
+to kill it. Her companions then rescued her. The person she saved survived and
 continued their life at the Order, eventually becoming a capable operative.
 They remain close, although that person carries guilt over Agnes's injuries.
 Agnes does not blame them and refuses to let their guilt turn their
