@@ -25,16 +25,6 @@ def make_head_shape(name: str) -> tuple[Image.Image, Image.Image]:
                 (76, 108), (64, 115), (52, 108), (44, 98), (39, 82), (37, 58), (41, 46)]
         left_ear = [(37, 65), (31, 68), (29, 76), (32, 86), (39, 89), (43, 82)]
         right_ear = [(91, 65), (97, 68), (99, 76), (96, 86), (89, 89), (85, 82)]
-    elif name == "balanced":
-        face = [(46, 40), (82, 40), (90, 46), (95, 58), (93, 84), (87, 101),
-                (77, 112), (64, 118), (51, 112), (41, 101), (35, 84), (33, 58), (38, 46)]
-        left_ear = [(35, 65), (29, 68), (27, 77), (31, 88), (40, 91), (44, 82)]
-        right_ear = [(93, 65), (99, 68), (101, 77), (97, 88), (88, 91), (84, 82)]
-    elif name == "broad":
-        face = [(44, 40), (84, 40), (93, 47), (99, 59), (97, 85), (90, 103),
-                (78, 115), (64, 120), (50, 115), (38, 103), (31, 85), (29, 59), (35, 47)]
-        left_ear = [(31, 66), (25, 69), (23, 78), (28, 90), (39, 93), (43, 83)]
-        right_ear = [(97, 66), (103, 69), (105, 78), (100, 90), (89, 93), (85, 83)]
     else:
         raise ValueError(f"unknown head shape: {name}")
 
@@ -81,7 +71,7 @@ def feature(draw_fn, material: str | None = None) -> tuple[Image.Image, Image.Im
 
 def build() -> dict[str, Image.Image]:
     result: dict[str, Image.Image] = {}
-    for name in ("narrow", "balanced", "broad"):
+    for name in ("narrow",):
         head, skin_mask = make_head_shape(name)
         result[f"parts/face/head_shape_{name}.png"] = head
         result[f"masks/head_shape_{name}_skin.png"] = skin_mask
@@ -139,25 +129,63 @@ def build() -> dict[str, Image.Image]:
         draw.point((65, 101), fill=(128, 95, 90, 255))
 
     def moustache(draw):
-        draw.line([(56, 92), (60, 94), (64, 93), (68, 94), (72, 92)], fill=hair, width=3)
-        draw.line([(62, 95), (66, 95)], fill=deep, width=1)
+        # The centre follows the upper lip; both tapered ends descend toward the mouth corners.
+        draw.polygon([(55, 91), (59, 91), (63, 93), (64, 95), (65, 93), (69, 91), (73, 91),
+                      (76, 93), (75, 96), (72, 98), (69, 97), (66, 95), (64, 95),
+                      (62, 95), (59, 97), (56, 98), (53, 96), (54, 93)], fill=hair)
+        draw.line([(55, 94), (59, 95), (62, 94)], fill=(64, 58, 58, 255), width=1)
+        draw.line([(66, 94), (69, 95), (73, 94)], fill=(64, 58, 58, 255), width=1)
+        draw.point((55, 97), fill=deep)
+        draw.point((74, 97), fill=deep)
 
     def stubble(draw):
-        for y in range(96, 108, 3):
-            for x in range(51 + (y % 2), 78, 4):
+        rows = {
+            87: [43, 48, 53, 76, 81, 86],
+            90: [44, 49, 54, 75, 80, 85],
+            93: [45, 50, 55, 74, 79, 84],
+            96: [47, 52, 56, 73, 77, 82],
+            99: [49, 54, 57, 72, 75, 80],
+            102: [52, 56, 59, 70, 73, 77],
+            105: [55, 59, 63, 68, 72],
+            108: [58, 62, 66, 70],
+            111: [61, 65, 68],
+            113: [63, 66],
+        }
+        for y, xs in rows.items():
+            for x in xs:
+                if 58 <= x <= 71 and y <= 102:
+                    continue
                 draw.point((x, y), fill=hair)
+                if (x + y) % 3 == 0:
+                    draw.point((x + 1, y), fill=(64, 58, 58, 255))
 
     def short_beard(draw):
-        draw.polygon([(50, 94), (56, 96), (61, 97), (66, 97), (72, 96), (78, 94),
-                      (76, 105), (70, 110), (60, 110), (53, 106)], fill=hair)
-        draw.polygon([(54, 97), (61, 99), (67, 99), (74, 97), (72, 104), (66, 107), (59, 106)],
-                    fill=(64, 58, 58, 255))
+        # Full cheek-to-cheek coverage follows the narrow jaw and joins beneath the chin.
+        draw.polygon([(41, 84), (46, 88), (49, 95), (53, 101), (58, 106), (64, 109),
+                      (70, 106), (75, 101), (79, 95), (82, 88), (87, 84), (87, 95),
+                      (83, 103), (78, 110), (72, 115), (64, 118), (56, 115),
+                      (50, 110), (45, 103), (41, 95)], fill=hair)
+        draw.polygon([(46, 94), (51, 100), (56, 106), (64, 111), (72, 106),
+                      (77, 100), (82, 94), (79, 104), (72, 112), (64, 115),
+                      (56, 112), (49, 104)], fill=(64, 58, 58, 255))
+        draw.line([(49, 96), (53, 103), (58, 108)], fill=(83, 72, 70, 255), width=1)
+        draw.line([(79, 96), (75, 103), (70, 108)], fill=(83, 72, 70, 255), width=1)
+        draw.line([(60, 112), (64, 114), (68, 112)], fill=(83, 72, 70, 255), width=1)
+        moustache(draw)
 
     def full_beard(draw):
-        draw.polygon([(48, 94), (55, 96), (61, 97), (67, 97), (74, 96), (80, 94),
-                      (79, 108), (73, 116), (63, 120), (54, 116), (49, 108)], fill=hair)
-        draw.polygon([(53, 99), (61, 101), (68, 101), (75, 99), (73, 109), (64, 114), (56, 109)],
-                    fill=(64, 58, 58, 255))
+        # Denser cheek coverage and a longer silhouette extending below the chin.
+        draw.polygon([(40, 82), (46, 86), (49, 94), (53, 101), (57, 108), (64, 112),
+                      (71, 108), (75, 101), (79, 94), (82, 86), (88, 82), (89, 97),
+                      (86, 108), (81, 117), (74, 124), (64, 129), (54, 124),
+                      (47, 117), (42, 108), (39, 97)], fill=hair)
+        draw.polygon([(44, 95), (50, 101), (55, 109), (64, 115), (73, 109),
+                      (78, 101), (84, 95), (82, 108), (74, 119), (64, 124),
+                      (54, 119), (46, 108)], fill=(64, 58, 58, 255))
+        draw.line([(48, 94), (53, 104), (59, 113)], fill=(83, 72, 70, 255), width=1)
+        draw.line([(80, 94), (75, 104), (69, 113)], fill=(83, 72, 70, 255), width=1)
+        draw.line([(59, 120), (64, 123), (69, 120)], fill=(83, 72, 70, 255), width=1)
+        moustache(draw)
 
     def goatee(draw):
         draw.line([(56, 94), (61, 96), (66, 96), (72, 94)], fill=hair, width=2)

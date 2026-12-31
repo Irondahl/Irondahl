@@ -36,7 +36,7 @@ fn appearance_slot_none_weight(slot: &str) -> u64 {
 
 fn preferred_default_part_id(slot: &str) -> Option<&'static str> {
     match slot {
-        "head_shape" => Some("portrait.head_shape.balanced"),
+        "head_shape" => Some("portrait.head_shape.narrow"),
         "eyes" => Some("portrait.eyes.almond"),
         "eyebrows" => Some("portrait.eyebrows.natural"),
         "mouth" => Some("portrait.mouth.neutral"),
@@ -293,7 +293,7 @@ pub(crate) fn resolve_character_portrait(
                 if slot == "head_shape" && legacy_face_selected {
                     candidates
                         .iter()
-                        .find(|part| part.id == "portrait.head_shape.balanced")
+                        .find(|part| part.id == "portrait.head_shape.narrow")
                         .copied()
                 } else {
                     None

@@ -713,28 +713,6 @@
       }
     },
     {
-      "id": "portrait.head_shape.balanced",
-      "slot": "head_shape",
-      "selection": "appearance",
-      "asset": "characters/parts/face/head_shape_balanced.png",
-      "weight": 3,
-      "layer": 20,
-      "material_masks": {
-        "skin": "characters/masks/head_shape_balanced_skin.png"
-      }
-    },
-    {
-      "id": "portrait.head_shape.broad",
-      "slot": "head_shape",
-      "selection": "appearance",
-      "asset": "characters/parts/face/head_shape_broad.png",
-      "weight": 1,
-      "layer": 20,
-      "material_masks": {
-        "skin": "characters/masks/head_shape_broad_skin.png"
-      }
-    },
-    {
       "id": "portrait.eyes.almond",
       "slot": "eyes",
       "selection": "appearance",

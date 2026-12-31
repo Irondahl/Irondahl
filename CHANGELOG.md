@@ -4,6 +4,16 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.140: Standardize head geometry and refine facial hair
+
+- Use the Narrow 128×192 head silhouette as the sole head structure; remove Balanced and Broad choices and map legacy selections to Narrow.
+- Redraw stubble to follow the Narrow cheeks, jaw, and chin without obscuring the mouth.
+- Redraw short and full beards for continuous cheek-to-cheek jaw coverage; the full beard extends below the chin.
+- Redraw moustaches with downward-tapering ends. Short and full beard layers include an integrated moustache.
+- Update the portrait generator, aligned hair masks, content, design documentation, and version metadata.
+- Bump Rust and Android metadata to 0.53.140 / 5300140.
+
+
 ### v0.53.139: Add independent iris colour customization
 
 - Add an eight-colour iris palette independent of eye shape, skin tone, and hair colour.
