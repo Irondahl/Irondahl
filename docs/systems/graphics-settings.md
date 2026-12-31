@@ -11,9 +11,9 @@ The current setting controls the combined maximum number of decorative outdoor d
 | Setting | Detail budget | Default |
 |---|---:|---|
 | Low | 64 | |
-| Medium | 128 | Yes |
+| Mid | 128 | Yes |
 | High | 256 | |
 
 The budget covers decorative vegetation, rocks, and shoreline details. It does not reduce the terrain atlas mesh, change ground coverage, alter collision or walkability, or change gameplay simulation. The same values apply on desktop and Android; the player chooses the trade-off rather than having it imposed by the operating system.
 
-The preference is changed from Options → Graphics and takes effect on the next spatial scene presentation update.
+The preference is changed from Options → Graphics in one `Details limit` row with Low (64), Mid (128), and High (256) choices. It takes effect on the next spatial scene presentation update.
