@@ -3345,8 +3345,7 @@ fn surface_chunk_streaming_config(camera_view: Option<(Vec2, f32)>) -> SurfaceCh
             let required_horizontal_tiles = viewport.x * scale / (4.0 * TILE_HALF_WIDTH)
                 + viewport.y * scale / (4.0 * TILE_HALF_HEIGHT)
                 + 2.0;
-            let tile_units_per_chunk =
-                (SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM) as f32;
+            let tile_units_per_chunk = (SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM) as f32;
             (required_horizontal_tiles / tile_units_per_chunk)
                 .ceil()
                 .max(SURFACE_CHUNK_ACTIVE_RADIUS as f32)
@@ -10636,7 +10635,8 @@ fn surface_chunk_ground_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
     ));
     let grid_edge = usize::from(crate::spatial_streaming::SURFACE_CHUNK_VERTICES_PER_EDGE);
     let subdivisions = usize::try_from(LOCAL_SURFACE_TILE_SIZE_MM / 1_000).ok()?;
-    let tiles_per_edge = usize::try_from(SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM).ok()?;
+    let tiles_per_edge =
+        usize::try_from(SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM).ok()?;
     let mut positions = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 4);
     let mut uvs = Vec::with_capacity(positions.capacity());
     let mut indices = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 6);
@@ -10644,7 +10644,8 @@ fn surface_chunk_ground_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
     for tile_z in 0..tiles_per_edge {
         for tile_x in 0..tiles_per_edge {
             let center_index = (tile_z * subdivisions + subdivisions / 2) * grid_edge
-                + tile_x * subdivisions + subdivisions / 2;
+                + tile_x * subdivisions
+                + subdivisions / 2;
             let center = chunk.vertices.get(center_index)?;
             let terrain = if center.water != SurfaceWaterFeature::Land {
                 Terrain::Water
@@ -10686,14 +10687,7 @@ fn surface_chunk_ground_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
                 positions.push([projected.x, projected.y, 0.0]);
                 uvs.push([u, v]);
             }
-            indices.extend([
-                base,
-                base + 1,
-                base + 2,
-                base + 2,
-                base + 1,
-                base + 3,
-            ]);
+            indices.extend([base, base + 1, base + 2, base + 2, base + 1, base + 3]);
         }
     }
 
@@ -10722,7 +10716,13 @@ fn surface_ground_atlas_index_for_biome(terrain: Terrain, biome: Biome) -> Optio
             Biome::Tundra => 8,
             Biome::Alpine => 9,
         },
-        Terrain::Sand => if biome == Biome::Desert { 4 } else { 10 },
+        Terrain::Sand => {
+            if biome == Biome::Desert {
+                4
+            } else {
+                10
+            }
+        }
         Terrain::Water => 11,
         Terrain::Rubble => 13,
         Terrain::Ash => 7,
