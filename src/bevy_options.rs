@@ -457,13 +457,23 @@ fn activate_graphics_action(
         0 => settings.set_environment_detail(crate::graphics_settings::EnvironmentDetail::Low),
         1 => settings.set_environment_detail(crate::graphics_settings::EnvironmentDetail::Medium),
         2 => settings.set_environment_detail(crate::graphics_settings::EnvironmentDetail::High),
-        3 => { close_options(lifecycle, navigation, options); return; }
+        3 => {
+            close_options(lifecycle, navigation, options);
+            return;
+        }
         _ => false,
     };
     if changed {
         match settings.save() {
-            Ok(()) => options.message = Some(format!("Environmental detail: {}.", settings.environment_detail().label())),
-            Err(error) => options.message = Some(format!("Could not save graphics settings: {error}")),
+            Ok(()) => {
+                options.message = Some(format!(
+                    "Environmental detail: {}.",
+                    settings.environment_detail().label()
+                ))
+            }
+            Err(error) => {
+                options.message = Some(format!("Could not save graphics settings: {error}"))
+            }
         }
     } else {
         options.message = Some("The selected graphics setting is already active.".to_string());
@@ -589,7 +599,12 @@ fn render_if_active(
                     }
                     3 => {
                         bevy_presentation::clear_content_host(&mut commands, hosts.rows, &children);
-                        render_graphics_tab(&mut commands, hosts.rows, &options, &graphics_settings);
+                        render_graphics_tab(
+                            &mut commands,
+                            hosts.rows,
+                            &options,
+                            &graphics_settings,
+                        );
                     }
                     _ => {}
                 }
@@ -1007,17 +1022,38 @@ fn render_graphics_tab(
     settings: &crate::graphics_settings::GraphicsSettings,
 ) {
     bevy_presentation::spawn_label(commands, list, "GRAPHICS");
-    bevy_presentation::spawn_muted_label(commands, list, "Controls decorative outdoor vegetation, rocks, and shoreline details.");
+    bevy_presentation::spawn_muted_label(
+        commands,
+        list,
+        "Controls decorative outdoor vegetation, rocks, and shoreline details.",
+    );
     let selected = settings.environment_detail();
     for (index, detail) in [
         crate::graphics_settings::EnvironmentDetail::Low,
         crate::graphics_settings::EnvironmentDetail::Medium,
         crate::graphics_settings::EnvironmentDetail::High,
-    ].into_iter().enumerate() {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         let row = bevy_presentation::spawn_option_row(commands, list);
         bevy_presentation::spawn_label(commands, row.label, detail.label());
-        spawn_option_control_button(commands, row.controls, index, if selected == detail { "Selected" } else { "Select" }, options.selected == index);
-        bevy_presentation::spawn_option_value(commands, row.controls, format!("{} details", detail.detail_limit()));
+        spawn_option_control_button(
+            commands,
+            row.controls,
+            index,
+            if selected == detail {
+                "Selected"
+            } else {
+                "Select"
+            },
+            options.selected == index,
+        );
+        bevy_presentation::spawn_option_value(
+            commands,
+            row.controls,
+            format!("{} details", detail.detail_limit()),
+        );
     }
 }
 
