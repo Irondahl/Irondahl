@@ -6,7 +6,7 @@ This file records completed work in the current unreleased development line. Old
 
 ### v0.53.144: Streamline graphics controls and UI responsiveness
 
-- Replace three environmental-detail rows with one Details limit row containing Low (64), Mid (128), and High (256) choices; retain the persistent preference and Medium default.
+- Replace three environmental-detail rows with one Details limit row containing Low (64), Mid (128), and High (256) choices; retain the persistent preference and Mid default.
 - Stop updating shared button ECS/render components after visual transitions settle; sliced button skins use discrete atlas states without redundant colour animation.
 - Capture scroll-position snapshots only when navigation or scroll positions change, and recalculate responsive option rows only when created or resized.
 - Reduce UI text-outline glyph duplication from a filled multi-pixel disk to eight directional samples.
