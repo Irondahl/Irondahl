@@ -4,13 +4,16 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
-### v0.53.141: Complete streamed outdoor ground presentation
+### v0.53.142: Repair streamed terrain coverage, performance, and character faces
 
-- Render biome/material-coloured backing geometry across every active outdoor chunk, including cells without calibrated land triangles, and fill elevation seams beneath local floor sprites.
-- Extend the bundled terrain atlas beyond the active authored local-map rectangle so streamed ground between locations no longer appears as a flat green field.
-- Add deterministic global-coordinate vegetation, rock, shoreline, and crossing details, preserving placement across chunk and location boundaries.
-- Keep all new ground presentation transient and renderer-only; no save schema, geography ruleset, local-map generator, collision, or route behavior changes.
-- Bump Rust and Android metadata to 0.53.141 / 5300141.
+- Replace per-tile streamed ground sprites with one atlas-textured mesh per active chunk. Four-metre terrain tiles follow shared sampled edge elevations, eliminating independent sprite gaps while keeping draw-call and entity counts bounded.
+- Render the batched terrain beneath authored local tiles across the complete chunk, including the spaces between authored locations; derive active chunk coverage from both viewport axes so the isometric ground reaches the camera corners.
+- Retain deterministic sparse vegetation, rock, shoreline, and crossing details without creating a ground sprite for every streamed tile.
+- Preserve fixed Narrow head geometry in the full New Game appearance catalogue even though it is not a selectable slot; include its skin palette in creation and compose the same structural head in portrait and spatial previews.
+- Render the fixed head as a skin-coloured face placeholder in the directional spatial atlas until authored spatial face artwork exists. Gameplay and creation use the same resolved structural part.
+- Keep all changes renderer-only or creation-preview composition; no save schema, geography ruleset, local-map generator, collision, route, or authoritative world-state changes.
+- Bump Rust and Android metadata to 0.53.142 / 5300142.
+
 
 ### v0.53.140: Standardize head geometry and refine facial hair
 

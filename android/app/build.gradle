@@ -3,8 +3,8 @@ plugins {
 }
 
 def androidAbi = System.getenv("ANDROID_ABI") ?: "arm64-v8a"
-def androidVersionName = System.getenv("ANDROID_VERSION_NAME") ?: "0.53.141"
-def androidVersionCode = (System.getenv("ANDROID_VERSION_CODE") ?: "5300141").toInteger()
+def androidVersionName = System.getenv("ANDROID_VERSION_NAME") ?: "0.53.142"
+def androidVersionCode = (System.getenv("ANDROID_VERSION_CODE") ?: "5300142").toInteger()
 
 def signingStoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
 def signingStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
@@ -38,7 +38,7 @@ android {
 
     signingConfigs {
         if (hasReleaseSigning) {
-            release {
+            irondahl {
                 storeFile file(signingStoreFile)
                 storePassword signingStorePassword
                 keyAlias signingKeyAlias
@@ -48,11 +48,18 @@ android {
     }
 
     buildTypes {
+        debug {
+            // CI fast-dev APKs must remain update-compatible across runs and with releases.
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.irondahl
+            }
+        }
+
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (hasReleaseSigning) {
-                signingConfig signingConfigs.release
+                signingConfig signingConfigs.irondahl
             }
         }
     }

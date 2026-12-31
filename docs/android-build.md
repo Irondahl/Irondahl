@@ -10,7 +10,11 @@ A `workflow_dispatch` run supports two operations. `build` builds the selected A
 
 For artifact-only release promotion, use the main [CI/CD workflow](../.github/workflows/ci-cd.yml) with `operation=publish`. It downloads the three APKs from the original tag-triggered Android workflow run alongside the five desktop archives, then publishes the complete set to GitHub Releases, itch.io, or both. This does not run Android builds or signing and does not require the Android keystore secrets. The original tag-run artifacts must still be within their seven-day retention period.
 
-For manual runs, the workflow can generate a short-lived CI-only signing key when the Android signing secrets are absent. This is intended for personal/device testing. Release-tag builds require the persistent repository signing secrets below.
+Manual builds use the persistent repository signing key whenever all four Android signing secrets are configured, including `fast-dev` builds. The `fast-dev` APK still uses Gradle's debug variant, but CI explicitly assigns it the same signing configuration used by release APKs. This keeps developer builds update-compatible with later fast-dev builds and release builds.
+
+When all four signing secrets are absent, a manually dispatched build generates a CI-only fallback key. That APK is signed and installable, but it is not update-compatible with APKs signed by another run's fallback key or by the persistent repository key. Partially configured secrets fail the build instead of silently switching to a different signer. Tag-triggered builds and manual release runs always require the persistent repository signing secrets below.
+
+If an already-installed APK was signed with the previous per-run debug key, Android will require one uninstall before installing the first APK signed with the persistent key. After that one-time signer transition, fast-dev builds can be installed as updates without uninstalling.
 
 ## Required repository secrets
 

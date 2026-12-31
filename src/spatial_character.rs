@@ -330,7 +330,7 @@ fn draw_placeholder_shape(
     match slot.to_ascii_lowercase().as_str() {
         "body" | "torso" => rect(11, 19, 21, 36),
         "armour" => rect(11, 19, 21, 36),
-        "face" | "skin" | "head" => {
+        "face" | "skin" | "head" | "head_shape" => {
             rect(13, 8, 19, 10);
             rect(11, 10, 21, 17);
             rect(13, 17, 19, 19);

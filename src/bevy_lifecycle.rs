@@ -156,6 +156,8 @@ pub(crate) struct LifecycleState {
     pub(crate) world_name: String,
     pub(crate) character_first_name: String,
     pub(crate) character_last_name: String,
+    /// Full resolved catalogue, including fixed non-selectable structural parts.
+    appearance_catalogue: Vec<CharacterPartContent>,
     appearance_slots: Vec<CreationAppearanceSlot>,
     appearance_materials: BTreeMap<String, [u8; 3]>,
     selected_appearance_slot: usize,
@@ -201,6 +203,7 @@ impl Default for LifecycleState {
             world_name: "The Ashen Crown".to_string(),
             character_first_name: "Michael".to_string(),
             character_last_name: "Blackwood".to_string(),
+            appearance_catalogue: Vec::new(),
             appearance_slots: Vec::new(),
             appearance_materials: BTreeMap::new(),
             selected_appearance_slot: 0,
@@ -800,12 +803,7 @@ fn select_creation_tab(
 }
 
 fn creation_material_names(lifecycle: &LifecycleState) -> Vec<String> {
-    let parts = lifecycle
-        .appearance_slots
-        .iter()
-        .flat_map(|slot| slot.parts.iter().cloned())
-        .collect::<Vec<_>>();
-    crate::character_appearance::selectable_material_ids(&parts)
+    crate::character_appearance::selectable_material_ids(&lifecycle.appearance_catalogue)
 }
 
 fn default_appearance_materials(lifecycle: &LifecycleState) -> BTreeMap<String, [u8; 3]> {
@@ -1637,8 +1635,8 @@ impl LifecycleState {
         self.phase = LifecyclePhase::CreateCharacter;
         self.selected = 0;
         self.creation_tab = 0;
-        self.appearance_slots =
-            creation_appearance_slots(crate::content::load_campaign_content().character_parts);
+        self.appearance_catalogue = crate::content::load_campaign_content().character_parts;
+        self.appearance_slots = creation_appearance_slots(self.appearance_catalogue.clone());
         self.appearance_materials = default_appearance_materials(self);
         self.selected_appearance_slot = 0;
         self.selected_appearance_category = 0;
@@ -2610,11 +2608,10 @@ fn render_creation_previews(
     portrait_cache: &mut bevy_interactions::PortraitImageCache,
 ) {
     let selected_ids = selected_appearance_part_ids(lifecycle);
-    let selected_parts = lifecycle
-        .appearance_slots
-        .iter()
-        .flat_map(|slot| slot.parts.iter().cloned())
-        .collect::<Vec<_>>();
+    // Keep fixed structural parts (notably the non-selectable Narrow head)
+    // available to both portrait and spatial composition. Selectors are only a
+    // view over this full campaign catalogue, not the catalogue itself.
+    let selected_parts = lifecycle.appearance_catalogue.clone();
 
     let portrait = CharacterPortraitView {
         layers: crate::character_appearance::resolve_character_portrait(
