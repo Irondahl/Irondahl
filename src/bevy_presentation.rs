@@ -3709,7 +3709,8 @@ fn capture_scroll_positions(
     let Some(screen) = navigation.current_screen else {
         return;
     };
-    if !navigation.is_changed() && !panels.iter().any(|(_, position)| position.is_changed()) {
+    let scroll_changed = panels.iter().any(|(_, position)| position.is_changed());
+    if !navigation.is_changed() && !scroll_changed {
         return;
     }
     let mut current = panels
