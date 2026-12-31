@@ -269,25 +269,23 @@ does not regard the death as a permanent separation.
 
 Her method does not actually restore the dead.
 
-The souls of the dead are prevented from passing on. They remain trapped
-between the living world and the realm of the dead, where they deteriorate
-and become wraiths. Some lack suitable physical vessels altogether and
-persist as bodiless wraiths. Others return in their own decayed bodies,
-which are damaged, deformed, and unsuitable.
+The souls of the dead would naturally pass on and rest in peace. Serathiel
+personally holds them back, preventing that passage so she can bring them
+into the living world. While held back, souls deteriorate and can become
+wraiths.
 
-These returned bodies are not the people who once inhabited them. They are
-imitations: recognisable remnants, not genuine restoration. The process
-does not return the dead to their former lives, nor does it create a better
-form of life. It traps souls and produces increasingly unstable results.
+Serathiel returns the dead in their original physical bodies. Those bodies
+have continued to deteriorate since burial, and many were already damaged
+by wounds, disease, or the events that killed them. Her power does not
+repair, regenerate, or restore this physical damage. The returned are
+therefore recognisable people in decayed or damaged bodies, not physically
+restored versions of their former selves.
 
-Serathiel cannot perceive these outcomes as failures. She sees the returned
-as whole and perfect. The returned themselves also perceive their condition
-as normal. A family member may see a decayed, deformed body or a wraith,
-while the returned person believes they have been restored properly.
-
-The cause of this distorted perception remains undecided. It may arise from
-the demonic contract, Serathiel's corrupted divine nature, or another aspect
-of the supernatural process.
+Serathiel perceives the returned as whole and healthy. They perceive
+themselves that way as well. Living observers, however, see the actual
+condition of the bodies. The returned are not newly created vessels or
+restored bodies; they are the original bodies, with the damage they have
+sustained left intact.
 
 The longer Serathiel's power operates, the worse the consequences become.
 More souls are trapped, more wraiths emerge, and more corrupted bodies
@@ -426,14 +424,15 @@ deformed. Some dead have no bodies at all and persist as wraiths.
 
 The returned believe they have been restored normally. They recognise
 their surroundings and loved ones, and they do not understand why the
-living recoil from them. The protagonist sees that these are not the people
-they resemble.
+living recoil from their decayed or damaged bodies. They perceive
+themselves as whole and healthy, while the protagonist and other living
+observers see the physical condition that remains.
 
 He learns the two connected consequences of Serathiel's work:
-- The souls of the dead are trapped and cannot pass on. They deteriorate
-  into wraiths.
-- The bodies that return are decayed or deformed imitations, not genuine
-  restorations of the people who once lived.
+- Souls that would naturally pass on are held back by Serathiel. While
+  trapped, they deteriorate and can become wraiths.
+- The original bodies are returned without being repaired. Burial,
+  disease, wounds, and the damage that caused death remain visible.
 
 The process is not improving with time. It is getting worse. Serathiel's
 power is preventing death from completing, but it is not bringing people
@@ -585,9 +584,8 @@ The protagonist and his companions fight Serathiel in her fully restored
 form. The battle is difficult because her power is connected to the
 phenomenon they are trying to end. They eventually defeat and kill her.
 
-With Serathiel dead, the tear begins to collapse. The force holding the
-dead in the living world is broken, and the invasion loses its central
-power. The party must escape the realm before the passage closes.
+With Serathiel dead, the tear begins to collapse. Serathiel's hold over the souls ends, and they can pass on naturally.
+The invasion loses the power that was sustaining it. The party must escape the realm before the passage closes.
 
 ### Act VII — The escape
 
@@ -656,9 +654,10 @@ death. The rupture is one enormous tear along one side of the region.
 The dead return as undead, wraiths, and corrupted imitations, and a
 tremendous host pours into the living world.
 
-Killing Serathiel is necessary to end the catastrophe. Her defeat causes
-the tear to begin closing, allowing the dead to pass on again and ending
-the process that trapped them in the living world.
+Killing Serathiel is necessary to end the catastrophe. Her death ends her
+personal hold over the souls, allowing them to pass on naturally and rest
+in peace. The tear begins to close, and the process preventing their natural
+passage comes to an end.
 
 ## CHARACTER ARCS AND RELATIONSHIPS
 
