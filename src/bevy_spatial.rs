@@ -387,7 +387,6 @@ pub(crate) struct SpatialRenderAssets {
     corpse_actor_image: Option<Handle<Image>>,
     prop_images: [Option<Handle<Image>>; 2],
     terrain_atlas_material: Option<Handle<ColorMaterial>>,
-    terrain_backdrop_material: Handle<ColorMaterial>,
     player_animation_image: Option<Handle<Image>>,
     player_animation_layout: Option<Handle<TextureAtlasLayout>>,
     player_animation_config: PlayerAnimationConfig,
@@ -2475,8 +2474,6 @@ fn setup_spatial_render_assets(
             ..default()
         })
     });
-    let terrain_backdrop_material = materials.add(ColorMaterial::from_color(Color::WHITE));
-
     commands.insert_resource(SpatialRenderAssets {
         tile_images,
         geology_tile_image,
@@ -2502,7 +2499,6 @@ fn setup_spatial_render_assets(
         corpse_actor_image,
         prop_images,
         terrain_atlas_material,
-        terrain_backdrop_material,
         player_animation_image,
         player_animation_layout,
         player_animation_config,
@@ -6195,13 +6191,15 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             spawn_global_surface_environment_details(
                 &mut commands,
                 &assets,
-                surface,
-                sampler,
-                active_coordinates,
-                origin,
-                connector_offset,
-                detail_limit,
-                &mut global_surface_details_spawned,
+                SurfaceEnvironmentSpawnContext {
+                    surface,
+                    sampler,
+                    active_coordinates,
+                    origin,
+                    presentation_offset: connector_offset,
+                    detail_limit,
+                    details_spawned: &mut global_surface_details_spawned,
+                },
             );
         }
     }
@@ -9781,17 +9779,30 @@ struct SurfaceDetailContext<'a> {
     sample: Option<LocalSurfaceSample>,
 }
 
-fn spawn_global_surface_environment_details(
-    commands: &mut Commands,
-    assets: &SpatialRenderAssets,
-    surface: &LocalSurfaceMap,
-    sampler: &mut GlobalSurfaceSampler,
+struct SurfaceEnvironmentSpawnContext<'a> {
+    surface: &'a LocalSurfaceMap,
+    sampler: &'a mut GlobalSurfaceSampler,
     active_coordinates: Vec<SurfaceChunkCoordinate>,
     origin: SpatialOrigin,
     presentation_offset: Vec2,
     detail_limit: usize,
-    details_spawned: &mut usize,
+    details_spawned: &'a mut usize,
+}
+
+fn spawn_global_surface_environment_details(
+    commands: &mut Commands,
+    assets: &SpatialRenderAssets,
+    context: SurfaceEnvironmentSpawnContext<'_>,
 ) {
+    let SurfaceEnvironmentSpawnContext {
+        surface,
+        sampler,
+        active_coordinates,
+        origin,
+        presentation_offset,
+        detail_limit,
+        details_spawned,
+    } = context;
     let tiles_per_chunk = SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM;
     for coordinate in active_coordinates {
         let Some((chunk_x_mm, chunk_z_mm)) = coordinate.origin_xz_mm() else {
@@ -9853,12 +9864,14 @@ fn spawn_global_surface_environment_details(
                     spawn_global_surface_details(
                         commands,
                         assets,
-                        terrain,
-                        sample,
-                        world_position,
-                        global,
-                        surface,
-                        hash,
+                        SurfaceDetailSpawnContext {
+                            terrain,
+                            sample,
+                            world_position,
+                            global_position: global,
+                            surface,
+                            hash,
+                        },
                         detail_limit,
                         details_spawned,
                     );
@@ -9877,18 +9890,30 @@ fn spawn_global_surface_environment_details(
     }
 }
 
-fn spawn_global_surface_details(
-    commands: &mut Commands,
-    assets: &SpatialRenderAssets,
+struct SurfaceDetailSpawnContext<'a> {
     terrain: Terrain,
     sample: LocalSurfaceSample,
     world_position: Vec2,
     global_position: GlobalSpatialPosition,
-    surface: &LocalSurfaceMap,
+    surface: &'a LocalSurfaceMap,
     hash: u32,
+}
+
+fn spawn_global_surface_details(
+    commands: &mut Commands,
+    assets: &SpatialRenderAssets,
+    context: SurfaceDetailSpawnContext<'_>,
     detail_limit: usize,
     details_spawned: &mut usize,
 ) {
+    let SurfaceDetailSpawnContext {
+        terrain,
+        sample,
+        world_position,
+        global_position,
+        surface,
+        hash,
+    } = context;
     if *details_spawned >= detail_limit {
         return;
     }
