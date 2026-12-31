@@ -7,7 +7,7 @@ This file records completed work in the current unreleased development line. Old
 ### v0.53.142: Repair streamed terrain coverage, performance, and character faces
 
 - Replace per-tile streamed ground sprites with one atlas-textured mesh per active chunk. Four-metre terrain tiles follow shared sampled edge elevations, eliminating independent sprite gaps while keeping draw-call and entity counts bounded.
-- Render the batched terrain beneath authored local tiles across the complete chunk, including the spaces between authored locations; derive active chunk coverage from both viewport axes so the isometric ground reaches the camera corners.
+- Render the batched terrain beneath authored local tiles across the complete chunk, including the spaces between authored locations. An elevation-following biome/material underlay fills transparent atlas margins; active chunk coverage derives from both viewport axes so the isometric ground reaches the camera corners.
 - Retain deterministic sparse vegetation, rock, shoreline, and crossing details without creating a ground sprite for every streamed tile.
 - Preserve fixed Narrow head geometry in the full New Game appearance catalogue even though it is not a selectable slot; include its skin palette in creation and compose the same structural head in portrait and spatial previews.
 - Render the fixed head as a skin-coloured face placeholder in the directional spatial atlas until authored spatial face artwork exists. Gameplay and creation use the same resolved structural part.

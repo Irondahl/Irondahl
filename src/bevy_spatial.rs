@@ -421,6 +421,7 @@ impl SurfaceTerrainMeshCacheKey {
 struct SurfaceTerrainMeshCache {
     key: Option<SurfaceTerrainMeshCacheKey>,
     ground_meshes: HashMap<SurfaceChunkCoordinate, Handle<Mesh>>,
+    ground_underlay_meshes: HashMap<SurfaceChunkCoordinate, Handle<Mesh>>,
     backdrop_meshes: HashMap<SurfaceChunkCoordinate, Handle<Mesh>>,
     modification_signatures: HashMap<SurfaceChunkCoordinate, u64>,
 }
@@ -6158,6 +6159,18 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                 let offset = surface_chunk_presentation_offset(coordinate, origin)
                     .unwrap_or(Vec2::ZERO)
                     + state.connector_presentation_offset;
+                if let Some(mesh) = terrain_mesh_cache
+                    .ground_underlay_meshes
+                    .get(&coordinate)
+                    .cloned()
+                {
+                    commands.spawn((
+                        SpatialWorldEntity,
+                        Mesh2d(mesh),
+                        MeshMaterial2d(assets.terrain_backdrop_material.clone()),
+                        Transform::from_xyz(offset.x, offset.y, GROUND_TERRAIN_DEPTH - 0.003),
+                    ));
+                }
                 if let (Some(mesh), Some(material)) = (
                     terrain_mesh_cache.ground_meshes.get(&coordinate).cloned(),
                     assets.terrain_atlas_material.clone(),
@@ -10704,6 +10717,71 @@ fn surface_chunk_ground_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
     Some(mesh)
 }
 
+/// Opaque biome/material ground beneath the transparent pixels of the atlas tiles.
+/// It follows the exact same corner positions as the textured mesh, so the art's
+/// transparent margins never reveal a displaced sea-level plane or renderer clear colour.
+fn surface_chunk_ground_underlay_mesh(chunk: &SurfaceHeightfieldChunk) -> Option<Mesh> {
+    let (origin_x_mm, origin_z_mm) = chunk.coordinate.origin_xz_mm()?;
+    let chunk_origin = SpatialOrigin::new(GlobalSpatialPosition::from_millimetres(
+        origin_x_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
+        0,
+        origin_z_mm.checked_add(SPATIAL_CHUNK_EDGE_MM / 2)?,
+    ));
+    let grid_edge = usize::from(crate::spatial_streaming::SURFACE_CHUNK_VERTICES_PER_EDGE);
+    let subdivisions = usize::try_from(LOCAL_SURFACE_TILE_SIZE_MM / 1_000).ok()?;
+    let tiles_per_edge = usize::try_from(SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM).ok()?;
+    let mut positions = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 4);
+    let mut colors = Vec::with_capacity(positions.capacity());
+    let mut indices = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 6);
+
+    for tile_z in 0..tiles_per_edge {
+        for tile_x in 0..tiles_per_edge {
+            let center_index = (tile_z * subdivisions + subdivisions / 2) * grid_edge
+                + tile_x * subdivisions
+                + subdivisions / 2;
+            let center = chunk.vertices.get(center_index)?;
+            let color = surface_vertex_ground_color(center);
+            let grid_x = tile_x * subdivisions;
+            let grid_z = tile_z * subdivisions;
+            let corners = [
+                (grid_z, grid_x),
+                (grid_z + subdivisions, grid_x),
+                (grid_z, grid_x + subdivisions),
+                (grid_z + subdivisions, grid_x + subdivisions),
+            ];
+            let base = u16::try_from(positions.len()).ok()?;
+            for (row, column) in corners {
+                let vertex = chunk.vertices.get(row * grid_edge + column)?;
+                let global_x_mm = origin_x_mm.checked_add(i64::from(vertex.x_mm))?;
+                let global_z_mm = origin_z_mm.checked_add(i64::from(vertex.z_mm))?;
+                let projected = project_global_surface_position(
+                    GlobalSpatialPosition::from_millimetres(
+                        global_x_mm,
+                        vertex.elevation_mm.unwrap_or_default(),
+                        global_z_mm,
+                    ),
+                    chunk_origin,
+                )?;
+                positions.push([projected.x, projected.y, 0.0]);
+                colors.push(color);
+            }
+            indices.extend([base, base + 1, base + 2, base + 2, base + 1, base + 3]);
+        }
+    }
+
+    if indices.is_empty() {
+        return None;
+    }
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
+    mesh.insert_indices(Indices::U16(indices));
+    Some(mesh)
+}
+
 fn surface_ground_atlas_index_for_biome(terrain: Terrain, biome: Biome) -> Option<usize> {
     Some(match terrain {
         Terrain::Floor => match biome {
@@ -10751,6 +10829,9 @@ fn update_surface_terrain_mesh_cache(
         .ground_meshes
         .retain(|coordinate, _handle| resident.contains(coordinate));
     cache
+        .ground_underlay_meshes
+        .retain(|coordinate, _handle| resident.contains(coordinate));
+    cache
         .backdrop_meshes
         .retain(|coordinate, _handle| resident.contains(coordinate));
     cache
@@ -10777,6 +10858,7 @@ fn update_surface_terrain_mesh_cache(
             continue;
         }
         cache.ground_meshes.remove(&coordinate);
+        cache.ground_underlay_meshes.remove(&coordinate);
         cache.modification_signatures.remove(&coordinate);
         let Some(chunk) = resident_chunk.geometry.as_ref() else {
             continue;
@@ -10784,12 +10866,17 @@ fn update_surface_terrain_mesh_cache(
         if let Some(mesh) = surface_chunk_ground_mesh(chunk) {
             cache.ground_meshes.insert(coordinate, meshes.add(mesh));
         }
+        if let Some(mesh) = surface_chunk_ground_underlay_mesh(chunk) {
+            cache.ground_underlay_meshes
+                .insert(coordinate, meshes.add(mesh));
+        }
         cache.modification_signatures.insert(coordinate, signature);
     }
 }
 
 fn clear_surface_terrain_mesh_cache(cache: &mut SurfaceTerrainMeshCache) {
     cache.ground_meshes.clear();
+    cache.ground_underlay_meshes.clear();
     cache.backdrop_meshes.clear();
     cache.modification_signatures.clear();
     cache.key = None;
