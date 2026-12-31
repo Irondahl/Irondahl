@@ -10729,7 +10729,8 @@ fn surface_chunk_ground_underlay_mesh(chunk: &SurfaceHeightfieldChunk) -> Option
     ));
     let grid_edge = usize::from(crate::spatial_streaming::SURFACE_CHUNK_VERTICES_PER_EDGE);
     let subdivisions = usize::try_from(LOCAL_SURFACE_TILE_SIZE_MM / 1_000).ok()?;
-    let tiles_per_edge = usize::try_from(SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM).ok()?;
+    let tiles_per_edge =
+        usize::try_from(SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM).ok()?;
     let mut positions = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 4);
     let mut colors = Vec::with_capacity(positions.capacity());
     let mut indices = Vec::with_capacity(tiles_per_edge * tiles_per_edge * 6);
@@ -10867,7 +10868,8 @@ fn update_surface_terrain_mesh_cache(
             cache.ground_meshes.insert(coordinate, meshes.add(mesh));
         }
         if let Some(mesh) = surface_chunk_ground_underlay_mesh(chunk) {
-            cache.ground_underlay_meshes
+            cache
+                .ground_underlay_meshes
                 .insert(coordinate, meshes.add(mesh));
         }
         cache.modification_signatures.insert(coordinate, signature);
