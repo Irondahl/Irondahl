@@ -36,7 +36,6 @@ fn appearance_slot_none_weight(slot: &str) -> u64 {
 
 fn preferred_default_part_id(slot: &str) -> Option<&'static str> {
     match slot {
-        "head_shape" => Some("portrait.head_shape.narrow"),
         "eyes" => Some("portrait.eyes.almond"),
         "eyebrows" => Some("portrait.eyebrows.natural"),
         "mouth" => Some("portrait.mouth.neutral"),
@@ -259,13 +258,6 @@ pub(crate) fn resolve_character_portrait(
         .iter()
         .map(String::as_str)
         .collect::<HashSet<_>>();
-    let legacy_face_selected = [
-        "portrait.face.ashen",
-        "portrait.face.olive",
-        "portrait.face.pale",
-    ]
-    .iter()
-    .any(|id| selected_ids.contains(*id));
     let mut selected = Vec::new();
     for (slot, candidates) in selectable_player_parts(parts) {
         let none_id = appearance_slot_none_id(&slot);
@@ -290,16 +282,6 @@ pub(crate) fn resolve_character_portrait(
             .find(|part| selected_ids.contains(part.id.as_str()))
             .copied()
             .or_else(|| {
-                if slot == "head_shape" && legacy_face_selected {
-                    candidates
-                        .iter()
-                        .find(|part| part.id == "portrait.head_shape.narrow")
-                        .copied()
-                } else {
-                    None
-                }
-            })
-            .or_else(|| {
                 preferred_default_part_id(&slot)
                     .and_then(|id| candidates.iter().find(|part| part.id == id).copied())
             })
@@ -313,6 +295,22 @@ pub(crate) fn resolve_character_portrait(
             asset: chosen.asset.clone(),
             layer: chosen.layer,
             material_masks: chosen.material_masks.clone(),
+        });
+    }
+    // Head geometry is fixed: always compose the single Narrow base head, but
+    // do not expose it as a selectable appearance slot.
+    if let Some(head) = parts.iter().find(|part| {
+        part.id == "portrait.head_shape.narrow"
+            && part.slot == "head_shape"
+            && part.selection == crate::content::CharacterPartSelection::Appearance
+            && !part.asset.trim().is_empty()
+    }) {
+        selected.push(CharacterPortraitLayer {
+            id: head.id.clone(),
+            slot: head.slot.clone(),
+            asset: head.asset.clone(),
+            layer: head.layer,
+            material_masks: head.material_masks.clone(),
         });
     }
     for part in parts.iter().filter(|part| {
@@ -352,6 +350,7 @@ fn selectable_player_parts(
             && part.requires_tags.is_empty()
             && part.excludes_tags.is_empty()
             && part.selection == crate::content::CharacterPartSelection::Appearance
+            && part.slot != "head_shape"
             && part.requires_conditions.is_empty()
             && part.excludes_conditions.is_empty()
     }) {
