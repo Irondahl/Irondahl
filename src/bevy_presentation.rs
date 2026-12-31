@@ -3378,12 +3378,12 @@ fn sync_ui_button_visuals(
             } else {
                 next_border
             };
-            current.background =
-                if ui_color_approximately_equal(next_background, target_background) {
-                    target_background
-                } else {
-                    next_background
-                };
+            current.background = if ui_color_approximately_equal(next_background, target_background)
+            {
+                target_background
+            } else {
+                next_background
+            };
             (current.border, current.background)
         } else {
             commands.entity(entity).insert(UiButtonVisualState {

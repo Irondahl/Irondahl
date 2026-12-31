@@ -1032,20 +1032,24 @@ fn render_graphics_tab(
     let selected = settings.environment_detail();
     for (index, (detail, label)) in [
         (crate::graphics_settings::EnvironmentDetail::Low, "Low (64)"),
-        (crate::graphics_settings::EnvironmentDetail::Medium, "Mid (128)"),
-        (crate::graphics_settings::EnvironmentDetail::High, "High (256)"),
+        (
+            crate::graphics_settings::EnvironmentDetail::Medium,
+            "Mid (128)",
+        ),
+        (
+            crate::graphics_settings::EnvironmentDetail::High,
+            "High (256)",
+        ),
     ]
     .into_iter()
     .enumerate()
     {
-        let button = bevy_presentation::spawn_compact_action_button(
-            commands,
-            row.controls,
-            index,
-            label,
-        );
+        let button =
+            bevy_presentation::spawn_compact_action_button(commands, row.controls, index, label);
         if selected == detail {
-            commands.entity(button).insert(bevy_presentation::UiWarmButton);
+            commands
+                .entity(button)
+                .insert(bevy_presentation::UiWarmButton);
         }
         if options.selected == index {
             commands.entity(button).insert(UiSelected);
