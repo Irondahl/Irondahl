@@ -143,9 +143,9 @@ be wrong, and the protagonist is able to challenge him. The reason for his unusu
 longevity and youthful appearance is also unknown; neither his nature nor
 the cause of his slow ageing has been established.
 
-The protagonist also has a closest childhood companion: a girl of the same
-age, fifteen during the introduction. Their bond is entirely platonic and
-sibling-like; she is effectively his sister. They grew up and trained
+The protagonist also has a closest childhood companion, Anna: a girl of the
+same age, fifteen during the introduction. Their bond is entirely platonic
+and sibling-like; she is effectively his sister. They grew up and trained
 alongside one another, know each other deeply, and can challenge one another
 rather than simply agree. She is among those murdered in the catastrophe.
 
