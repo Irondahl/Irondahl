@@ -29,7 +29,7 @@ This file records completed work in the current unreleased development line. Old
 - Enlarge the character-creation portrait preview relative to the spatial model while keeping spatial artwork and its dimensions independent.
 - Keep Character Lab's expanded facial selectors in a dedicated touch-scrollable list beside the portrait so the additional slots do not overlap at mobile heights.
 - Remove Umber from the skin palette while retaining Pale, Olive, and Deep; normalize the legacy Umber skin RGB to Deep in rendered portraits and leave every other material palette unchanged.
-- Preserve legacy face IDs by resolving existing saved selections to the Balanced head shape and retaining saved skin colours.
+- Preserve legacy face IDs by resolving existing saved selections to the fixed Narrow head shape and retaining saved skin colours.
 - Add a deterministic Pillow generator for the new portrait layers and their aligned skin/hair masks.
 
 ### v0.53.137: Set the default Northlander character identity
