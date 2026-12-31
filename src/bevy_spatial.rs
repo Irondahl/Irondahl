@@ -64,7 +64,7 @@ use crate::spatial_chunks::{
 use crate::spatial_streaming::{
     SpatialAreaDescriptor, SpatialAreaLoadTier, SpatialAreaStreamingConfig,
     SpatialAreaStreamingPlan, SurfaceChunkCoordinate, SurfaceChunkResidency,
-    SurfaceChunkStreamingConfig, SurfaceChunkStreamingPlan, SurfaceHeightfieldChunk,
+    SurfaceChunkStreamingConfig, SurfaceChunkStreamingPlan,
 };
 use verdandi::prelude::realistic::{EnvironmentalAmbienceProfile, FootstepSurface};
 use verdandi::prelude::{WeaponHandlingKind, WeaponHandlingMaterial};
