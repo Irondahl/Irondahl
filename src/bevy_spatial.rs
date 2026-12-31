@@ -6189,7 +6189,10 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
     if !benchmark_active {
         let presentation_origin = state.presentation_origin;
         let connector_offset = state.connector_presentation_offset;
-        let residency = &state.surface_chunk_residency;
+        let active_coordinates = state
+            .surface_chunk_residency
+            .active_coordinates()
+            .collect::<Vec<_>>();
         if let (Some(surface), Some(sampler), Some(origin)) = (
             state.surface.as_ref(),
             state.surface_sampler.as_mut(),
@@ -6200,7 +6203,7 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                 &assets,
                 surface,
                 sampler,
-                residency,
+                active_coordinates,
                 origin,
                 connector_offset,
                 &mut global_surface_details_spawned,
@@ -9788,13 +9791,13 @@ fn spawn_global_surface_ground(
     assets: &SpatialRenderAssets,
     surface: &LocalSurfaceMap,
     sampler: &mut GlobalSurfaceSampler,
-    residency: &SurfaceChunkResidency,
+    active_coordinates: Vec<SurfaceChunkCoordinate>,
     origin: SpatialOrigin,
     presentation_offset: Vec2,
     details_spawned: &mut usize,
 ) {
     let tiles_per_chunk = SPATIAL_CHUNK_EDGE_MM / LOCAL_SURFACE_TILE_SIZE_MM;
-    for coordinate in residency.active_coordinates() {
+    for coordinate in active_coordinates {
         let Some((chunk_x_mm, chunk_z_mm)) = coordinate.origin_xz_mm() else {
             continue;
         };
