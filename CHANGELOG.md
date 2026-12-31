@@ -4,6 +4,14 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.144: Streamline graphics controls and UI responsiveness
+
+- Replace three environmental-detail rows with one Details limit row containing Low (64), Mid (128), and High (256) choices; retain the persistent preference and Medium default.
+- Stop updating shared button ECS/render components after visual transitions settle; sliced button skins use discrete atlas states without redundant colour animation.
+- Capture scroll-position snapshots only when navigation or scroll positions change, and recalculate responsive option rows only when created or resized.
+- Reduce UI text-outline glyph duplication from a filled multi-pixel disk to eight directional samples.
+- Bump Rust and Android metadata to 0.53.144 / 5300144.
+
 ### v0.53.143: Configurable environmental detail
 
 - Add a Graphics tab to Options with Low, Medium, and High environmental detail settings.
