@@ -53,6 +53,123 @@ PARTS = {
     "fur_collar": ("accessory", 18, ["portrait.accessory.fur_collar"]),
 }
 
+PART_MATERIALS = {
+    "head_narrow": {
+        "skin": [
+            "skin_shadow",
+            "skin",
+            "skin_light",
+            "pale"
+        ]
+    },
+    "body_warden": {
+        "fabric": [
+            "coat",
+            "coat_light"
+        ],
+        "accent": [
+            "gold_mid",
+            "gold_light"
+        ],
+        "leather": [
+            "leather"
+        ]
+    },
+    "body_traveler": {
+        "fabric": [
+            "brown"
+        ],
+        "leather": [
+            "leather"
+        ],
+        "accent": [
+            "gold_mid"
+        ]
+    },
+    "body_shroud": {
+        "fabric": [
+            "shadow",
+            "dark"
+        ]
+    },
+    "anatomy_arms": {
+        "fabric": [
+            "steel",
+            "steel_mid"
+        ],
+        "skin": [
+            "skin"
+        ]
+    },
+    "anatomy_legs": {
+        "fabric": [
+            "coat"
+        ],
+        "leather": [
+            "leather"
+        ]
+    },
+    "hair_charcoal": {
+        "hair": [
+            "hair_dark",
+            "hair_brown"
+        ]
+    },
+    "hair_silver": {
+        "hair": [
+            "steel_mid",
+            "steel_light",
+            "steel_high"
+        ]
+    },
+    "hair_russet": {
+        "hair": [
+            "hair_russet",
+            "hair_brown"
+        ]
+    },
+    "hood": {
+        "fabric": [
+            "coat"
+        ],
+        "hair": [
+            "hair_dark"
+        ]
+    },
+    "circlet": {
+        "metal": [
+            "gold_mid"
+        ],
+        "accent": [
+            "gold_light"
+        ]
+    },
+    "cap": {
+        "leather": [
+            "leather"
+        ]
+    },
+    "scarf": {
+        "fabric": [
+            "steel_mid",
+            "steel_light"
+        ]
+    },
+    "pendant": {
+        "metal": [
+            "gold_mid",
+            "gold_light"
+        ]
+    },
+    "fur_collar": {
+        "fabric": [
+            "steel_light",
+            "fur"
+        ]
+    }
+}
+
+
 def draw_part(name: str, image: Image.Image, direction: str, walking: bool, frame: int) -> None:
     d = ImageDraw.Draw(image)
     mirror = direction == "west"
@@ -169,6 +286,10 @@ def build() -> dict:
             "id": name, "slot": slot, "layer": layer,
             "asset": f"spatial/characters/{filename}",
             "portrait_ids": portrait_ids,
+            "spatial_material_colors": {
+                material: [list(PALETTE[colour][:3]) for colour in colours]
+                for material, colours in PART_MATERIALS.get(name, {}).items()
+            },
             "canvas_size": list(SIZE),
             "frame_size": list(FRAME),
             "columns": COLUMNS, "rows": ROWS,
