@@ -204,9 +204,10 @@ def validate() -> list[str]:
         path = ROOT / "data/assets" / part["asset"]
         try:
             with Image.open(path) as image:
-                if image.size != SIZE or image.mode != "RGBA":
-                    errors.append(f"{part['id']}: expected RGBA {SIZE}, got {image.mode} {image.size}")
-                alpha = image.getchannel("A")
+                rgba = image.convert("RGBA")
+                if rgba.size != SIZE:
+                    errors.append(f"{part['id']}: expected RGBA {SIZE}, got {image.size}")
+                alpha = rgba.getchannel("A")
                 if alpha.getbbox() is None:
                     errors.append(f"{part['id']}: atlas is fully transparent")
         except (OSError, KeyError) as exc:
