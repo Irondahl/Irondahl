@@ -645,7 +645,8 @@
       "material_masks": {
         "fabric": "characters/masks/body_warden_fabric.png",
         "accent": "characters/masks/body_warden_accent.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/body_warden.png"
     },
     {
       "id": "portrait.body.traveler",
@@ -656,7 +657,8 @@
       "material_masks": {
         "fabric": "characters/masks/body_traveler_fabric.png",
         "leather": "characters/masks/body_traveler_leather.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/body_traveler.png"
     },
     {
       "id": "portrait.body.shroud",
@@ -666,7 +668,8 @@
       "layer": 10,
       "material_masks": {
         "fabric": "characters/masks/body_shroud_fabric.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/body_shroud.png"
     },
     {
       "id": "portrait.face.ashen",
@@ -710,7 +713,8 @@
       "layer": 20,
       "material_masks": {
         "skin": "characters/masks/head_shape_narrow_skin.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/head_narrow.png"
     },
     {
       "id": "portrait.eyes.almond",
@@ -905,7 +909,8 @@
       "layer": 30,
       "material_masks": {
         "hair": "characters/masks/hair_charcoal_hair.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/hair_charcoal.png"
     },
     {
       "id": "portrait.hair.silver_long",
@@ -915,7 +920,8 @@
       "layer": 30,
       "material_masks": {
         "hair": "characters/masks/hair_silver_hair.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/hair_silver.png"
     },
     {
       "id": "portrait.hair.russet_cropped",
@@ -925,7 +931,8 @@
       "layer": 30,
       "material_masks": {
         "hair": "characters/masks/hair_russet_hair.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/hair_russet.png"
     },
     {
       "id": "portrait.headgear.hood",
@@ -935,7 +942,8 @@
       "layer": 40,
       "material_masks": {
         "fabric": "characters/masks/hood_fabric.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/hood.png"
     },
     {
       "id": "portrait.headgear.circlet",
@@ -945,7 +953,8 @@
       "layer": 40,
       "material_masks": {
         "metal": "characters/masks/circlet_metal.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/circlet.png"
     },
     {
       "id": "portrait.headgear.cap",
@@ -955,7 +964,8 @@
       "layer": 40,
       "material_masks": {
         "leather": "characters/masks/cap_leather.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/cap.png"
     },
     {
       "id": "portrait.accessory.scarf",
@@ -965,7 +975,8 @@
       "layer": 15,
       "material_masks": {
         "fabric": "characters/masks/scarf_fabric.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/scarf.png"
     },
     {
       "id": "portrait.accessory.pendant",
@@ -975,7 +986,8 @@
       "layer": 15,
       "material_masks": {
         "metal": "characters/masks/pendant_metal.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/pendant.png"
     },
     {
       "id": "portrait.accessory.fur_collar",
@@ -985,7 +997,8 @@
       "layer": 15,
       "material_masks": {
         "fabric": "characters/masks/fur_collar_fabric.png"
-      }
+      },
+      "spatial_asset": "spatial/characters/fur_collar.png"
     },
     {
       "id": "spatial.anatomy.arms",
@@ -999,7 +1012,8 @@
         255
       ],
       "weight": 1,
-      "layer": 5
+      "layer": 5,
+      "spatial_asset": "spatial/characters/anatomy_arms.png"
     },
     {
       "id": "spatial.anatomy.legs",
@@ -1013,7 +1027,8 @@
         255
       ],
       "weight": 1,
-      "layer": 5
+      "layer": 5,
+      "spatial_asset": "spatial/characters/anatomy_legs.png"
     }
   ]
 }

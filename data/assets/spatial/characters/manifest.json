@@ -1,0 +1,580 @@
+{
+  "schema_version": 1,
+  "frame_width": 32,
+  "frame_height": 48,
+  "columns": 6,
+  "rows": 8,
+  "direction_order": [
+    "north",
+    "east",
+    "south",
+    "west"
+  ],
+  "row_order": [
+    "north_idle",
+    "north_walk",
+    "east_idle",
+    "east_walk",
+    "south_idle",
+    "south_walk",
+    "west_idle",
+    "west_walk"
+  ],
+  "parts": [
+    {
+      "id": "head_narrow",
+      "slot": "head_shape",
+      "layer": 20,
+      "asset": "spatial/characters/head_narrow.png",
+      "portrait_ids": [
+        "portrait.head_shape.narrow"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "body_warden",
+      "slot": "body",
+      "layer": 10,
+      "asset": "spatial/characters/body_warden.png",
+      "portrait_ids": [
+        "portrait.body.warden"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "body_traveler",
+      "slot": "body",
+      "layer": 10,
+      "asset": "spatial/characters/body_traveler.png",
+      "portrait_ids": [
+        "portrait.body.traveler"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "body_shroud",
+      "slot": "body",
+      "layer": 10,
+      "asset": "spatial/characters/body_shroud.png",
+      "portrait_ids": [
+        "portrait.body.shroud"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "anatomy_legs",
+      "slot": "legs",
+      "layer": 5,
+      "asset": "spatial/characters/anatomy_legs.png",
+      "portrait_ids": [
+        "spatial.anatomy.legs"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "anatomy_arms",
+      "slot": "arms",
+      "layer": 15,
+      "asset": "spatial/characters/anatomy_arms.png",
+      "portrait_ids": [
+        "spatial.anatomy.arms"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "hair_charcoal",
+      "slot": "hair",
+      "layer": 30,
+      "asset": "spatial/characters/hair_charcoal.png",
+      "portrait_ids": [
+        "portrait.hair.charcoal_short"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "hair_silver",
+      "slot": "hair",
+      "layer": 30,
+      "asset": "spatial/characters/hair_silver.png",
+      "portrait_ids": [
+        "portrait.hair.silver_long"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "hair_russet",
+      "slot": "hair",
+      "layer": 30,
+      "asset": "spatial/characters/hair_russet.png",
+      "portrait_ids": [
+        "portrait.hair.russet_cropped"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "hood",
+      "slot": "headgear",
+      "layer": 40,
+      "asset": "spatial/characters/hood.png",
+      "portrait_ids": [
+        "portrait.headgear.hood"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "circlet",
+      "slot": "headgear",
+      "layer": 40,
+      "asset": "spatial/characters/circlet.png",
+      "portrait_ids": [
+        "portrait.headgear.circlet"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "cap",
+      "slot": "headgear",
+      "layer": 40,
+      "asset": "spatial/characters/cap.png",
+      "portrait_ids": [
+        "portrait.headgear.cap"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "scarf",
+      "slot": "accessory",
+      "layer": 16,
+      "asset": "spatial/characters/scarf.png",
+      "portrait_ids": [
+        "portrait.accessory.scarf"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "pendant",
+      "slot": "accessory",
+      "layer": 17,
+      "asset": "spatial/characters/pendant.png",
+      "portrait_ids": [
+        "portrait.accessory.pendant"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "id": "fur_collar",
+      "slot": "accessory",
+      "layer": 18,
+      "asset": "spatial/characters/fur_collar.png",
+      "portrait_ids": [
+        "portrait.accessory.fur_collar"
+      ],
+      "canvas_size": [
+        192,
+        384
+      ],
+      "frame_size": [
+        32,
+        48
+      ],
+      "columns": 6,
+      "rows": 8,
+      "directions": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ],
+      "idle_rows": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "walk_rows": [
+        1,
+        3,
+        5,
+        7
+      ]
+    }
+  ]
+}

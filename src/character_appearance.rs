@@ -413,7 +413,7 @@ fn resolve_explicit_spatial_parts(
         .iter()
         .filter(|part| {
             part.selection == crate::content::CharacterPartSelection::Explicit
-                && part.asset.trim().is_empty()
+                && (part.asset.trim().is_empty() || part.spatial_asset.is_some())
                 && selected_ids.contains(part.id.as_str())
         })
         .map(|part| CharacterPortraitLayer {
