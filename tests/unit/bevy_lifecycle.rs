@@ -769,6 +769,7 @@ fn creation_appearance_slots_follow_the_portrait_view_order() {
             spatial_placeholder_color: None,
 
             material_masks: std::collections::BTreeMap::new(),
+        spatial_material_colors: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,
@@ -801,6 +802,7 @@ fn character_creation_exposes_spatial_anatomy_without_adding_portrait_layers() {
         spatial_placeholder_color: Some([166, 119, 91, 255]),
 
         material_masks: std::collections::BTreeMap::new(),
+        spatial_material_colors: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight: 1,
