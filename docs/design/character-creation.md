@@ -25,7 +25,7 @@ The character preview appears only in the Appearance and Review sections. Its pr
 
 The creator must not enlarge a low-resolution gameplay sprite to stand in for detailed character artwork. It updates immediately when a portrait selection changes and preserves authored portrait proportions and pixel-art edges. The fixed head structure and facial-detail layers are authored on a dedicated 128×192 (2:3) portrait canvas, double the dimensions of the original 64×96 starter parts. The creation preview gives the portrait the dominant share of the preview region and a larger display height than the spatial model, so individual facial features remain legible without enlarging or altering the gameplay sprite. Existing 64×96 hair, clothing, and accessory layers remain valid and are normalized into the same 2:3 composition by the portrait renderer.
 
-Spatial gameplay is a distinct presentation of the same character identity. It uses the directional animation profile and authored `spatial_asset` layers selected by the same stable IDs. Directional animation frames remain purpose-authored assets; the detailed portrait cannot be mechanically converted into missing side, back, or movement frames. Until matching spatial layers are authored, gameplay continues to use the existing four-direction whole-character atlas, with the static south-facing sprite as its fallback; modular slot placeholders remain provisional rather than competing appearance definitions.
+Spatial gameplay is a distinct presentation of the same character identity. It uses the directional animation profile and independently authored `spatial_asset` layers selected by the same stable IDs. The fixed Narrow head, body/clothing variant, hair, headgear, and accessory each have their own transparent atlas; arms and legs are independently selectable spatial anatomy. The renderer composites these parts for all four directions and idle/walk poses. The detailed portrait is never cropped, stretched, or projected into gameplay frames. The old whole-character atlas remains a compatibility fallback only when no usable modular catalogue exists.
 
 Portrait appearance and spatial-only anatomy remain independent selection modes, even if content reuses the same slot name. Portrait layers appear in dialogue and creation; spatial-only anatomy appears only in spatial actors. Both are resolved from stable selected IDs, but each renderer consumes only assets authored for its representation. A missing portrait PNG must not invalidate a spatial asset, and a missing spatial asset must not invalidate a portrait layer.
 
@@ -34,7 +34,7 @@ Portrait appearance and spatial-only anatomy remain independent selection modes,
 The merged campaign catalogue remains the only source of choices. The creator exposes the same player-selectable parts that the runtime resolver accepts:
 
 - Portrait appearance choices use the existing `appearance` selection mode and current tag/condition eligibility rules.
-- Spatial-only anatomy uses `spatial_appearance` and remains a separate selector from portrait appearance.
+- Spatial-only arms and legs use `spatial_appearance`; they compose with shared-ID head, body, hair, clothing, and accessory layers.
 - Condition overlays remain automatic and are not player appearance choices.
 - Explicit parts remain controlled by authoritative equipment or other existing selection sources.
 - Optional headgear/accessory none-choices continue to use their stable slot-specific markers.
@@ -68,7 +68,7 @@ The layout must adapt to Android landscape and desktop through the shared worksp
 1. Creation reads as one coherent World → Identity → Appearance → Review flow.
 2. The detailed portrait and actual spatial character composition appear only on Appearance and Review and update immediately when their corresponding selections change.
 3. Preview output matches the portrait renderer used by dialogue.
-4. Spatial directional artwork remains independent and is never fabricated from portrait images.
+4. Spatial directional artwork remains independently authored and is never fabricated from portrait images. Every part shares the 32×48 frame, 6×8 atlas, directional row order, and ground baseline.
 5. All choices are backed by existing content definitions and runtime eligibility rules.
 6. Head shape, eyes, eyebrows, mouth, facial hair, scars, and age details are independent stable-ID layers and update the portrait immediately.
 7. Eye spacing remains fixed, nose shape is not a selector, and skin tone is independent of head shape and facial details.

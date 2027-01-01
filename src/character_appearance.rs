@@ -372,6 +372,7 @@ pub(crate) struct CharacterSpatialLayer {
     pub asset: Option<String>,
     pub layer: i32,
     pub placeholder_color: [u8; 4],
+    pub spatial_material_colors: BTreeMap<String, Vec<[u8; 3]>>,
 }
 
 pub(crate) fn resolve_character_spatial_layers(
@@ -413,7 +414,7 @@ fn resolve_explicit_spatial_parts(
         .iter()
         .filter(|part| {
             part.selection == crate::content::CharacterPartSelection::Explicit
-                && part.asset.trim().is_empty()
+                && (part.asset.trim().is_empty() || part.spatial_asset.is_some())
                 && selected_ids.contains(part.id.as_str())
         })
         .map(|part| CharacterPortraitLayer {
@@ -595,6 +596,7 @@ fn spatial_layers_from_portrait(
                 placeholder_color: part
                     .spatial_placeholder_color
                     .unwrap_or_else(|| spatial_placeholder_color(&part.slot)),
+                spatial_material_colors: part.spatial_material_colors.clone(),
             })
         })
         .collect::<Vec<_>>();
@@ -680,8 +682,10 @@ pub(crate) fn resolve_character_spatial_snapshot_layers(
                 asset: current_part.and_then(|part| part.spatial_asset.clone()),
                 layer: saved.layer,
                 placeholder_color: saved.placeholder_color,
-            }
-        })
+                spatial_material_colors: current_part
+                    .map(|part| part.spatial_material_colors.clone())
+                    .unwrap_or_default(),
+            })
         .collect::<Vec<_>>();
     layers.sort_by(|left, right| {
         left.layer

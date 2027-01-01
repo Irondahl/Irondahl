@@ -264,6 +264,8 @@ pub struct CharacterPartContent {
     /// Independent mod-aware grayscale coverage masks keyed by material ID.
     #[serde(default)]
     pub material_masks: BTreeMap<String, String>,
+    #[serde(default)]
+    pub spatial_material_colors: BTreeMap<String, Vec<[u8; 3]>>,
     /// Exact authoritative character-condition names that enable this spatial overlay.
     #[serde(default)]
     pub requires_conditions: Vec<String>,
@@ -902,6 +904,20 @@ impl CampaignContent {
                     issues.push(format!(
                         "character part {} has an invalid material mask reference for {}",
                         part.id, material
+                    ));
+                }
+            }
+            if !part.spatial_material_colors.is_empty() && part.spatial_asset.is_none() {
+                issues.push(format!(
+                    "character part {} defines spatial material colours without a spatial asset",
+                    part.id
+                ));
+            }
+            for (material, source_colours) in &part.spatial_material_colors {
+                if material.trim().is_empty() || source_colours.is_empty() {
+                    issues.push(format!(
+                        "character part {} has an invalid spatial material colour group",
+                        part.id
                     ));
                 }
             }

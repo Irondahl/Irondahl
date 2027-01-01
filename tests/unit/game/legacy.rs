@@ -62,6 +62,7 @@ fn death_moves_equipment_and_captures_a_renderer_neutral_corpse_snapshot() {
             spatial_placeholder_color: Some([147, 139, 119, 255]),
 
             material_masks: std::collections::BTreeMap::new(),
+            spatial_material_colors: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,

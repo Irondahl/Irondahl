@@ -2647,6 +2647,7 @@ fn render_creation_previews(
     match bevy_spatial::compose_character_creation_preview(
         &selected_parts,
         &selected_ids,
+        &lifecycle.appearance_materials,
         images,
         spatial_assets,
         spatial_cache,

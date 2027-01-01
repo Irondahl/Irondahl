@@ -4,6 +4,25 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.146: Match spatial character materials to selected palettes
+
+- Add per-part spatial source-colour groups and recolour only those authored swatches using the selected skin, hair, fabric, leather, metal, and accent palette.
+- Use selected material colours in player gameplay and creation previews, stable defaults for NPCs/hostiles, and the saved palette for corpse appearances.
+- Include resolved material colours in the spatial atlas cache key so palette changes cannot reuse stale imagery.
+- Extend the spatial generator and manifest with material source-colour metadata; keep portrait masks independent from directional atlases.
+- Update the asset-pipeline and content-system documentation.
+- Bump Rust and Android metadata to 0.53.146 / 5300146.
+
+### v0.53.145: Unify portrait identity with modular spatial characters
+
+- Replace generic spatial body placeholders with separate directional atlases for the fixed Narrow head, three torso/clothing silhouettes, arms, legs, existing hairstyles, headgear, and wearable accessories.
+- Resolve spatial atlases through the same stable appearance IDs as portrait artwork; retain independent spatial-only arm and leg selections.
+- Compose every part against the existing 32×48 frame and 6×8 north/east/south/west idle/walk contract. Keep the whole-character atlas only as a compatibility fallback.
+- Add a deterministic Pillow generator and machine-readable asset manifest; keep fine facial details in the portrait renderer where their scale remains legible.
+- Update character-creation, content-system, and roadmap documentation. No save schema or gameplay-state changes.
+- Bump Rust and Android metadata to 0.53.145 / 5300145.
+
+
 ### v0.53.144: Streamline graphics controls and UI responsiveness
 
 - Replace three environmental-detail rows with one Details limit row containing Low (64), Mid (128), and High (256) choices; retain the persistent preference and Mid default.

@@ -287,6 +287,7 @@ fn mods_extend_and_override_character_parts_by_stable_id() {
         spatial_placeholder_color: None,
 
         material_masks: std::collections::BTreeMap::new(),
+        spatial_material_colors: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight: 2,
@@ -303,6 +304,7 @@ fn mods_extend_and_override_character_parts_by_stable_id() {
         spatial_placeholder_color: Some([80, 90, 100, 255]),
 
         material_masks: std::collections::BTreeMap::new(),
+        spatial_material_colors: std::collections::BTreeMap::new(),
         selection: Default::default(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
@@ -320,6 +322,7 @@ fn mods_extend_and_override_character_parts_by_stable_id() {
         spatial_placeholder_color: None,
 
         material_masks: std::collections::BTreeMap::new(),
+        spatial_material_colors: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight: 1,

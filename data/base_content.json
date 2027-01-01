@@ -645,6 +645,40 @@
       "material_masks": {
         "fabric": "characters/masks/body_warden_fabric.png",
         "accent": "characters/masks/body_warden_accent.png"
+      },
+      "spatial_asset": "spatial/characters/body_warden.png",
+      "spatial_material_colors": {
+        "fabric": [
+          [
+            35,
+            43,
+            48
+          ],
+          [
+            51,
+            61,
+            66
+          ]
+        ],
+        "accent": [
+          [
+            150,
+            123,
+            76
+          ],
+          [
+            183,
+            155,
+            102
+          ]
+        ],
+        "leather": [
+          [
+            76,
+            64,
+            58
+          ]
+        ]
       }
     },
     {
@@ -656,6 +690,30 @@
       "material_masks": {
         "fabric": "characters/masks/body_traveler_fabric.png",
         "leather": "characters/masks/body_traveler_leather.png"
+      },
+      "spatial_asset": "spatial/characters/body_traveler.png",
+      "spatial_material_colors": {
+        "fabric": [
+          [
+            104,
+            78,
+            66
+          ]
+        ],
+        "leather": [
+          [
+            76,
+            64,
+            58
+          ]
+        ],
+        "accent": [
+          [
+            150,
+            123,
+            76
+          ]
+        ]
       }
     },
     {
@@ -666,6 +724,21 @@
       "layer": 10,
       "material_masks": {
         "fabric": "characters/masks/body_shroud_fabric.png"
+      },
+      "spatial_asset": "spatial/characters/body_shroud.png",
+      "spatial_material_colors": {
+        "fabric": [
+          [
+            31,
+            31,
+            36
+          ],
+          [
+            49,
+            46,
+            45
+          ]
+        ]
       }
     },
     {
@@ -710,6 +783,36 @@
       "layer": 20,
       "material_masks": {
         "skin": "characters/masks/head_shape_narrow_skin.png"
+      },
+      "spatial_asset": "spatial/characters/head_narrow.png",
+      "spatial_material_colors": {
+        "skin": [
+          [
+            104,
+            78,
+            66
+          ],
+          [
+            133,
+            94,
+            77
+          ],
+          [
+            164,
+            119,
+            96
+          ],
+          [
+            190,
+            148,
+            119
+          ],
+          [
+            207,
+            171,
+            142
+          ]
+        ]
       }
     },
     {
@@ -905,6 +1008,21 @@
       "layer": 30,
       "material_masks": {
         "hair": "characters/masks/hair_charcoal_hair.png"
+      },
+      "spatial_asset": "spatial/characters/hair_charcoal.png",
+      "spatial_material_colors": {
+        "hair": [
+          [
+            94,
+            58,
+            48
+          ],
+          [
+            125,
+            75,
+            56
+          ]
+        ]
       }
     },
     {
@@ -915,6 +1033,26 @@
       "layer": 30,
       "material_masks": {
         "hair": "characters/masks/hair_silver_hair.png"
+      },
+      "spatial_asset": "spatial/characters/hair_silver.png",
+      "spatial_material_colors": {
+        "hair": [
+          [
+            83,
+            92,
+            96
+          ],
+          [
+            112,
+            119,
+            116
+          ],
+          [
+            145,
+            145,
+            132
+          ]
+        ]
       }
     },
     {
@@ -925,6 +1063,21 @@
       "layer": 30,
       "material_masks": {
         "hair": "characters/masks/hair_russet_hair.png"
+      },
+      "spatial_asset": "spatial/characters/hair_russet.png",
+      "spatial_material_colors": {
+        "hair": [
+          [
+            155,
+            91,
+            62
+          ],
+          [
+            125,
+            75,
+            56
+          ]
+        ]
       }
     },
     {
@@ -935,6 +1088,23 @@
       "layer": 40,
       "material_masks": {
         "fabric": "characters/masks/hood_fabric.png"
+      },
+      "spatial_asset": "spatial/characters/hood.png",
+      "spatial_material_colors": {
+        "fabric": [
+          [
+            35,
+            43,
+            48
+          ]
+        ],
+        "hair": [
+          [
+            94,
+            58,
+            48
+          ]
+        ]
       }
     },
     {
@@ -945,6 +1115,23 @@
       "layer": 40,
       "material_masks": {
         "metal": "characters/masks/circlet_metal.png"
+      },
+      "spatial_asset": "spatial/characters/circlet.png",
+      "spatial_material_colors": {
+        "metal": [
+          [
+            150,
+            123,
+            76
+          ]
+        ],
+        "accent": [
+          [
+            183,
+            155,
+            102
+          ]
+        ]
       }
     },
     {
@@ -955,6 +1142,16 @@
       "layer": 40,
       "material_masks": {
         "leather": "characters/masks/cap_leather.png"
+      },
+      "spatial_asset": "spatial/characters/cap.png",
+      "spatial_material_colors": {
+        "leather": [
+          [
+            76,
+            64,
+            58
+          ]
+        ]
       }
     },
     {
@@ -965,6 +1162,21 @@
       "layer": 15,
       "material_masks": {
         "fabric": "characters/masks/scarf_fabric.png"
+      },
+      "spatial_asset": "spatial/characters/scarf.png",
+      "spatial_material_colors": {
+        "fabric": [
+          [
+            83,
+            92,
+            96
+          ],
+          [
+            112,
+            119,
+            116
+          ]
+        ]
       }
     },
     {
@@ -975,6 +1187,21 @@
       "layer": 15,
       "material_masks": {
         "metal": "characters/masks/pendant_metal.png"
+      },
+      "spatial_asset": "spatial/characters/pendant.png",
+      "spatial_material_colors": {
+        "metal": [
+          [
+            150,
+            123,
+            76
+          ],
+          [
+            183,
+            155,
+            102
+          ]
+        ]
       }
     },
     {
@@ -985,6 +1212,21 @@
       "layer": 15,
       "material_masks": {
         "fabric": "characters/masks/fur_collar_fabric.png"
+      },
+      "spatial_asset": "spatial/characters/fur_collar.png",
+      "spatial_material_colors": {
+        "fabric": [
+          [
+            112,
+            119,
+            116
+          ],
+          [
+            202,
+            184,
+            151
+          ]
+        ]
       }
     },
     {
@@ -999,7 +1241,29 @@
         255
       ],
       "weight": 1,
-      "layer": 5
+      "layer": 5,
+      "spatial_asset": "spatial/characters/anatomy_arms.png",
+      "spatial_material_colors": {
+        "fabric": [
+          [
+            63,
+            70,
+            76
+          ],
+          [
+            83,
+            92,
+            96
+          ]
+        ],
+        "skin": [
+          [
+            164,
+            119,
+            96
+          ]
+        ]
+      }
     },
     {
       "id": "spatial.anatomy.legs",
@@ -1013,7 +1277,24 @@
         255
       ],
       "weight": 1,
-      "layer": 5
+      "layer": 5,
+      "spatial_asset": "spatial/characters/anatomy_legs.png",
+      "spatial_material_colors": {
+        "fabric": [
+          [
+            35,
+            43,
+            48
+          ]
+        ],
+        "leather": [
+          [
+            76,
+            64,
+            58
+          ]
+        ]
+      }
     }
   ]
 }

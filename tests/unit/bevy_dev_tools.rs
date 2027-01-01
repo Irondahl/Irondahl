@@ -12,6 +12,7 @@ fn part(id: &str, slot: &str, layer: i32) -> CharacterPartContent {
         spatial_placeholder_color: None,
 
         material_masks: std::collections::BTreeMap::new(),
+        spatial_material_colors: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight: 1,
@@ -717,6 +718,7 @@ fn cycling_a_character_lab_slot_part_also_selects_that_slot() {
             spatial_placeholder_color: None,
 
             material_masks: std::collections::BTreeMap::new(),
+            spatial_material_colors: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,
@@ -790,6 +792,7 @@ fn character_lab_slots_follow_the_portrait_view_order() {
             spatial_placeholder_color: None,
 
             material_masks: std::collections::BTreeMap::new(),
+            spatial_material_colors: std::collections::BTreeMap::new(),
             requires_conditions: Vec::new(),
             excludes_conditions: Vec::new(),
             weight: 1,

@@ -16,6 +16,7 @@ fn add_weapon_mapping(state: &mut GameState, item_name: &str, definition_id: &st
         spatial_placeholder_color: Some([147, 139, 119, 255]),
 
         material_masks: std::collections::BTreeMap::new(),
+        spatial_material_colors: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight: 1,

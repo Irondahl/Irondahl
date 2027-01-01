@@ -10,7 +10,7 @@ Build character appearance from independently authored layers and independently 
 - **Spatial:** authored directional sprite layers and animation atlases for gameplay.
 - **UI:** compact icons and illustrations where required.
 
-These representations share stable appearance identity and material palette semantics, not necessarily image files, dimensions, or canvas layouts. Portrait art is never stretched or mechanically rotated to invent gameplay directions. Portrait material masks are currently applied by the portrait renderer; spatial atlases remain independently authored and are not silently recoloured using portrait masks.
+These representations share stable appearance identity and material palette semantics, not necessarily image files, dimensions, or canvas layouts. Portrait art is never stretched or mechanically rotated to invent gameplay directions. Portrait masks remain representation-specific; spatial atlases declare their own source-colour groups per material and apply the same saved RGB palette during spatial composition. This preserves each atlas's independent shading and animation while keeping selected skin, hair, fabric, leather, metal, and accent colours consistent across both representations.
 
 ## Runtime part contract
 
@@ -22,7 +22,7 @@ Mask references use the same relative asset-path and mod override rules as portr
 
 A character stores its chosen RGB values in `appearance_materials`, keyed by material ID. Missing entries in older saves use the stable default palette. The character-creation Appearance tab exposes previous/next palette selection for each material used by its eligible portrait parts, and its live preview uses the same composer as dialogue. The player's dialogue portrait uses the saved palette; NPC portraits use the material defaults. Death snapshots also retain the former character's material choices. Bevy handles, source paths, masks, and composed pixels are never stored in saves.
 
-The built-in palettes are deliberately restrained and can be replaced per material in code as the art direction develops. The renderer preserves source alpha and luminance, retains highlights, and tints only mask-covered pixels. A mask must be aligned pixel-for-pixel with its source art and should exclude outlines, eyes, scars, metal fittings, and other regions that need separate treatment.
+The built-in palettes are deliberately restrained and can be replaced per material in code as the art direction develops. Portrait rendering preserves source alpha and luminance, retains highlights, and tints only mask-covered pixels. Spatial parts declare exact source RGB swatches grouped by material in spatial_material_colors; the spatial compositor recolours only those swatches, preserving alpha and per-swatch shading. Outlines and unrelated materials are omitted from the source-colour groups. The player's selected palette is used by gameplay and creation previews, NPCs use stable defaults, and corpses retain the palette captured at death.
 
 ## Authoring workbench
 

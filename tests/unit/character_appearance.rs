@@ -17,6 +17,7 @@ fn part(
         spatial_asset: None,
         spatial_placeholder_color: None,
         material_masks: std::collections::BTreeMap::new(),
+        spatial_material_colors: std::collections::BTreeMap::new(),
         requires_conditions: Vec::new(),
         excludes_conditions: Vec::new(),
         weight,
