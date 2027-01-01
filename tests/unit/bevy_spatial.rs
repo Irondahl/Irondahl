@@ -2552,11 +2552,11 @@ fn spatial_character_cache_keys_are_stable_and_include_layer_contracts() {
 
     let mut changed = layer.clone();
     changed.placeholder_color = [71, 80, 90, 255];
-    assert_ne!(first, spatial_character_cache_key(&[changed], config));
+    assert_ne!(first, spatial_character_cache_key(&[changed], config, &std::collections::BTreeMap::new()));
 
     let mut authored = layer;
     authored.asset = Some("spatial/characters/body/base.png".into());
-    assert_ne!(first, spatial_character_cache_key(&[authored], config));
+    assert_ne!(first, spatial_character_cache_key(&[authored], config, &std::collections::BTreeMap::new()));
 }
 
 #[test]
