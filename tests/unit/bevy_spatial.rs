@@ -2547,7 +2547,7 @@ fn spatial_character_cache_keys_are_stable_and_include_layer_contracts() {
     };
     let config = PlayerAnimationConfig::default();
     let first = spatial_character_cache_key(std::slice::from_ref(&layer), config, &std::collections::BTreeMap::new());
-    let second = spatial_character_cache_key(std::slice::from_ref(&layer), config);
+    let second = spatial_character_cache_key(std::slice::from_ref(&layer), config, &std::collections::BTreeMap::new());
     assert_eq!(first, second);
 
     let mut changed = layer.clone();
