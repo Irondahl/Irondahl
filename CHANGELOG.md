@@ -4,6 +4,15 @@ This file records completed work in the current unreleased development line. Old
 
 ## Unreleased — v0.53.x
 
+### v0.53.146: Match spatial character materials to selected palettes
+
+- Add per-part spatial source-colour groups and recolour only those authored swatches using the selected skin, hair, fabric, leather, metal, and accent palette.
+- Use selected material colours in player gameplay and creation previews, stable defaults for NPCs/hostiles, and the saved palette for corpse appearances.
+- Include resolved material colours in the spatial atlas cache key so palette changes cannot reuse stale imagery.
+- Extend the spatial generator and manifest with material source-colour metadata; keep portrait masks independent from directional atlases.
+- Update the asset-pipeline and content-system documentation.
+- Bump Rust and Android metadata to 0.53.146 / 5300146.
+
 ### v0.53.145: Unify portrait identity with modular spatial characters
 
 - Replace generic spatial body placeholders with separate directional atlases for the fixed Narrow head, three torso/clothing silhouettes, arms, legs, existing hairstyles, headgear, and wearable accessories.
