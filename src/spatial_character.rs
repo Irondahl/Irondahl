@@ -256,8 +256,8 @@ pub(crate) fn recolour_spatial_materials(
             let highlight = luminance.saturating_sub(160).min(95) * 35 / 95;
             for channel in 0..3 {
                 let original = u32::from(pixel[channel]);
-                let shaded = (u32::from(target[channel]) * luminance / reference_luminance)
-                    .min(255);
+                let shaded =
+                    (u32::from(target[channel]) * luminance / reference_luminance).min(255);
                 pixel[channel] =
                     ((shaded * (100 - highlight) + original * highlight) / 100) as u8;
             }
