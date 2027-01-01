@@ -56,6 +56,7 @@ PARTS = {
 PART_MATERIALS = {
     "head_narrow": {
         "skin": [
+            "brown",
             "skin_shadow",
             "skin",
             "skin_light",
