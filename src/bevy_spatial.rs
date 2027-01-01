@@ -2778,7 +2778,10 @@ fn spatial_character_cache_key(
         config.columns(),
         config.rows()
     )];
-    let mut materials = layers.iter().flat_map(|layer| layer.spatial_material_colors.keys()).collect::<Vec<_>>();
+    let mut materials = layers
+        .iter()
+        .flat_map(|layer| layer.spatial_material_colors.keys())
+        .collect::<Vec<_>>();
     materials.sort();
     for material in materials {
         let colour = crate::character_appearance::normalize_material_colour(
@@ -2788,7 +2791,10 @@ fn spatial_character_cache_key(
                 .copied()
                 .unwrap_or_else(|| crate::character_appearance::default_material_colour(material)),
         );
-        key.push(format!("material:{material}:{}-{}-{}", colour[0], colour[1], colour[2]));
+        key.push(format!(
+            "material:{material}:{}-{}-{}",
+            colour[0], colour[1], colour[2]
+        ));
     }
     key.extend(layers.iter().map(|layer| {
         format!(
@@ -2891,7 +2897,11 @@ fn composed_spatial_character_image(
                 return None;
             }
         };
-        recolour_spatial_materials(&mut pixels, &layer.spatial_material_colors, material_colors);
+        recolour_spatial_materials(
+            &mut pixels,
+            &layer.spatial_material_colors,
+            material_colors,
+        );
         pixel_layers.push(RgbaLayer {
             id: layer.id.clone(),
             slot: layer.slot.clone(),
