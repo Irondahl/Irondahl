@@ -2774,8 +2774,10 @@ fn spatial_character_cache_key(layers: &[CharacterSpatialLayer], config: PlayerA
         config.columns(),
         config.rows()
     )];
-    for material in layers.iter().flat_map(|layer| layer.spatial_material_colors.keys()).collect::<HashSet<_>>() {
-        let colour = material_colors.get(material).copied().unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+    let mut materials = layers.iter().flat_map(|layer| layer.spatial_material_colors.keys()).collect::<Vec<_>>();
+    materials.sort();
+    for material in materials {
+        let colour = crate::character_appearance::normalize_material_colour(material, material_colors.get(material).copied().unwrap_or_else(|| crate::character_appearance::default_material_colour(material)));
         key.push(format!("material:{material}:{}-{}-{}", colour[0], colour[1], colour[2]));
     }
     key.extend(layers.iter().map(|layer| {
