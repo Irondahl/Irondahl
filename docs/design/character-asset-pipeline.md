@@ -10,7 +10,7 @@ Build character appearance from independently authored layers and independently 
 - **Spatial:** authored directional sprite layers and animation atlases for gameplay.
 - **UI:** compact icons and illustrations where required.
 
-These representations share stable appearance identity and material palette semantics, not necessarily image files, dimensions, or canvas layouts. Portrait art is never stretched or mechanically rotated to invent gameplay directions. Portrait material masks are currently applied by the portrait renderer; spatial atlases remain independently authored and are not silently recoloured using portrait masks.
+These representations share stable appearance identity and material palette semantics, not necessarily image files, dimensions, or canvas layouts. Portrait art is never stretched or mechanically rotated to invent gameplay directions. Portrait masks remain representation-specific; spatial atlases declare their own source-colour groups per material and apply the same saved RGB palette during spatial composition. This preserves each atlas's independent shading and animation while keeping selected skin, hair, fabric, leather, metal, and accent colours consistent across both representations.
 
 ## Runtime part contract
 
