@@ -2792,12 +2792,13 @@ fn spatial_character_cache_key(
     }
     key.extend(layers.iter().map(|layer| {
         format!(
-            "{}:{}:{}:{}:{:?}",
+            "{}:{}:{}:{}:{:?}:{:?}",
             layer.id,
             layer.slot,
             layer.layer,
             layer.asset.as_deref().unwrap_or("placeholder"),
-            layer.placeholder_color
+            layer.placeholder_color,
+            layer.spatial_material_colors
         )
     }));
     key
