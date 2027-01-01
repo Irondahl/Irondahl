@@ -75,6 +75,7 @@ use crate::spatial_animation::{
 };
 use crate::spatial_character::{
     authored_or_placeholder_layer_pixels, compose_rgba_layers, extract_rgba_atlas_frame,
+    recolour_spatial_materials,
     BoundedLruCache, RgbaLayer,
 };
 
@@ -2765,10 +2766,7 @@ fn stable_appearance_actor_id(value: &str) -> u64 {
     })
 }
 
-fn spatial_character_cache_key(
-    layers: &[CharacterSpatialLayer],
-    config: PlayerAnimationConfig,
-) -> Vec<String> {
+fn spatial_character_cache_key(layers: &[CharacterSpatialLayer], config: PlayerAnimationConfig, material_colors: &std::collections::BTreeMap<String, [u8; 3]>) -> Vec<String> {
     let mut key = vec![format!(
         "atlas:{}x{}:{}x{}",
         config.frame_width(),
@@ -2776,6 +2774,10 @@ fn spatial_character_cache_key(
         config.columns(),
         config.rows()
     )];
+    for material in layers.iter().flat_map(|layer| layer.spatial_material_colors.keys()).collect::<HashSet<_>>() {
+        let colour = material_colors.get(material).copied().unwrap_or_else(|| crate::character_appearance::default_material_colour(material));
+        key.push(format!("material:{material}:{}-{}-{}", colour[0], colour[1], colour[2]));
+    }
     key.extend(layers.iter().map(|layer| {
         format!(
             "{}:{}:{}:{}:{:?}",
@@ -2789,10 +2791,7 @@ fn spatial_character_cache_key(
     key
 }
 
-fn composed_spatial_character_image(
-    layers: &[CharacterSpatialLayer],
-    config: PlayerAnimationConfig,
-    images: &mut Assets<Image>,
+fn composed_spatial_character_image(layers: &[CharacterSpatialLayer], config: PlayerAnimationConfig, material_colors: &std::collections::BTreeMap<String, [u8; 3]>, images: &mut Assets<Image>,
     cache: &mut SpatialCharacterCompositionCache,
 ) -> Option<Handle<Image>> {
     if layers.is_empty() {
@@ -2805,7 +2804,7 @@ fn composed_spatial_character_image(
         .requested_layers_total
         .saturating_add(requested_layers);
     cache.profile.requested_layers_max = cache.profile.requested_layers_max.max(requested_layers);
-    let key = spatial_character_cache_key(layers, config);
+    let key = spatial_character_cache_key(layers, config, material_colors);
     let cached_image = cache.composed.get(&key).map(|cached| cached.image.clone());
     if let Some(image) = cached_image {
         cache.profile.cache_hits = cache.profile.cache_hits.saturating_add(1);
@@ -2857,7 +2856,7 @@ fn composed_spatial_character_image(
                 .filter(|data| data.len() == (width * height * 4) as usize)
                 .cloned()
         });
-        let pixels = match authored_or_placeholder_layer_pixels(
+        let mut pixels = match authored_or_placeholder_layer_pixels(
             width,
             height,
             config.frame_width(),
@@ -2875,6 +2874,7 @@ fn composed_spatial_character_image(
                 return None;
             }
         };
+        recolour_spatial_materials(&mut pixels, &layer.spatial_material_colors, material_colors);
         pixel_layers.push(RgbaLayer {
             id: layer.id.clone(),
             slot: layer.slot.clone(),
@@ -2931,19 +2931,20 @@ fn composed_spatial_character_image(
 pub(crate) fn compose_character_creation_preview(
     parts: &[crate::content::CharacterPartContent],
     selected_ids: &[String],
+    material_colors: &std::collections::BTreeMap<String, [u8; 3]>,
     images: &mut Assets<Image>,
     assets: &SpatialRenderAssets,
     cache: &mut SpatialCharacterCompositionCache,
 ) -> Option<Handle<Image>> {
     let layers = resolve_character_spatial_layers(parts, selected_ids, &[]);
     let config = assets.player_animation_config;
-    let key = spatial_character_cache_key(&layers, config);
+    let key = spatial_character_cache_key(&layers, config, material_colors);
     if let Some(preview) = cache.preview_frames.get(&key) {
         return Some(preview.clone());
     }
 
     let fallback = assets.player_image.clone();
-    let source = composed_spatial_character_image(&layers, config, images, cache)
+    let source = composed_spatial_character_image(&layers, config, material_colors, images, cache)
         .or_else(|| assets.player_animation_image.clone())
         .or_else(|| fallback.clone())?;
     let Some(source_image) = images.get(&source) else {
@@ -6703,6 +6704,7 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                     composed_spatial_character_image(
                         &layers,
                         assets.player_animation_config,
+                        &std::collections::BTreeMap::new(),
                         &mut images,
                         &mut composition_cache,
                     )
@@ -6721,6 +6723,7 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
                     composed_spatial_character_image(
                         &layers,
                         assets.player_animation_config,
+                        &corpse.appearance.material_colors,
                         &mut images,
                         &mut composition_cache,
                     )
@@ -6760,6 +6763,7 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
             composed_spatial_character_image(
                 &layers,
                 assets.player_animation_config,
+                &std::collections::BTreeMap::new(),
                 &mut images,
                 &mut composition_cache,
             )
@@ -6799,6 +6803,7 @@ fn render_spatial_screen(mut commands: Commands, params: SpatialRenderScreenPara
         composed_spatial_character_image(
             &layers,
             assets.player_animation_config,
+            &game.character.appearance_materials,
             &mut images,
             &mut composition_cache,
         )

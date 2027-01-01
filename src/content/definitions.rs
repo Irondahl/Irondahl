@@ -264,6 +264,8 @@ pub struct CharacterPartContent {
     /// Independent mod-aware grayscale coverage masks keyed by material ID.
     #[serde(default)]
     pub material_masks: BTreeMap<String, String>,
+    #[serde(default)]
+    pub spatial_material_colors: BTreeMap<String, Vec<[u8; 3]>>,
     /// Exact authoritative character-condition names that enable this spatial overlay.
     #[serde(default)]
     pub requires_conditions: Vec<String>,
