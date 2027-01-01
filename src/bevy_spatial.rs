@@ -2766,7 +2766,11 @@ fn stable_appearance_actor_id(value: &str) -> u64 {
     })
 }
 
-fn spatial_character_cache_key(layers: &[CharacterSpatialLayer], config: PlayerAnimationConfig, material_colors: &std::collections::BTreeMap<String, [u8; 3]>) -> Vec<String> {
+fn spatial_character_cache_key(
+    layers: &[CharacterSpatialLayer],
+    config: PlayerAnimationConfig,
+    material_colors: &std::collections::BTreeMap<String, [u8; 3]>,
+) -> Vec<String> {
     let mut key = vec![format!(
         "atlas:{}x{}:{}x{}",
         config.frame_width(),
@@ -2777,7 +2781,13 @@ fn spatial_character_cache_key(layers: &[CharacterSpatialLayer], config: PlayerA
     let mut materials = layers.iter().flat_map(|layer| layer.spatial_material_colors.keys()).collect::<Vec<_>>();
     materials.sort();
     for material in materials {
-        let colour = crate::character_appearance::normalize_material_colour(material, material_colors.get(material).copied().unwrap_or_else(|| crate::character_appearance::default_material_colour(material)));
+        let colour = crate::character_appearance::normalize_material_colour(
+            material,
+            material_colors
+                .get(material)
+                .copied()
+                .unwrap_or_else(|| crate::character_appearance::default_material_colour(material)),
+        );
         key.push(format!("material:{material}:{}-{}-{}", colour[0], colour[1], colour[2]));
     }
     key.extend(layers.iter().map(|layer| {
@@ -2793,7 +2803,11 @@ fn spatial_character_cache_key(layers: &[CharacterSpatialLayer], config: PlayerA
     key
 }
 
-fn composed_spatial_character_image(layers: &[CharacterSpatialLayer], config: PlayerAnimationConfig, material_colors: &std::collections::BTreeMap<String, [u8; 3]>, images: &mut Assets<Image>,
+fn composed_spatial_character_image(
+    layers: &[CharacterSpatialLayer],
+    config: PlayerAnimationConfig,
+    material_colors: &std::collections::BTreeMap<String, [u8; 3]>,
+    images: &mut Assets<Image>,
     cache: &mut SpatialCharacterCompositionCache,
 ) -> Option<Handle<Image>> {
     if layers.is_empty() {
