@@ -682,7 +682,9 @@ pub(crate) fn resolve_character_spatial_snapshot_layers(
                 asset: current_part.and_then(|part| part.spatial_asset.clone()),
                 layer: saved.layer,
                 placeholder_color: saved.placeholder_color,
-                spatial_material_colors: current_part.map(|part| part.spatial_material_colors.clone()).unwrap_or_default(),
+                spatial_material_colors: current_part
+                    .map(|part| part.spatial_material_colors.clone())
+                    .unwrap_or_default(),
         })
         .collect::<Vec<_>>();
     layers.sort_by(|left, right| {
