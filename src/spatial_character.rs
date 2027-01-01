@@ -216,14 +216,51 @@ pub(crate) fn compose_rgba_layers(
 /// Use an authored RGBA layer when it matches the shared atlas byte contract;
 /// otherwise generate the same slot's geometric placeholder.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn recolour_spatial_materials(pixels: &mut [u8], sources: &std::collections::BTreeMap<String, Vec<[u8; 3]>>, selected: &std::collections::BTreeMap<String, [u8; 3]>) {
+pub(crate) fn recolour_spatial_materials(
+    pixels: &mut [u8],
+    sources: &std::collections::BTreeMap<String, Vec<[u8; 3]>>,
+    selected: &std::collections::BTreeMap<String, [u8; 3]>,
+) {
     for (material, source_colors) in sources {
-        let target = crate::character_appearance::normalize_material_colour(material, selected.get(material).copied().unwrap_or_else(|| crate::character_appearance::default_material_colour(material)));
+        let target = crate::character_appearance::normalize_material_colour(
+            material,
+            selected
+                .get(material)
+                .copied()
+                .unwrap_or_else(|| crate::character_appearance::default_material_colour(material)),
+        );
+        let reference_luminance = source_colors
+            .iter()
+            .map(|source| {
+                (u32::from(source[0]) * 54
+                    + u32::from(source[1]) * 183
+                    + u32::from(source[2]) * 19)
+                    / 256
+            })
+            .sum::<u32>()
+            .checked_div(source_colors.len().max(1) as u32)
+            .unwrap_or(1)
+            .max(1);
         for pixel in pixels.chunks_exact_mut(4) {
-            if pixel[3] == 0 || !source_colors.iter().any(|source| *source == [pixel[0], pixel[1], pixel[2]]) { continue; }
-            let luminance = (u32::from(pixel[0]) * 54 + u32::from(pixel[1]) * 183 + u32::from(pixel[2]) * 19) / 256;
+            if pixel[3] == 0
+                || !source_colors
+                    .iter()
+                    .any(|source| *source == [pixel[0], pixel[1], pixel[2]])
+            {
+                continue;
+            }
+            let luminance = (u32::from(pixel[0]) * 54
+                + u32::from(pixel[1]) * 183
+                + u32::from(pixel[2]) * 19)
+                / 256;
             let highlight = luminance.saturating_sub(160).min(95) * 35 / 95;
-            for channel in 0..3 { let original = u32::from(pixel[channel]); let shaded = u32::from(target[channel]) * luminance / 255; pixel[channel] = ((shaded * (100 - highlight) + original * highlight) / 100) as u8; }
+            for channel in 0..3 {
+                let original = u32::from(pixel[channel]);
+                let shaded = (u32::from(target[channel]) * luminance / reference_luminance)
+                    .min(255);
+                pixel[channel] =
+                    ((shaded * (100 - highlight) + original * highlight) / 100) as u8;
+            }
         }
     }
 }
