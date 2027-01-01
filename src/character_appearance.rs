@@ -685,7 +685,7 @@ pub(crate) fn resolve_character_spatial_snapshot_layers(
                 spatial_material_colors: current_part
                     .map(|part| part.spatial_material_colors.clone())
                     .unwrap_or_default(),
-        })
+            })
         .collect::<Vec<_>>();
     layers.sort_by(|left, right| {
         left.layer
