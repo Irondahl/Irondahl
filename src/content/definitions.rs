@@ -907,6 +907,20 @@ impl CampaignContent {
                     ));
                 }
             }
+            if !part.spatial_material_colors.is_empty() && part.spatial_asset.is_none() {
+                issues.push(format!(
+                    "character part {} defines spatial material colours without a spatial asset",
+                    part.id
+                ));
+            }
+            for (material, source_colours) in &part.spatial_material_colors {
+                if material.trim().is_empty() || source_colours.is_empty() {
+                    issues.push(format!(
+                        "character part {} has an invalid spatial material colour group",
+                        part.id
+                    ));
+                }
+            }
             if part
                 .spatial_asset
                 .as_deref()
