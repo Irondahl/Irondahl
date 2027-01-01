@@ -2543,9 +2543,10 @@ fn spatial_character_cache_keys_are_stable_and_include_layer_contracts() {
         asset: None,
         layer: 10,
         placeholder_color: [70, 80, 90, 255],
+        spatial_material_colors: std::collections::BTreeMap::new(),
     };
     let config = PlayerAnimationConfig::default();
-    let first = spatial_character_cache_key(std::slice::from_ref(&layer), config);
+    let first = spatial_character_cache_key(std::slice::from_ref(&layer), config, &std::collections::BTreeMap::new());
     let second = spatial_character_cache_key(std::slice::from_ref(&layer), config);
     assert_eq!(first, second);
 
